@@ -13,12 +13,12 @@
     .post-btn { background: #ff4757; color: #fff; padding: 7px 15px; border-radius: 20px; text-decoration: none; font-size: 14px; font-weight: bold; }
     .post-btn:hover { background: #ff6b81; }
 
-    /* Fixed / Sticky Video Player (YouTube Mobile Style when playing) */
+    /* Fixed / Sticky Video Player (YouTube Style when playing) */
     .sticky-player-bar { position: sticky; top: 54px; z-index: 150; background: #0f0f0f; border-bottom: 1px solid #242424; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.8); }
     .player-inner { max-width: 920px; margin: 0 auto; position: relative; }
     .video-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; background: #000; overflow: hidden; }
     
-    /* Vertical Mode (Instagram Reels / Shorts) */
+    /* Vertical Mode (Instagram Reels / Shorts / Pinterest Pins) */
     .video-wrapper.vertical-mode { max-width: 340px; margin: 0 auto; padding-bottom: 0; height: 460px; background: #141414; }
     .video-wrapper iframe, .video-wrapper video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
 
@@ -94,7 +94,7 @@
     <a href="admin.html" class="post-btn">+ Post</a>
   </header>
 
-  <!-- Fixed / Sticky Video Player (Jab video chalega toh upar fix rahega) -->
+  <!-- Fixed / Sticky Video Player -->
   <div class="sticky-player-bar" id="stickyPlayerBar">
     <div class="player-inner">
       <button class="close-player-btn" id="closePlayerBtn" title="Close Player">✕</button>
@@ -102,13 +102,13 @@
     </div>
   </div>
 
-  <!-- Video Info + YouTube-Style Fixed Comment Trigger -->
+  <!-- Video Info + YouTube-Style Collapsible Comment Trigger -->
   <div class="player-details-section" id="playerDetailsBox">
     <div class="player-meta">
       <div>
         <h2 id="now-playing"></h2>
         <div class="meta-sub">
-          <span id="playerViews"> views</span>
+          <span id="playerViews">0 views</span>
           <span>•</span>
           <span class="source-badge" id="playerTypeBadge">Auto</span>
         </div>
@@ -119,7 +119,7 @@
       </div>
     </div>
 
-    <!-- YouTube Style Compact Comment Box (Click karne par saare comments khulenge) -->
+    <!-- Compact Comment Box -->
     <div class="yt-comment-trigger" id="commentTriggerBox">
       <div class="yt-comment-header">
         <span class="yt-comment-title">Comments <span id="commentCountBadge">0</span></span>
@@ -160,7 +160,7 @@
 
   <!-- Videos Grid -->
   <div class="container">
-    <div id="loading">Videos is Loading...</div>
+    <div id="loading">Videos load ho rahe hain...</div>
     <div class="grid" id="videoGrid"></div>
   </div>
 
@@ -185,7 +185,6 @@
     const playerTypeBadge = document.getElementById('playerTypeBadge');
     const directLink = document.getElementById('directLink');
 
-    // Collapsible Comments Elements
     const commentTriggerBox = document.getElementById('commentTriggerBox');
     const commentsDrawer = document.getElementById('commentsDrawer');
     const commentToggleHint = document.getElementById('commentToggleHint');
@@ -204,18 +203,26 @@
     let searchQuery = '';
     let isCommentsOpen = false;
 
+    // Built-in SVG Fallback Thumbnail (Bina external link ke hamesha chalega)
+    const FALLBACK_THUMB = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="400" height="225" viewBox="0 0 400 225">
+        <rect width="400" height="225" fill="#1e1e24"/>
+        <circle cx="200" cy="112" r="32" fill="#ff4757"/>
+        <polygon points="192,96 192,128 218,112" fill="#ffffff"/>
+        <text x="200" y="175" font-family="sans-serif" font-size="14" fill="#aaaaaa" text-anchor="middle">Link_Stream Video</text>
+      </svg>
+    `);
+
     if (localStorage.getItem('visitor_name')) {
       commentAuthorInput.value = localStorage.getItem('visitor_name');
     }
 
-    // Comment Box Toggle (Click karne par hi khulega/band hoga)
     commentTriggerBox.addEventListener('click', () => {
       isCommentsOpen = !isCommentsOpen;
       commentsDrawer.style.display = isCommentsOpen ? 'block' : 'none';
       commentToggleHint.innerText = isCommentsOpen ? 'Close ▲' : 'Tap to view / comment ▼';
     });
 
-    // Player Close Button
     closePlayerBtn.addEventListener('click', () => {
       if (currentHls) {
         currentHls.destroy();
@@ -227,19 +234,11 @@
       activeVideo = null;
     });
 
+    // Multi-Platform Smart Video Parser
     function parseVideoSource(url) {
       const cleanUrl = url.trim();
 
-      const igMatch = cleanUrl.match(/instagram\.com\/(?:reel|p|tv)\/([a-zA-Z0-9_-]+)/);
-      if (igMatch) {
-        return {
-          type: 'iframe',
-          label: 'Instagram Reel',
-          isVertical: true,
-          embedUrl: `https://www.instagram.com/reel/${igMatch[1]}/embed`
-        };
-      }
-
+      // 1. YouTube (Normal, Shorts, youtu.be)
       const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
       if (ytMatch) {
         const isShort = cleanUrl.includes('/shorts/');
@@ -252,25 +251,63 @@
         };
       }
 
+      // 2. Instagram (Reels, Posts, TV)
+      const igMatch = cleanUrl.match(/instagram\.com\/(?:reel|p|tv)\/([a-zA-Z0-9_-]+)/);
+      if (igMatch) {
+        return {
+          type: 'iframe',
+          label: 'Instagram Reel',
+          isVertical: true,
+          embedUrl: `https://www.instagram.com/reel/${igMatch[1]}/embed`
+        };
+      }
+
+      // 3. Facebook (Videos & Reels)
+      if (cleanUrl.includes('facebook.com/') || cleanUrl.includes('fb.watch/')) {
+        const isFbReel = cleanUrl.includes('/reel/');
+        return {
+          type: 'iframe',
+          label: isFbReel ? 'Facebook Reel' : 'Facebook Video',
+          isVertical: isFbReel,
+          embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(cleanUrl)}&show_text=false&autoplay=true`
+        };
+      }
+
+      // 4. Pinterest (Video Pins)
+      const pinMatch = cleanUrl.match(/pinterest\.[a-z.]+\/pin\/(\d+)/i);
+      if (pinMatch) {
+        return {
+          type: 'iframe',
+          label: 'Pinterest Video',
+          isVertical: true,
+          embedUrl: `https://assets.pinterest.com/ext/embed.html?id=${pinMatch[1]}`
+        };
+      }
+
+      // 5. Google Drive
       const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
       if (driveMatch) {
         return { type: 'iframe', label: 'Google Drive', embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
       }
 
+      // 6. Vimeo
       const vimeoMatch = cleanUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/);
       if (vimeoMatch) {
         return { type: 'iframe', label: 'Vimeo', embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1` };
       }
 
+      // 7. Dailymotion
       const dmMatch = cleanUrl.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/);
       if (dmMatch) {
         return { type: 'iframe', label: 'Dailymotion', embedUrl: `https://www.dailymotion.com/embed/video/${dmMatch[1]}?autoplay=1` };
       }
 
+      // 8. HLS Live Stream
       if (cleanUrl.includes('.m3u8')) {
         return { type: 'hls', label: 'HLS Stream', streamUrl: cleanUrl };
       }
 
+      // 9. Direct Video Files
       if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(cleanUrl)) {
         return { type: 'native', label: 'Direct Video', streamUrl: cleanUrl };
       }
@@ -316,14 +353,20 @@
 
       filteredVideos.forEach(video => {
         const parsed = parseVideoSource(video.video_url);
-        const thumb = video.thumbnail_url || parsed.autoThumb || 'https://via.placeholder.com/400x225?text=Link_Stream';
+        
+        let savedThumb = video.thumbnail_url;
+        if (!savedThumb || savedThumb.includes('via.placeholder.com')) {
+          savedThumb = '';
+        }
+
+        const thumb = savedThumb || parsed.autoThumb || FALLBACK_THUMB;
         const viewsCount = video.views || 0;
         const likesCount = video.likes || 0;
 
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
-          <img src="${thumb}" alt="${video.title}" onerror="this.src='https://via.placeholder.com/400x225?text=No+Preview'">
+          <img src="${thumb}" alt="${video.title}" loading="lazy" onerror="this.onerror=null; this.src='${FALLBACK_THUMB}';">
           <div class="card-body">
             <div class="card-top">
               <span class="badge">${video.category}</span>
@@ -371,7 +414,6 @@
       activeVideo = video;
       const source = parseVideoSource(video.video_url);
 
-      // Naya video click hone par comments drawer ko default compact rakhein
       isCommentsOpen = false;
       commentsDrawer.style.display = 'none';
       commentToggleHint.innerText = 'Tap to view / comment ▼';
@@ -448,7 +490,6 @@
         return;
       }
 
-      // YouTube-style preview bar mein latest comment dikhayein
       commentLatestPreview.textContent = `${data[0].author_name}: ${data[0].comment_text}`;
 
       commentList.innerHTML = '';
@@ -512,7 +553,7 @@
       }
     });
 
-        likeBtn.addEventListener('click', async () => {
+    likeBtn.addEventListener('click', async () => {
       if (!activeVideo) return;
       const storageKey = 'liked_' + activeVideo.id;
       if (localStorage.getItem(storageKey)) return;
@@ -534,7 +575,6 @@
         localStorage.setItem(storageKey, 'true');
       }
     });
-
 
     fetchVideos();
   </script>
