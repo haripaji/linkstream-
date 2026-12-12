@@ -6,100 +6,109 @@
   <title>Link_Stream</title>
   <style>
     body { font-family: sans-serif; background: #0f0f0f; color: #fff; margin: 0; padding: 0; }
-    header { background: #1a1a1a; padding: 14px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 100; }
-    header h1 { margin: 0; font-size: 20px; color: #ff4757; cursor: pointer; }
-    .add-btn { background: #ff4757; color: #fff; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: bold; }
     
-    /* Search & Category Filter Bar */
-    .filter-section { max-width: 1100px; margin: 18px auto 0; padding: 0 15px; }
-    .search-box { width: 100%; margin-bottom: 14px; }
-    .search-box input { width: 100%; padding: 11px 16px; border-radius: 25px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-size: 15px; box-sizing: border-box; outline: none; transition: border-color 0.2s; }
-    .search-box input:focus { border-color: #ff4757; }
-    
-    .category-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
-    .category-tabs::-webkit-scrollbar { display: none; }
-    .tab-btn { background: #1f1f1f; color: #ccc; border: 1px solid #333; padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: 0.2s; }
-    .tab-btn:hover { background: #2c2c2c; color: #fff; }
-    .tab-btn.active { background: #ff4757; color: #fff; border-color: #ff4757; }
+    /* Sticky Header */
+    header { background: #181818; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 200; height: 54px; box-sizing: border-box; }
+    header h1 { margin: 0; font-size: 20px; color: #ff4757; cursor: pointer; letter-spacing: 0.5px; }
+    .post-btn { background: #ff4757; color: #fff; padding: 7px 15px; border-radius: 20px; text-decoration: none; font-size: 14px; font-weight: bold; }
+    .post-btn:hover { background: #ff6b81; }
 
-    /* Universal Player Section */
-    .player-section { max-width: 920px; margin: 20px auto; padding: 0 15px; display: none; }
-    .video-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; background: #000; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+    /* Fixed / Sticky Video Player (YouTube Mobile Style when playing) */
+    .sticky-player-bar { position: sticky; top: 54px; z-index: 150; background: #0f0f0f; border-bottom: 1px solid #242424; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.8); }
+    .player-inner { max-width: 920px; margin: 0 auto; position: relative; }
+    .video-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; background: #000; overflow: hidden; }
     
-    /* Vertical Mode (Instagram Reels / Shorts ke liye) */
-    .video-wrapper.vertical-mode { max-width: 380px; margin: 0 auto; padding-bottom: 0; height: 580px; background: #161616; }
-    
+    /* Vertical Mode (Instagram Reels / Shorts) */
+    .video-wrapper.vertical-mode { max-width: 340px; margin: 0 auto; padding-bottom: 0; height: 460px; background: #141414; }
     .video-wrapper iframe, .video-wrapper video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
-    
-    .player-meta { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-bottom: 14px; border-bottom: 1px solid #222; }
-    #now-playing { margin: 0 0 6px; font-size: 19px; }
+
+    .close-player-btn { position: absolute; top: 10px; right: 10px; z-index: 160; background: rgba(0,0,0,0.75); color: #fff; border: 1px solid #444; border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .close-player-btn:hover { background: #ff4757; border-color: #ff4757; }
+
+    /* Player Details & YouTube-Style Collapsible Comments */
+    .player-details-section { max-width: 920px; margin: 0 auto; padding: 14px 15px 6px; display: none; }
+    .player-meta { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; padding-bottom: 12px; }
+    #now-playing { margin: 0 0 6px; font-size: 18px; }
     .meta-sub { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: #aaa; }
-    .source-badge { background: #2a2a2a; color: #a4b0be; padding: 3px 8px; border-radius: 4px; font-size: 11px; }
+    .source-badge { background: #262626; color: #a4b0be; padding: 3px 8px; border-radius: 4px; font-size: 11px; }
     
     .player-actions { display: flex; align-items: center; gap: 10px; }
-    .like-btn { background: #262626; color: #fff; border: 1px solid #3a3a3a; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+    .like-btn { background: #242424; color: #fff; border: 1px solid #383838; padding: 7px 15px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
     .like-btn:hover { background: #333; }
     .like-btn.liked { background: #ff475722; border-color: #ff4757; color: #ff4757; }
-    .fallback-link { background: #1e272e; color: #70a1ff; padding: 8px 12px; border-radius: 20px; font-size: 12px; text-decoration: none; }
+    .fallback-link { background: #1e272e; color: #70a1ff; padding: 7px 12px; border-radius: 20px; font-size: 12px; text-decoration: none; }
 
-    /* Comments Section */
-    .comments-box { background: #161616; border: 1px solid #252525; border-radius: 10px; padding: 18px; margin-top: 18px; }
-    .comments-box h3 { margin: 0 0 14px; font-size: 16px; color: #eee; }
-    .comment-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
-    .comment-form input, .comment-form textarea { width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid #333; background: #222; color: #fff; font-family: inherit; font-size: 14px; box-sizing: border-box; }
-    .comment-form textarea { resize: vertical; min-height: 65px; }
-    .comment-form button { align-self: flex-start; background: #ff4757; color: #fff; border: none; padding: 9px 18px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    /* YouTube Style Compact Comments Card */
+    .yt-comment-trigger { background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 12px; padding: 12px 15px; cursor: pointer; transition: background 0.2s; margin-bottom: 10px; }
+    .yt-comment-trigger:hover { background: #262626; }
+    .yt-comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .yt-comment-title { font-size: 14px; font-weight: bold; color: #fff; }
+    .yt-comment-toggle-icon { font-size: 12px; color: #aaa; }
+    .yt-comment-preview { font-size: 13px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Expanded Comments Drawer */
+    .comments-drawer { background: #181818; border: 1px solid #2a2a2a; border-radius: 12px; padding: 15px; margin-bottom: 14px; display: none; }
+    .comment-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .comment-form-row { display: flex; gap: 8px; }
+    .comment-form input { flex: 1; padding: 9px 12px; border-radius: 20px; border: 1px solid #333; background: #222; color: #fff; font-size: 13px; outline: none; }
+    .comment-form button { background: #ff4757; color: #fff; border: none; padding: 9px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
     .comment-form button:hover { background: #ff6b81; }
     .comment-form button:disabled { background: #555; cursor: not-allowed; }
     
-    .comment-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
-    .comment-item { background: #1f1f1f; padding: 10px 14px; border-radius: 8px; border-left: 3px solid #ff4757; }
-    .comment-header { display: flex; justify-content: space-between; font-size: 12px; color: #888; margin-bottom: 4px; }
-    .comment-author { font-weight: bold; color: #ff6b81; font-size: 13px; }
-    .comment-body { margin: 0; font-size: 14px; color: #e0e0e0; line-height: 1.4; white-space: pre-wrap; }
+    .comment-list { display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; }
+    .comment-item { background: #222; padding: 9px 12px; border-radius: 8px; }
+    .comment-header { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 3px; }
+    .comment-author { font-weight: bold; color: #ff6b81; font-size: 12px; }
+    .comment-body { margin: 0; font-size: 13px; color: #e0e0e0; line-height: 1.4; white-space: pre-wrap; }
+
+    /* Search & Category Filter Bar */
+    .filter-section { max-width: 1100px; margin: 14px auto 0; padding: 0 15px; }
+    .search-box { width: 100%; margin-bottom: 12px; }
+    .search-box input { width: 100%; padding: 10px 16px; border-radius: 25px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-size: 14px; box-sizing: border-box; outline: none; }
+    .search-box input:focus { border-color: #ff4757; }
+    
+    .category-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .category-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { background: #1f1f1f; color: #ccc; border: 1px solid #333; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+    .tab-btn:hover { background: #2c2c2c; color: #fff; }
+    .tab-btn.active { background: #ff4757; color: #fff; border-color: #ff4757; }
 
     /* Video Grid */
-    .container { max-width: 1100px; margin: 18px auto 30px; padding: 0 15px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+    .container { max-width: 1100px; margin: 16px auto 30px; padding: 0 15px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
     .card { background: #1a1a1a; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.2s; border: 1px solid #222; }
-    .card:hover { transform: translateY(-4px); border-color: #ff4757; }
+    .card:hover { transform: translateY(-3px); border-color: #ff4757; }
     .card img { width: 100%; height: 150px; object-fit: cover; display: block; background: #222; }
     .card-body { padding: 12px; }
     .card-top { display: flex; justify-content: space-between; align-items: center; }
     .badge { background: #ff475722; color: #ff4757; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
     .card-stats { font-size: 12px; color: #888; }
-    .card h3 { margin: 8px 0 0; font-size: 16px; }
+    .card h3 { margin: 8px 0 0; font-size: 15px; }
   </style>
 </head>
 <body>
 
+  <!-- Header with Link_Stream & + Post -->
   <header>
-    <h1 onclick="resetFilters()">MyStream</h1>
-    <a href="admin.html" class="add-btn">Admin Panel</a>
+    <h1 onclick="resetFilters()">Link_Stream</h1>
+    <a href="admin.html" class="post-btn">+ Post</a>
   </header>
 
-  <!-- Search Bar & Category Filter Tabs -->
-  <div class="filter-section">
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="🔍 Video title search karein...">
-    </div>
-    <div class="category-tabs" id="categoryTabs">
-      <button class="tab-btn active" data-category="All">All</button>
-      <button class="tab-btn" data-category="Anime">Anime</button>
-      <button class="tab-btn" data-category="Movies">Movies</button>
-      <button class="tab-btn" data-category="Music">Music</button>
-      <button class="tab-btn" data-category="Gaming">Gaming</button>
+  <!-- Fixed / Sticky Video Player (Jab video chalega toh upar fix rahega) -->
+  <div class="sticky-player-bar" id="stickyPlayerBar">
+    <div class="player-inner">
+      <button class="close-player-btn" id="closePlayerBtn" title="Close Player">✕</button>
+      <div class="video-wrapper" id="playerContainer"></div>
     </div>
   </div>
 
-  <!-- Universal Player + Comments Section -->
-  <div class="player-section" id="playerBox">
-    <div class="video-wrapper" id="playerContainer"></div>
+  <!-- Video Info + YouTube-Style Fixed Comment Trigger -->
+  <div class="player-details-section" id="playerDetailsBox">
     <div class="player-meta">
       <div>
         <h2 id="now-playing"></h2>
         <div class="meta-sub">
-          <span id="playerViews">0 views</span>
+          <span id="playerViews"> views</span>
           <span>•</span>
           <span class="source-badge" id="playerTypeBadge">Auto</span>
         </div>
@@ -110,23 +119,48 @@
       </div>
     </div>
 
-    <!-- Comments Box -->
-    <div class="comments-box">
-      <h3>Comments (<span id="commentCount">0</span>)</h3>
+    <!-- YouTube Style Compact Comment Box (Click karne par saare comments khulenge) -->
+    <div class="yt-comment-trigger" id="commentTriggerBox">
+      <div class="yt-comment-header">
+        <span class="yt-comment-title">Comments <span id="commentCountBadge">0</span></span>
+        <span class="yt-comment-toggle-icon" id="commentToggleHint">Tap to view / comment ▼</span>
+      </div>
+      <div class="yt-comment-preview" id="commentLatestPreview">Add a comment...</div>
+    </div>
+
+    <!-- Expanded Comments Drawer -->
+    <div class="comments-drawer" id="commentsDrawer">
       <form class="comment-form" id="commentForm">
-        <input type="text" id="commentAuthor" placeholder="Aapka Naam" maxlength="40" required>
-        <textarea id="commentText" placeholder="Apna comment yahan likhein..." maxlength="500" required></textarea>
-        <button type="submit" id="postCommentBtn">Comment Post Karein</button>
+        <input type="text" id="commentAuthor" placeholder="Your Name" maxlength="40" required>
+        <div class="comment-form-row">
+          <input type="text" id="commentText" placeholder="Add a comment..." maxlength="500" required>
+          <button type="submit" id="postCommentBtn">Comment</button>
+        </div>
       </form>
       <div class="comment-list" id="commentList">
-        <p style="color:#888; font-size:13px;">Comments load ho rahe hain...</p>
+        <p style="color:#888; font-size:13px;">Loading comments...</p>
       </div>
+    </div>
+  </div>
+
+  <!-- Search Bar & Category Filter Tabs -->
+  <div class="filter-section">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 Search Link_Stream...">
+    </div>
+    <div class="category-tabs" id="categoryTabs">
+      <button class="tab-btn active" data-category="All">All</button>
+      <button class="tab-btn" data-category="Shorts / Reels">Shorts / Reels</button>
+      <button class="tab-btn" data-category="Anime">Anime</button>
+      <button class="tab-btn" data-category="Movies">Movies</button>
+      <button class="tab-btn" data-category="Music">Music</button>
+      <button class="tab-btn" data-category="Gaming">Gaming</button>
     </div>
   </div>
 
   <!-- Videos Grid -->
   <div class="container">
-    <div id="loading">Videos load ho rahe hain...</div>
+    <div id="loading">Videos is Loading...</div>
     <div class="grid" id="videoGrid"></div>
   </div>
 
@@ -139,7 +173,10 @@
     const loading = document.getElementById('loading');
     const searchInput = document.getElementById('searchInput');
     const categoryTabs = document.getElementById('categoryTabs');
-    const playerBox = document.getElementById('playerBox');
+    
+    const stickyPlayerBar = document.getElementById('stickyPlayerBar');
+    const closePlayerBtn = document.getElementById('closePlayerBtn');
+    const playerDetailsBox = document.getElementById('playerDetailsBox');
     const playerContainer = document.getElementById('playerContainer');
     const nowPlaying = document.getElementById('now-playing');
     const playerViews = document.getElementById('playerViews');
@@ -148,27 +185,51 @@
     const playerTypeBadge = document.getElementById('playerTypeBadge');
     const directLink = document.getElementById('directLink');
 
+    // Collapsible Comments Elements
+    const commentTriggerBox = document.getElementById('commentTriggerBox');
+    const commentsDrawer = document.getElementById('commentsDrawer');
+    const commentToggleHint = document.getElementById('commentToggleHint');
+    const commentCountBadge = document.getElementById('commentCountBadge');
+    const commentLatestPreview = document.getElementById('commentLatestPreview');
     const commentForm = document.getElementById('commentForm');
     const commentAuthorInput = document.getElementById('commentAuthor');
     const commentTextInput = document.getElementById('commentText');
     const postCommentBtn = document.getElementById('postCommentBtn');
     const commentList = document.getElementById('commentList');
-    const commentCount = document.getElementById('commentCount');
 
     let currentHls = null;
     let activeVideo = null;
     let allVideos = [];
     let selectedCategory = 'All';
     let searchQuery = '';
+    let isCommentsOpen = false;
 
     if (localStorage.getItem('visitor_name')) {
       commentAuthorInput.value = localStorage.getItem('visitor_name');
     }
 
+    // Comment Box Toggle (Click karne par hi khulega/band hoga)
+    commentTriggerBox.addEventListener('click', () => {
+      isCommentsOpen = !isCommentsOpen;
+      commentsDrawer.style.display = isCommentsOpen ? 'block' : 'none';
+      commentToggleHint.innerText = isCommentsOpen ? 'Close ▲' : 'Tap to view / comment ▼';
+    });
+
+    // Player Close Button
+    closePlayerBtn.addEventListener('click', () => {
+      if (currentHls) {
+        currentHls.destroy();
+        currentHls = null;
+      }
+      playerContainer.innerHTML = '';
+      stickyPlayerBar.style.display = 'none';
+      playerDetailsBox.style.display = 'none';
+      activeVideo = null;
+    });
+
     function parseVideoSource(url) {
       const cleanUrl = url.trim();
 
-      // 1. Instagram Reels, Posts, TV (/reel/ID, /p/ID, /tv/ID)
       const igMatch = cleanUrl.match(/instagram\.com\/(?:reel|p|tv)\/([a-zA-Z0-9_-]+)/);
       if (igMatch) {
         return {
@@ -179,7 +240,6 @@
         };
       }
 
-      // 2. YouTube (Normal, Shorts, youtu.be)
       const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
       if (ytMatch) {
         const isShort = cleanUrl.includes('/shorts/');
@@ -192,30 +252,25 @@
         };
       }
 
-      // 3. Google Drive
       const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
       if (driveMatch) {
         return { type: 'iframe', label: 'Google Drive', embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
       }
 
-      // 4. Vimeo
       const vimeoMatch = cleanUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/);
       if (vimeoMatch) {
         return { type: 'iframe', label: 'Vimeo', embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1` };
       }
 
-      // 5. Dailymotion
       const dmMatch = cleanUrl.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/);
       if (dmMatch) {
         return { type: 'iframe', label: 'Dailymotion', embedUrl: `https://www.dailymotion.com/embed/video/${dmMatch[1]}?autoplay=1` };
       }
 
-      // 6. HLS Live Stream
       if (cleanUrl.includes('.m3u8')) {
         return { type: 'hls', label: 'HLS Stream', streamUrl: cleanUrl };
       }
 
-      // 7. Direct Video Files
       if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(cleanUrl)) {
         return { type: 'native', label: 'Direct Video', streamUrl: cleanUrl };
       }
@@ -237,7 +292,7 @@
       }
 
       if (data.length === 0) {
-        grid.innerHTML = `<p>Abhi koi video nahi hai. Upar "Admin Panel" se login karke pehla video jodein!</p>`;
+        grid.innerHTML = `<p>Abhi koi video nahi hai. Upar "+ Post" se login karke pehla video jodein!</p>`;
         return;
       }
 
@@ -255,13 +310,13 @@
       });
 
       if (filteredVideos.length === 0) {
-        grid.innerHTML = `<p style="color:#888; grid-column: 1 / -1;">Is filter ya search se milta-julta koi video nahi mila.</p>`;
+        grid.innerHTML = `<p style="color:#888; grid-column: 1 / -1;">Koi video nahi mila.</p>`;
         return;
       }
 
       filteredVideos.forEach(video => {
         const parsed = parseVideoSource(video.video_url);
-        const thumb = video.thumbnail_url || parsed.autoThumb || 'https://via.placeholder.com/400x225?text=Stream+Video';
+        const thumb = video.thumbnail_url || parsed.autoThumb || 'https://via.placeholder.com/400x225?text=Link_Stream';
         const viewsCount = video.views || 0;
         const likesCount = video.likes || 0;
 
@@ -316,11 +371,17 @@
       activeVideo = video;
       const source = parseVideoSource(video.video_url);
 
-      // Vertical player mode toggle (Instagram Reels / YouTube Shorts ke liye)
-      playerContainer.classList.toggle('vertical-mode', Boolean(source.isVertical));
+      // Naya video click hone par comments drawer ko default compact rakhein
+      isCommentsOpen = false;
+      commentsDrawer.style.display = 'none';
+      commentToggleHint.innerText = 'Tap to view / comment ▼';
+
+      const isVerticalVideo = Boolean(source.isVertical) || video.category === 'Shorts / Reels';
+      playerContainer.classList.toggle('vertical-mode', isVerticalVideo);
 
       video.views = (video.views || 0) + 1;
-      playerBox.style.display = 'block';
+      stickyPlayerBar.style.display = 'block';
+      playerDetailsBox.style.display = 'block';
       nowPlaying.innerText = video.title;
       playerViews.innerText = `${video.views} views`;
       playerLikes.innerText = video.likes || 0;
@@ -364,8 +425,9 @@
     }
 
     async function loadComments(videoId) {
-      commentList.innerHTML = '<p style="color:#888; font-size:13px;">Comments load ho rahe hain...</p>';
-      commentCount.innerText = '0';
+      commentList.innerHTML = '<p style="color:#888; font-size:13px;">Loading comments...</p>';
+      commentCountBadge.innerText = '0';
+      commentLatestPreview.innerText = 'Loading...';
 
       const { data, error } = await db
         .from('comments')
@@ -374,15 +436,20 @@
         .order('created_at', { ascending: false });
 
       if (error) {
-        commentList.innerHTML = `<p style="color:#ff6b81; font-size:13px;">Comments load nahi ho paye: ${error.message}</p>`;
+        commentList.innerHTML = `<p style="color:#ff6b81; font-size:13px;">Error: ${error.message}</p>`;
+        commentLatestPreview.innerText = 'Add a comment...';
         return;
       }
 
-      commentCount.innerText = data.length;
+      commentCountBadge.innerText = data.length;
       if (data.length === 0) {
-        commentList.innerHTML = '<p style="color:#888; font-size:13px;">Abhi koi comment nahi hai. Pehla comment karein!</p>';
+        commentLatestPreview.innerText = 'No comments yet. Tap to add a comment...';
+        commentList.innerHTML = '<p style="color:#888; font-size:13px;">No comments yet.</p>';
         return;
       }
+
+      // YouTube-style preview bar mein latest comment dikhayein
+      commentLatestPreview.textContent = `${data[0].author_name}: ${data[0].comment_text}`;
 
       commentList.innerHTML = '';
       data.forEach(c => {
@@ -435,10 +502,10 @@
       ]);
 
       postCommentBtn.disabled = false;
-      postCommentBtn.innerText = 'Comment Post Karein';
+      postCommentBtn.innerText = 'Comment';
 
       if (error) {
-        alert('Comment post nahi ho paya: ' + error.message);
+        alert('Error: ' + error.message);
       } else {
         commentTextInput.value = '';
         loadComments(activeVideo.id);
