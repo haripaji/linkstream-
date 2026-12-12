@@ -5,16 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Link_Stream</title>
   <style>
-    body { font-family: sans-serif; background: #0f0f0f; color: #fff; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f0f0f; color: #fff; margin: 0; padding: 0; }
     
     /* Sticky Header */
-    header { background: #181818; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 200; height: 54px; box-sizing: border-box; }
-    header h1 { margin: 0; font-size: 20px; color: #ff4757; cursor: pointer; letter-spacing: 0.5px; }
-    .post-btn { background: #ff4757; color: #fff; padding: 7px 15px; border-radius: 20px; text-decoration: none; font-size: 14px; font-weight: bold; }
+    header { background: #161618; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262629; position: sticky; top: 0; z-index: 200; height: 56px; box-sizing: border-box; }
+    header h1 { margin: 0; font-size: 20px; color: #ff4757; cursor: pointer; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .signin-btn { background: #262629; color: #fff; border: 1px solid #3a3a3e; padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .signin-btn:hover { background: #333; border-color: #ff4757; }
+    .user-chip { background: #1e272e; color: #70a1ff; border: 1px solid #2f3b46; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .signout-mini { background: none; border: none; color: #ff6b81; font-size: 12px; font-weight: bold; cursor: pointer; padding: 0; }
+    .post-btn { background: #ff4757; color: #fff; padding: 7px 14px; border-radius: 20px; text-decoration: none; font-size: 13px; font-weight: bold; display: none; }
     .post-btn:hover { background: #ff6b81; }
 
+    /* Auth Modal (Sign In / Sign Up) */
+    .auth-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); z-index: 500; display: none; align-items: center; justify-content: center; padding: 15px; }
+    .auth-modal { background: #1a1a1d; border: 1px solid #2e2e32; border-radius: 14px; width: 100%; max-width: 380px; padding: 24px; box-sizing: border-box; position: relative; box-shadow: 0 12px 35px rgba(0,0,0,0.85); }
+    .auth-close { position: absolute; top: 14px; right: 16px; background: none; border: none; color: #888; font-size: 20px; cursor: pointer; }
+    .auth-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid #2a2a2e; padding-bottom: 10px; }
+    .auth-tab { background: none; border: none; color: #888; font-size: 15px; font-weight: bold; cursor: pointer; padding: 4px 8px; }
+    .auth-tab.active { color: #ff4757; border-bottom: 2px solid #ff4757; }
+    .auth-modal input { width: 100%; padding: 11px 14px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #333; background: #242428; color: #fff; font-size: 14px; box-sizing: border-box; outline: none; }
+    .auth-modal input:focus { border-color: #ff4757; }
+    .auth-submit { width: 100%; padding: 11px; background: #ff4757; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .auth-submit:hover { background: #ff6b81; }
+    .auth-msg { font-size: 13px; text-align: center; margin-top: 10px; min-height: 18px; }
+
     /* Fixed / Sticky Horizontal Video Player */
-    .sticky-player-bar { position: sticky; top: 54px; z-index: 150; background: #0f0f0f; border-bottom: 1px solid #242424; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.8); }
+    .sticky-player-bar { position: sticky; top: 56px; z-index: 150; background: #0f0f0f; border-bottom: 1px solid #242424; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.8); }
     .player-inner { max-width: 920px; margin: 0 auto; position: relative; }
     .video-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; background: #000; overflow: hidden; }
     .video-wrapper iframe, .video-wrapper video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
@@ -36,49 +54,51 @@
     .fallback-link { background: #1e272e; color: #70a1ff; border-color: #2f3b46; }
 
     /* YouTube Style Compact Comments Card */
-    .yt-comment-trigger { background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 12px; padding: 12px 15px; cursor: pointer; transition: background 0.2s; margin-bottom: 10px; }
-    .yt-comment-trigger:hover { background: #262626; }
+    .yt-comment-trigger { background: #1c1c1f; border: 1px solid #2c2c30; border-radius: 12px; padding: 12px 15px; cursor: pointer; transition: background 0.2s; margin-bottom: 10px; }
+    .yt-comment-trigger:hover { background: #252529; }
     .yt-comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .yt-comment-title { font-size: 14px; font-weight: bold; color: #fff; }
     .yt-comment-toggle-icon { font-size: 12px; color: #aaa; }
     .yt-comment-preview { font-size: 13px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Expanded Comments Drawer (Used in both Horizontal & Reels Mode) */
-    .comments-drawer { background: #181818; border: 1px solid #2a2a2a; border-radius: 12px; padding: 15px; margin-bottom: 14px; display: none; }
+    /* Expanded Comments Drawer */
+    .comments-drawer { background: #18181b; border: 1px solid #2a2a2e; border-radius: 12px; padding: 15px; margin-bottom: 14px; display: none; }
     .comments-drawer.reels-modal { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 460px; z-index: 400; margin: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,0.9); box-sizing: border-box; }
     .drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .drawer-top span { font-size: 14px; font-weight: bold; }
     .drawer-close { background: none; border: none; color: #aaa; font-size: 18px; cursor: pointer; }
 
-    .comment-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-    .comment-form-row { display: flex; gap: 8px; }
-    .comment-form input { flex: 1; padding: 9px 12px; border-radius: 20px; border: 1px solid #333; background: #222; color: #fff; font-size: 13px; outline: none; }
+    .comment-signin-prompt { background: #232328; border: 1px dashed #3e3e46; border-radius: 10px; padding: 12px; text-align: center; margin-bottom: 12px; font-size: 13px; color: #ccc; }
+    .comment-signin-prompt button { background: #ff4757; color: #fff; border: none; padding: 6px 14px; border-radius: 16px; font-size: 12px; font-weight: bold; cursor: pointer; margin-left: 8px; }
+
+    .comment-form { display: flex; gap: 8px; margin-bottom: 14px; }
+    .comment-form input { flex: 1; padding: 9px 14px; border-radius: 20px; border: 1px solid #333; background: #222; color: #fff; font-size: 13px; outline: none; }
     .comment-form button { background: #ff4757; color: #fff; border: none; padding: 9px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
-    .comment-form button:hover { background: #ff6b81; }
     .comment-form button:disabled { background: #555; cursor: not-allowed; }
     
     .comment-list { display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto; }
-    .comment-item { background: #222; padding: 9px 12px; border-radius: 8px; }
-    .comment-header { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 3px; }
+    .comment-item { background: #222226; padding: 9px 12px; border-radius: 8px; }
+    .comment-header { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #888; margin-bottom: 4px; }
     .comment-author { font-weight: bold; color: #ff6b81; font-size: 12px; }
+    .comment-del-btn { background: none; border: none; color: #ff6b81; font-size: 11px; cursor: pointer; padding: 0 4px; }
     .comment-body { margin: 0; font-size: 13px; color: #e0e0e0; line-height: 1.4; white-space: pre-wrap; }
 
     /* Search & Category Filter Bar */
     .filter-section { max-width: 1100px; margin: 14px auto 0; padding: 0 15px; }
     .search-box { width: 100%; margin-bottom: 12px; }
-    .search-box input { width: 100%; padding: 10px 16px; border-radius: 25px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-size: 14px; box-sizing: border-box; outline: none; }
+    .search-box input { width: 100%; padding: 10px 16px; border-radius: 25px; border: 1px solid #2e2e32; background: #18181b; color: #fff; font-size: 14px; box-sizing: border-box; outline: none; }
     .search-box input:focus { border-color: #ff4757; }
     
     .category-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
     .category-tabs::-webkit-scrollbar { display: none; }
-    .tab-btn { background: #1f1f1f; color: #ccc; border: 1px solid #333; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: 0.2s; }
-    .tab-btn:hover { background: #2c2c2c; color: #fff; }
+    .tab-btn { background: #1e1e22; color: #ccc; border: 1px solid #2e2e32; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: 0.2s; }
+    .tab-btn:hover { background: #2c2c32; color: #fff; }
     .tab-btn.active { background: #ff4757; color: #fff; border-color: #ff4757; }
 
     /* Normal Video Grid */
     .container { max-width: 1100px; margin: 16px auto 30px; padding: 0 15px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
-    .card { background: #1a1a1a; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.2s; border: 1px solid #222; position: relative; }
+    .card { background: #18181b; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.2s; border: 1px solid #242428; }
     .card:hover { transform: translateY(-3px); border-color: #ff4757; }
     .card img { width: 100%; height: 150px; object-fit: cover; display: block; background: #222; }
     .card-body { padding: 12px; }
@@ -87,152 +107,33 @@
     .card-stats { font-size: 12px; color: #888; }
     .card h3 { margin: 8px 0 0; font-size: 15px; }
 
-    /* =========================================================
-       INSTAGRAM / YOUTUBE SHORTS STYLE VERTICAL SWIPE OVERLAY
-       ========================================================= */
-    .reels-overlay {
-      position: fixed;
-      inset: 0;
-      background: #000;
-      z-index: 300;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-    }
-    .reels-top-bar {
-      position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 460px;
-      z-index: 320;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      box-sizing: border-box;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
-    }
-    .reels-top-bar span { font-weight: bold; font-size: 17px; letter-spacing: 0.4px; }
-    .reels-exit-btn {
-      background: rgba(255,255,255,0.18);
-      backdrop-filter: blur(6px);
-      color: #fff;
-      border: none;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .reels-feed {
-      width: 100%;
-      max-width: 460px;
-      height: 100dvh;
-      overflow-y: scroll;
-      scroll-snap-type: y mandatory;
-      scrollbar-width: none;
-      background: #0a0a0a;
-    }
+    .load-more-wrap { text-align: center; margin-top: 24px; }
+    .load-more-btn { background: #242428; color: #fff; border: 1px solid #38383e; padding: 10px 24px; border-radius: 25px; font-size: 14px; font-weight: bold; cursor: pointer; display: none; }
+    .load-more-btn:hover { border-color: #ff4757; color: #ff4757; }
+
+    /* Full-Screen Reels Feed */
+    .reels-overlay { position: fixed; inset: 0; background: #000; z-index: 300; display: none; flex-direction: column; align-items: center; }
+    .reels-top-bar { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 460px; z-index: 320; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; box-sizing: border-box; background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent); }
+    .reels-top-bar span { font-weight: bold; font-size: 17px; }
+    .reels-exit-btn { background: rgba(255,255,255,0.18); backdrop-filter: blur(6px); color: #fff; border: none; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .reels-feed { width: 100%; max-width: 460px; height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; background: #0a0a0a; }
     .reels-feed::-webkit-scrollbar { display: none; }
 
-    .reel-slide {
-      position: relative;
-      width: 100%;
-      height: 100dvh;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-      background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border-bottom: 1px solid #1a1a1a;
-    }
-    .reel-media-slot {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .reel-media-slot iframe, .reel-media-slot video {
-      width: 100%;
-      height: 100%;
-      border: none;
-      object-fit: cover;
-    }
+    .reel-slide { position: relative; width: 100%; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; border-bottom: 1px solid #1a1a1a; }
+    .reel-media-slot { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .reel-media-slot iframe, .reel-media-slot video { width: 100%; height: 100%; border: none; object-fit: cover; }
 
-    /* Right Side Vertical Action Rail (Like, Comment, Share, Open) */
-    .reel-actions-rail {
-      position: absolute;
-      right: 12px;
-      bottom: 95px;
-      z-index: 315;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-    .reel-rail-btn {
-      background: rgba(20, 20, 20, 0.65);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255,255,255,0.15);
-      color: #fff;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.15s;
-    }
-    .reel-rail-btn:active { transform: scale(0.9); }
+    .reel-actions-rail { position: absolute; right: 12px; bottom: 95px; z-index: 315; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .reel-rail-btn { background: rgba(20, 20, 20, 0.65); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.15); color: #fff; width: 46px; height: 46px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; text-decoration: none; }
     .reel-rail-btn.liked { background: rgba(255, 71, 87, 0.35); border-color: #ff4757; color: #ff4757; }
-    .reel-rail-label {
-      font-size: 11px;
-      font-weight: bold;
-      color: #fff;
-      margin-top: 3px;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
-    }
+    .reel-rail-label { font-size: 11px; font-weight: bold; color: #fff; margin-top: 3px; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
 
-    /* Bottom Title & Views Overlay */
-    .reel-bottom-info {
-      position: absolute;
-      left: 0;
-      right: 68px;
-      bottom: 0;
-      z-index: 312;
-      padding: 36px 16px 22px;
-      background: linear-gradient(to top, rgba(0,0,0,0.88), transparent);
-      pointer-events: none;
-    }
+    .reel-bottom-info { position: absolute; left: 0; right: 68px; bottom: 0; z-index: 312; padding: 36px 16px 22px; background: linear-gradient(to top, rgba(0,0,0,0.88), transparent); pointer-events: none; }
     .reel-bottom-info h3 { margin: 0 0 6px; font-size: 16px; line-height: 1.3; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
     .reel-bottom-meta { font-size: 12px; color: #ccc; display: flex; align-items: center; gap: 8px; }
     .reel-badge { background: #ff4757; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: bold; }
 
-    /* Copy Link Toast Notification */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #2ed573;
-      color: #000;
-      padding: 9px 18px;
-      border-radius: 25px;
-      font-size: 13px;
-      font-weight: bold;
-      z-index: 500;
-      display: none;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-    }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #2ed573; color: #000; padding: 9px 18px; border-radius: 25px; font-size: 13px; font-weight: bold; z-index: 600; display: none; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
   </style>
 </head>
 <body>
@@ -240,8 +141,33 @@
   <!-- Header -->
   <header>
     <h1 onclick="resetFilters()">Link_Stream</h1>
-    <a href="admin.html" class="post-btn">+ Post</a>
+    <div class="header-right">
+      <button class="signin-btn" id="openAuthBtn">Sign In</button>
+      <div class="user-chip" id="userChip" style="display:none;">
+        <span id="userDisplayName">User</span>
+        <button class="signout-mini" id="signOutBtn">Logout</button>
+      </div>
+      <a href="admin.html" class="post-btn" id="adminPostBtn">+ Post</a>
+    </div>
   </header>
+
+  <!-- Sign In / Sign Up Modal -->
+  <div class="auth-backdrop" id="authBackdrop">
+    <div class="auth-modal">
+      <button class="auth-close" id="closeAuthBtn">✕</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabSignIn">Sign In</button>
+        <button class="auth-tab" id="tabSignUp">Sign Up</button>
+      </div>
+      <form id="authForm">
+        <input type="text" id="authName" placeholder="Your Display Name" maxlength="35" style="display:none;">
+        <input type="email" id="authEmail" placeholder="Email Address" required>
+        <input type="password" id="authPassword" placeholder="Password (min 6 chars)" minlength="6" required>
+        <button type="submit" class="auth-submit" id="authSubmitBtn">Sign In</button>
+      </form>
+      <div class="auth-msg" id="authMsg"></div>
+    </div>
+  </div>
 
   <!-- Fixed / Sticky Horizontal Video Player -->
   <div class="sticky-player-bar" id="stickyPlayerBar">
@@ -279,19 +205,25 @@
     </div>
   </div>
 
-  <!-- Shared Comments Drawer (Works for both Normal Player & Reels Overlay) -->
+  <!-- Shared Comments Drawer -->
   <div class="comments-drawer" id="commentsDrawer">
     <div class="drawer-top" id="drawerTopHeader" style="display:none;">
       <span>Comments (<span id="modalCommentCount">0</span>)</span>
       <button class="drawer-close" id="closeModalCommentsBtn">✕</button>
     </div>
-    <form class="comment-form" id="commentForm">
-      <input type="text" id="commentAuthor" placeholder="Your Name" maxlength="40" required>
-      <div class="comment-form-row">
-        <input type="text" id="commentText" placeholder="Add a comment..." maxlength="500" required>
-        <button type="submit" id="postCommentBtn">Comment</button>
-      </div>
+
+    <!-- Shown when user is NOT signed in -->
+    <div class="comment-signin-prompt" id="commentSignInPrompt">
+      Comment karne ke liye Sign In karein
+      <button type="button" onclick="openAuthModal('signin')">Sign In</button>
+    </div>
+
+    <!-- Shown ONLY when user IS signed in -->
+    <form class="comment-form" id="commentForm" style="display:none;">
+      <input type="text" id="commentText" placeholder="Add a public comment..." maxlength="500" required>
+      <button type="submit" id="postCommentBtn">Comment</button>
     </form>
+
     <div class="comment-list" id="commentList">
       <p style="color:#888; font-size:13px;">Loading comments...</p>
     </div>
@@ -316,6 +248,9 @@
   <div class="container">
     <div id="loading">Videos load ho rahe hain...</div>
     <div class="grid" id="videoGrid"></div>
+    <div class="load-more-wrap">
+      <button class="load-more-btn" id="loadMoreBtn">Load More Videos</button>
+    </div>
   </div>
 
   <!-- Instagram / YouTube Shorts Full-Screen Vertical Feed -->
@@ -327,7 +262,6 @@
     <div class="reels-feed" id="reelsFeed"></div>
   </div>
 
-  <!-- Copy Link Toast -->
   <div class="toast" id="copyToast">Link copied! Share anywhere 🔗</div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -337,9 +271,28 @@
   <script>
     const grid = document.getElementById('videoGrid');
     const loading = document.getElementById('loading');
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
     const searchInput = document.getElementById('searchInput');
     const categoryTabs = document.getElementById('categoryTabs');
     
+    // Auth UI Elements
+    const openAuthBtn = document.getElementById('openAuthBtn');
+    const userChip = document.getElementById('userChip');
+    const userDisplayName = document.getElementById('userDisplayName');
+    const signOutBtn = document.getElementById('signOutBtn');
+    const adminPostBtn = document.getElementById('adminPostBtn');
+    const authBackdrop = document.getElementById('authBackdrop');
+    const closeAuthBtn = document.getElementById('closeAuthBtn');
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const authForm = document.getElementById('authForm');
+    const authNameInput = document.getElementById('authName');
+    const authEmailInput = document.getElementById('authEmail');
+    const authPasswordInput = document.getElementById('authPassword');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const authMsg = document.getElementById('authMsg');
+
+    // Player & Comments UI
     const stickyPlayerBar = document.getElementById('stickyPlayerBar');
     const closePlayerBtn = document.getElementById('closePlayerBtn');
     const playerDetailsBox = document.getElementById('playerDetailsBox');
@@ -360,27 +313,31 @@
     const commentToggleHint = document.getElementById('commentToggleHint');
     const commentCountBadge = document.getElementById('commentCountBadge');
     const commentLatestPreview = document.getElementById('commentLatestPreview');
+    const commentSignInPrompt = document.getElementById('commentSignInPrompt');
     const commentForm = document.getElementById('commentForm');
-    const commentAuthorInput = document.getElementById('commentAuthor');
     const commentTextInput = document.getElementById('commentText');
     const postCommentBtn = document.getElementById('postCommentBtn');
     const commentList = document.getElementById('commentList');
 
-    // Reels Overlay Elements
     const reelsOverlay = document.getElementById('reelsOverlay');
     const reelsFeed = document.getElementById('reelsFeed');
     const exitReelsBtn = document.getElementById('exitReelsBtn');
     const copyToast = document.getElementById('copyToast');
 
+    let currentUser = null;
+    let isAdminUser = false;
+    let userLikedIds = new Set();
+    let authMode = 'signin';
+
     let currentHls = null;
     let activeVideo = null;
     let allVideos = [];
+    let visibleLimit = 20; // Pagination batch size (Traffic & Bandwidth optimization)
     let selectedCategory = 'All';
     let searchQuery = '';
     let isCommentsOpen = false;
     let reelsObserver = null;
 
-    // Built-in SVG Fallback Thumbnail
     const FALLBACK_THUMB = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" width="400" height="225" viewBox="0 0 400 225">
         <rect width="400" height="225" fill="#1e1e24"/>
@@ -390,15 +347,117 @@
       </svg>
     `);
 
-    if (localStorage.getItem('visitor_name')) {
-      commentAuthorInput.value = localStorage.getItem('visitor_name');
+    // =========================================================
+    // 1. AUTHENTICATION (SIGN IN / SIGN UP)
+    // =========================================================
+    function openAuthModal(mode = 'signin') {
+      authMode = mode;
+      authMsg.innerText = '';
+      tabSignIn.classList.toggle('active', mode === 'signin');
+      tabSignUp.classList.toggle('active', mode === 'signup');
+      authNameInput.style.display = mode === 'signup' ? 'block' : 'none';
+      authNameInput.required = (mode === 'signup');
+      authSubmitBtn.innerText = mode === 'signin' ? 'Sign In' : 'Create Account';
+      authBackdrop.style.display = 'flex';
     }
 
-    // Direct Share URL (?v=id) Copy Function
+    openAuthBtn.addEventListener('click', () => openAuthModal('signin'));
+    closeAuthBtn.addEventListener('click', () => { authBackdrop.style.display = 'none'; });
+    tabSignIn.addEventListener('click', () => openAuthModal('signin'));
+    tabSignUp.addEventListener('click', () => openAuthModal('signup'));
+
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = authEmailInput.value.trim();
+      const password = authPasswordInput.value;
+      const displayName = authNameInput.value.trim() || email.split('@')[0];
+
+      authSubmitBtn.disabled = true;
+      authMsg.style.color = '#ccc';
+      authMsg.innerText = 'Please wait...';
+
+      if (authMode === 'signup') {
+        const { data, error } = await db.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: displayName } }
+        });
+        authSubmitBtn.disabled = false;
+        if (error) {
+          authMsg.style.color = '#ff6b81';
+          authMsg.innerText = error.message;
+        } else {
+          authBackdrop.style.display = 'none';
+          authForm.reset();
+          showToast('Account created! Welcome to Link_Stream 🎉');
+        }
+      } else {
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        authSubmitBtn.disabled = false;
+        if (error) {
+          authMsg.style.color = '#ff6b81';
+          authMsg.innerText = error.message;
+        } else {
+          authBackdrop.style.display = 'none';
+          authForm.reset();
+          showToast('Signed in successfully ✓');
+        }
+      }
+    });
+
+    signOutBtn.addEventListener('click', async () => {
+      await db.auth.signOut();
+      showToast('Logged out');
+    });
+
+    async function syncAuthState(session) {
+      currentUser = session ? session.user : null;
+      userLikedIds.clear();
+      isAdminUser = false;
+
+      if (currentUser) {
+        const name = (currentUser.user_metadata && currentUser.user_metadata.full_name) || currentUser.email.split('@')[0];
+        userDisplayName.innerText = name;
+        openAuthBtn.style.display = 'none';
+        userChip.style.display = 'flex';
+        commentSignInPrompt.style.display = 'none';
+        commentForm.style.display = 'flex';
+
+        // Check if Admin
+        const { data: adminRow } = await db.from('admins').select('email').eq('email', currentUser.email).maybeSingle();
+        isAdminUser = Boolean(adminRow);
+        adminPostBtn.style.display = isAdminUser ? 'inline-block' : 'none';
+
+        // Load user's liked videos
+        const { data: likesData } = await db.from('video_likes').select('video_id').eq('user_id', currentUser.id);
+        if (likesData) {
+          likesData.forEach(r => userLikedIds.add(String(r.video_id)));
+        }
+      } else {
+        openAuthBtn.style.display = 'inline-block';
+        userChip.style.display = 'none';
+        adminPostBtn.style.display = 'none';
+        commentSignInPrompt.style.display = 'block';
+        commentForm.style.display = 'none';
+      }
+
+      if (activeVideo) {
+        likeBtn.classList.toggle('liked', userLikedIds.has(String(activeVideo.id)));
+        loadComments(activeVideo.id);
+      }
+    }
+
+    db.auth.onAuthStateChange((_event, session) => {
+      syncAuthState(session);
+    });
+
+    // =========================================================
+    // 2. SHARE & TOAST HELPERS
+    // =========================================================
     function shareVideoLink(videoId) {
       const shareUrl = `${window.location.origin}${window.location.pathname}?v=${videoId}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(showCopyToast);
+        navigator.clipboard.writeText(shareUrl).then(() => showToast('Link copied! Share anywhere 🔗'));
       } else {
         const tempInput = document.createElement('input');
         tempInput.value = shareUrl;
@@ -406,44 +465,19 @@
         tempInput.select();
         document.execCommand('copy');
         document.body.removeChild(tempInput);
-        showCopyToast();
+        showToast('Link copied! Share anywhere 🔗');
       }
     }
 
-    function showCopyToast() {
+    function showToast(msg) {
+      copyToast.innerText = msg;
       copyToast.style.display = 'block';
       setTimeout(() => { copyToast.style.display = 'none'; }, 2400);
     }
 
-    // Horizontal Player Comment Toggle
-    commentTriggerBox.addEventListener('click', () => {
-      isCommentsOpen = !isCommentsOpen;
-      commentsDrawer.classList.remove('reels-modal');
-      drawerTopHeader.style.display = 'none';
-      playerDetailsBox.appendChild(commentsDrawer);
-      commentsDrawer.style.display = isCommentsOpen ? 'block' : 'none';
-      commentToggleHint.innerText = isCommentsOpen ? 'Close ▲' : 'Tap to view / comment ▼';
-    });
-
-    closeModalCommentsBtn.addEventListener('click', () => {
-      isCommentsOpen = false;
-      commentsDrawer.style.display = 'none';
-    });
-
-    closePlayerBtn.addEventListener('click', () => {
-      if (currentHls) {
-        currentHls.destroy();
-        currentHls = null;
-      }
-      playerContainer.innerHTML = '';
-      stickyPlayerBar.style.display = 'none';
-      playerDetailsBox.style.display = 'none';
-      commentsDrawer.style.display = 'none';
-      activeVideo = null;
-      window.history.replaceState({}, '', window.location.pathname);
-    });
-
-    // Multi-Platform Smart Video Parser
+    // =========================================================
+    // 3. VIDEO PARSER & CACHED FETCH (1,000+ TRAFFIC READY)
+    // =========================================================
     function parseVideoSource(url) {
       const cleanUrl = url.trim();
 
@@ -461,41 +495,17 @@
 
       const igMatch = cleanUrl.match(/instagram\.com\/(?:reel|p|tv)\/([a-zA-Z0-9_-]+)/i);
       if (igMatch) {
-        return {
-          type: 'iframe',
-          label: 'Instagram Reel',
-          isVertical: true,
-          embedUrl: `https://www.instagram.com/reel/${igMatch[1]}/embed`
-        };
+        return { type: 'iframe', label: 'Instagram Reel', isVertical: true, embedUrl: `https://www.instagram.com/reel/${igMatch[1]}/embed` };
       }
 
       if (/facebook\.com\/|fb\.watch\//i.test(cleanUrl)) {
         const isFbReel = /\/reel\//i.test(cleanUrl);
-        return {
-          type: 'iframe',
-          label: isFbReel ? 'Facebook Reel' : 'Facebook Video',
-          isVertical: isFbReel,
-          embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(cleanUrl)}&show_text=false&autoplay=true`
-        };
+        return { type: 'iframe', label: isFbReel ? 'Facebook Reel' : 'Facebook Video', isVertical: isFbReel, embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(cleanUrl)}&show_text=false&autoplay=true` };
       }
 
       const pinMatch = cleanUrl.match(/pinterest\.[a-z.]+\/pin\/(\d+)/i);
       if (pinMatch) {
-        return {
-          type: 'iframe',
-          label: 'Pinterest Video',
-          isVertical: true,
-          embedUrl: `https://assets.pinterest.com/ext/embed.html?id=${pinMatch[1]}`
-        };
-      }
-
-      if (/pin\.it\//i.test(cleanUrl)) {
-        return {
-          type: 'iframe',
-          label: 'Pinterest Short Link',
-          isVertical: true,
-          embedUrl: cleanUrl
-        };
+        return { type: 'iframe', label: 'Pinterest Video', isVertical: true, embedUrl: `https://assets.pinterest.com/ext/embed.html?id=${pinMatch[1]}` };
       }
 
       const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
@@ -530,10 +540,22 @@
     }
 
     async function fetchVideos() {
+      // 3-Minute Session Cache (1,000+ page refreshes par Supabase load bachata hai)
+      const cached = sessionStorage.getItem('ls_videos_cache');
+      const cachedTime = sessionStorage.getItem('ls_videos_cache_time');
+      if (cached && cachedTime && (Date.now() - Number(cachedTime) < 180000)) {
+        allVideos = JSON.parse(cached);
+        loading.style.display = 'none';
+        renderGrid();
+        checkSharedUrlParam();
+        return;
+      }
+
       const { data, error } = await db
         .from('videos')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('id, title, video_url, thumbnail_url, category, views, likes, created_at')
+        .order('created_at', { ascending: false })
+        .limit(200);
 
       loading.style.display = 'none';
 
@@ -542,22 +564,20 @@
         return;
       }
 
-      if (data.length === 0) {
-        grid.innerHTML = `<p>Abhi koi video nahi hai. Upar "+ Post" se login karke pehla video jodein!</p>`;
-        return;
-      }
+      allVideos = data || [];
+      sessionStorage.setItem('ls_videos_cache', JSON.stringify(allVideos));
+      sessionStorage.setItem('ls_videos_cache_time', String(Date.now()));
 
-      allVideos = data;
       renderGrid();
+      checkSharedUrlParam();
+    }
 
-      // Check agar URL mein direct ?v=id share link hai
+    function checkSharedUrlParam() {
       const urlParams = new URLSearchParams(window.location.search);
       const sharedVideoId = urlParams.get('v');
       if (sharedVideoId) {
         const targetVideo = allVideos.find(v => String(v.id) === String(sharedVideoId));
-        if (targetVideo) {
-          handleVideoSelection(targetVideo);
-        }
+        if (targetVideo) handleVideoSelection(targetVideo);
       }
     }
 
@@ -581,15 +601,17 @@
 
       if (filteredVideos.length === 0) {
         grid.innerHTML = `<p style="color:#888; grid-column: 1 / -1;">Koi video nahi mila.</p>`;
+        loadMoreBtn.style.display = 'none';
         return;
       }
 
-      filteredVideos.forEach(video => {
+      const visibleSlice = filteredVideos.slice(0, visibleLimit);
+      loadMoreBtn.style.display = filteredVideos.length > visibleLimit ? 'inline-block' : 'none';
+
+      visibleSlice.forEach(video => {
         const parsed = parseVideoSource(video.video_url);
         let savedThumb = video.thumbnail_url;
-        if (!savedThumb || savedThumb.includes('via.placeholder.com')) {
-          savedThumb = '';
-        }
+        if (!savedThumb || savedThumb.includes('via.placeholder.com')) savedThumb = '';
 
         const thumb = savedThumb || parsed.autoThumb || FALLBACK_THUMB;
         const viewsCount = video.views || 0;
@@ -613,23 +635,28 @@
       });
     }
 
+    loadMoreBtn.addEventListener('click', () => {
+      visibleLimit += 20;
+      renderGrid();
+    });
+
     searchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value.trim();
+      visibleLimit = 20;
       renderGrid();
     });
 
     categoryTabs.addEventListener('click', (e) => {
       if (!e.target.classList.contains('tab-btn')) return;
-
       const clickedCat = e.target.getAttribute('data-category');
       if (clickedCat === 'Shorts / Reels') {
         openReelsFeed();
         return;
       }
-
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       e.target.classList.add('active');
       selectedCategory = clickedCat;
+      visibleLimit = 20;
       renderGrid();
     });
 
@@ -637,6 +664,7 @@
       searchInput.value = '';
       searchQuery = '';
       selectedCategory = 'All';
+      visibleLimit = 20;
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-category') === 'All');
       });
@@ -644,13 +672,50 @@
     }
 
     // =========================================================
-    // HORIZONTAL VIDEO PLAYER
+    // 4. PLAYER & DEBOUNCED VIEWS
     // =========================================================
-    async function playUniversalVideo(video) {
-      if (currentHls) {
-        currentHls.destroy();
-        currentHls = null;
+    async function recordUniqueSessionView(video) {
+      const viewedKey = 'viewed_' + video.id;
+      if (sessionStorage.getItem(viewedKey)) return;
+      sessionStorage.setItem(viewedKey, '1');
+
+      video.views = (video.views || 0) + 1;
+      if (activeVideo && activeVideo.id === video.id) {
+        playerViews.innerText = `${video.views} views`;
       }
+      const reelViewEl = document.getElementById(`reel-views-${video.id}`);
+      if (reelViewEl) reelViewEl.innerText = `${video.views} views`;
+      renderGrid();
+
+      await db.rpc('increment_views', { video_row_id: video.id });
+    }
+
+    commentTriggerBox.addEventListener('click', () => {
+      isCommentsOpen = !isCommentsOpen;
+      commentsDrawer.classList.remove('reels-modal');
+      drawerTopHeader.style.display = 'none';
+      playerDetailsBox.appendChild(commentsDrawer);
+      commentsDrawer.style.display = isCommentsOpen ? 'block' : 'none';
+      commentToggleHint.innerText = isCommentsOpen ? 'Close ▲' : 'Tap to view / comment ▼';
+    });
+
+    closeModalCommentsBtn.addEventListener('click', () => {
+      isCommentsOpen = false;
+      commentsDrawer.style.display = 'none';
+    });
+
+    closePlayerBtn.addEventListener('click', () => {
+      if (currentHls) { currentHls.destroy(); currentHls = null; }
+      playerContainer.innerHTML = '';
+      stickyPlayerBar.style.display = 'none';
+      playerDetailsBox.style.display = 'none';
+      commentsDrawer.style.display = 'none';
+      activeVideo = null;
+      window.history.replaceState({}, '', window.location.pathname);
+    });
+
+    async function playUniversalVideo(video) {
+      if (currentHls) { currentHls.destroy(); currentHls = null; }
 
       activeVideo = video;
       const source = parseVideoSource(video.video_url);
@@ -659,18 +724,16 @@
       commentsDrawer.style.display = 'none';
       commentToggleHint.innerText = 'Tap to view / comment ▼';
 
-      video.views = (video.views || 0) + 1;
       stickyPlayerBar.style.display = 'block';
       playerDetailsBox.style.display = 'block';
       nowPlaying.innerText = video.title;
-      playerViews.innerText = `${video.views} views`;
+      playerViews.innerText = `${video.views || 0} views`;
       playerLikes.innerText = video.likes || 0;
       playerTypeBadge.innerText = source.label;
       directLink.href = video.video_url;
       playerContainer.innerHTML = '';
 
-      const alreadyLiked = localStorage.getItem('liked_' + video.id);
-      likeBtn.classList.toggle('liked', Boolean(alreadyLiked));
+      likeBtn.classList.toggle('liked', userLikedIds.has(String(video.id)));
 
       if (source.type === 'hls') {
         const videoEl = document.createElement('video');
@@ -696,11 +759,9 @@
         `;
       }
 
-      renderGrid();
       loadComments(video.id);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      await db.rpc('increment_views', { video_row_id: video.id });
+      recordUniqueSessionView(video);
     }
 
     shareBtn.addEventListener('click', () => {
@@ -708,14 +769,10 @@
     });
 
     // =========================================================
-    // INSTAGRAM / YOUTUBE SHORTS VERTICAL SWIPE ENGINE
+    // 5. REELS VERTICAL SWIPE OVERLAY
     // =========================================================
     function openReelsFeed(startVideoId = null) {
-      // Agar koi horizontal player chal raha hai toh use band karein
-      if (currentHls) {
-        currentHls.destroy();
-        currentHls = null;
-      }
+      if (currentHls) { currentHls.destroy(); currentHls = null; }
       playerContainer.innerHTML = '';
       stickyPlayerBar.style.display = 'none';
       playerDetailsBox.style.display = 'none';
@@ -724,7 +781,6 @@
       let shortVideos = allVideos.filter(v => isShortFormVideo(v));
       if (shortVideos.length === 0) shortVideos = [...allVideos];
 
-      // Agar kisi specific Reel par click kiya gaya hai toh use sabse upar rakhein
       if (startVideoId) {
         const idx = shortVideos.findIndex(v => String(v.id) === String(startVideoId));
         if (idx > 0) {
@@ -738,7 +794,7 @@
 
       shortVideos.forEach(video => {
         const source = parseVideoSource(video.video_url);
-        const alreadyLiked = Boolean(localStorage.getItem('liked_' + video.id));
+        const alreadyLiked = userLikedIds.has(String(video.id));
 
         const slide = document.createElement('div');
         slide.className = 'reel-slide';
@@ -775,8 +831,7 @@
 
         reelsFeed.appendChild(slide);
 
-        // Rail Button Handlers
-        slide.querySelector(`#reel-like-btn-${video.id}`).onclick = () => triggerLike(video);
+        slide.querySelector(`#reel-like-btn-${video.id}`).onclick = () => triggerLikeToggle(video);
         slide.querySelector(`#reel-share-btn-${video.id}`).onclick = () => shareVideoLink(video.id);
         slide.querySelector(`#reel-comment-btn-${video.id}`).onclick = () => {
           activeVideo = video;
@@ -792,7 +847,6 @@
       reelsOverlay.style.display = 'flex';
       document.body.style.overflow = 'hidden';
 
-      // IntersectionObserver: Jo slide screen par dikhe sirf wahi autoplay ho
       reelsObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           const vidId = entry.target.dataset.videoId;
@@ -803,7 +857,7 @@
           if (entry.isIntersecting) {
             activateReelSlide(videoObj, slot);
           } else {
-            slot.innerHTML = ''; // Screen se hatne par audio/video stop karein
+            slot.innerHTML = '';
           }
         });
       }, { root: reelsFeed, threshold: 0.65 });
@@ -811,7 +865,7 @@
       document.querySelectorAll('.reel-slide').forEach(s => reelsObserver.observe(s));
     }
 
-    async function activateReelSlide(video, slot) {
+    function activateReelSlide(video, slot) {
       activeVideo = video;
       window.history.replaceState({}, '', `?v=${video.id}`);
 
@@ -820,10 +874,7 @@
         slot.innerHTML = `<video src="${source.streamUrl}" controls autoplay loop playsinline></video>`;
       } else if (source.type === 'hls') {
         const vEl = document.createElement('video');
-        vEl.controls = true;
-        vEl.autoplay = true;
-        vEl.loop = true;
-        vEl.playsInline = true;
+        vEl.controls = true; vEl.autoplay = true; vEl.loop = true; vEl.playsInline = true;
         slot.appendChild(vEl);
         if (Hls.isSupported()) {
           const hls = new Hls();
@@ -842,13 +893,7 @@
         `;
       }
 
-      // View +1 update karein
-      video.views = (video.views || 0) + 1;
-      const viewLabel = document.getElementById(`reel-views-${video.id}`);
-      if (viewLabel) viewLabel.innerText = `${video.views} views`;
-      renderGrid();
-
-      await db.rpc('increment_views', { video_row_id: video.id });
+      recordUniqueSessionView(video);
     }
 
     exitReelsBtn.addEventListener('click', () => {
@@ -862,43 +907,60 @@
     });
 
     // =========================================================
-    // SHARED LIKES & COMMENTS LOGIC
+    // 6. AUTHENTICATED PER-USER LIKE / UNLIKE & COMMENTS
     // =========================================================
-    async function triggerLike(video) {
+    async function triggerLikeToggle(video) {
       if (!video) return;
-      const storageKey = 'liked_' + video.id;
-      if (localStorage.getItem(storageKey)) return;
-
-      video.likes = (video.likes || 0) + 1;
-
-      // Update Horizontal UI
-      if (activeVideo && activeVideo.id === video.id) {
-        playerLikes.innerText = video.likes;
-        likeBtn.classList.add('liked');
+      if (!currentUser) {
+        openAuthModal('signin');
+        return;
       }
-      // Update Reels Rail UI
-      const reelLikeBtn = document.getElementById(`reel-like-btn-${video.id}`);
-      const reelLikeCount = document.getElementById(`reel-like-count-${video.id}`);
-      if (reelLikeBtn) reelLikeBtn.classList.add('liked');
-      if (reelLikeCount) reelLikeCount.innerText = video.likes;
 
-      renderGrid();
+      const vidKey = String(video.id);
+      const alreadyLiked = userLikedIds.has(vidKey);
 
-      const { error } = await db.rpc('increment_likes', { video_row_id: video.id });
-      if (error) {
-        video.likes = Math.max(0, video.likes - 1);
-        playerLikes.innerText = video.likes;
-        likeBtn.classList.remove('liked');
-        if (reelLikeBtn) reelLikeBtn.classList.remove('liked');
-        if (reelLikeCount) reelLikeCount.innerText = video.likes;
-        renderGrid();
-        alert('Like save nahi ho paya: ' + error.message);
+      if (alreadyLiked) {
+        // UNLIKE
+        userLikedIds.delete(vidKey);
+        video.likes = Math.max(0, (video.likes || 0) - 1);
+        updateLikeUI(video, false);
+
+        const { error } = await db.from('video_likes').delete().eq('user_id', currentUser.id).eq('video_id', video.id);
+        if (error) {
+          userLikedIds.add(vidKey);
+          video.likes += 1;
+          updateLikeUI(video, true);
+        }
       } else {
-        localStorage.setItem(storageKey, 'true');
+        // LIKE
+        userLikedIds.add(vidKey);
+        video.likes = (video.likes || 0) + 1;
+        updateLikeUI(video, true);
+
+        const { error } = await db.from('video_likes').insert([{ user_id: currentUser.id, video_id: video.id }]);
+        if (error) {
+          userLikedIds.delete(vidKey);
+          video.likes = Math.max(0, video.likes - 1);
+          updateLikeUI(video, false);
+        }
       }
+
+      sessionStorage.setItem('ls_videos_cache', JSON.stringify(allVideos));
     }
 
-    likeBtn.addEventListener('click', () => triggerLike(activeVideo));
+    function updateLikeUI(video, isLiked) {
+      if (activeVideo && activeVideo.id === video.id) {
+        playerLikes.innerText = video.likes;
+        likeBtn.classList.toggle('liked', isLiked);
+      }
+      const rBtn = document.getElementById(`reel-like-btn-${video.id}`);
+      const rCnt = document.getElementById(`reel-like-count-${video.id}`);
+      if (rBtn) rBtn.classList.toggle('liked', isLiked);
+      if (rCnt) rCnt.innerText = video.likes;
+      renderGrid();
+    }
+
+    likeBtn.addEventListener('click', () => triggerLikeToggle(activeVideo));
 
     async function loadComments(videoId) {
       commentList.innerHTML = '<p style="color:#888; font-size:13px;">Loading comments...</p>';
@@ -910,7 +972,8 @@
         .from('comments')
         .select('*')
         .eq('video_id', videoId)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(50);
 
       if (error) {
         commentList.innerHTML = `<p style="color:#ff6b81; font-size:13px;">Error: ${error.message}</p>`;
@@ -937,21 +1000,37 @@
         const header = document.createElement('div');
         header.className = 'comment-header';
 
+        const leftMeta = document.createElement('div');
         const authorSpan = document.createElement('span');
         authorSpan.className = 'comment-author';
         authorSpan.textContent = c.author_name;
 
         const dateSpan = document.createElement('span');
+        dateSpan.style.marginLeft = '8px';
         dateSpan.textContent = new Date(c.created_at).toLocaleDateString('en-IN', {
           day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
         });
+
+        leftMeta.appendChild(authorSpan);
+        leftMeta.appendChild(dateSpan);
+        header.appendChild(leftMeta);
+
+        // User apna comment khud delete kar sakta hai (ya Admin kisi ka bhi)
+        if (currentUser && (currentUser.id === c.user_id || isAdminUser)) {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'comment-del-btn';
+          delBtn.textContent = 'Delete';
+          delBtn.onclick = async () => {
+            await db.from('comments').delete().eq('id', c.id);
+            loadComments(videoId);
+          };
+          header.appendChild(delBtn);
+        }
 
         const body = document.createElement('p');
         body.className = 'comment-body';
         body.textContent = c.comment_text;
 
-        header.appendChild(authorSpan);
-        header.appendChild(dateSpan);
         item.appendChild(header);
         item.appendChild(body);
         commentList.appendChild(item);
@@ -961,20 +1040,24 @@
     commentForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!activeVideo) return;
+      if (!currentUser) {
+        openAuthModal('signin');
+        return;
+      }
 
-      const author = commentAuthorInput.value.trim();
       const text = commentTextInput.value.trim();
-      if (!author || !text) return;
+      if (!text) return;
+
+      const authorName = (currentUser.user_metadata && currentUser.user_metadata.full_name) || currentUser.email.split('@')[0];
 
       postCommentBtn.disabled = true;
       postCommentBtn.innerText = 'Posting...';
 
-      localStorage.setItem('visitor_name', author);
-
       const { error } = await db.from('comments').insert([
         {
           video_id: activeVideo.id,
-          author_name: author,
+          user_id: currentUser.id,
+          author_name: authorName,
           comment_text: text
         }
       ]);
