@@ -273,8 +273,8 @@
         };
       }
 
-      // 4. Pinterest (Video Pins)
-      const pinMatch = cleanUrl.match(/pinterest\.[a-z.]+\/pin\/(\d+)/i);
+            // 4. Pinterest (in.pinterest.com, www.pinterest.com, etc.)
+      const pinMatch = cleanUrl.match(/pinterest\.com\/pin\/(\d+)/i);
       if (pinMatch) {
         return {
           type: 'iframe',
@@ -283,6 +283,7 @@
           embedUrl: `https://assets.pinterest.com/ext/embed.html?id=${pinMatch[1]}`
         };
       }
+
 
       // 5. Google Drive
       const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
