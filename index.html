@@ -512,19 +512,29 @@
       }
     });
 
-    likeBtn.addEventListener('click', async () => {
+        likeBtn.addEventListener('click', async () => {
       if (!activeVideo) return;
       const storageKey = 'liked_' + activeVideo.id;
       if (localStorage.getItem(storageKey)) return;
 
-      localStorage.setItem(storageKey, 'true');
       activeVideo.likes = (activeVideo.likes || 0) + 1;
       playerLikes.innerText = activeVideo.likes;
       likeBtn.classList.add('liked');
       renderGrid();
 
-      await db.rpc('increment_likes', { video_row_id: activeVideo.id });
+      const { error } = await db.rpc('increment_likes', { video_row_id: activeVideo.id });
+
+      if (error) {
+        activeVideo.likes = Math.max(0, activeVideo.likes - 1);
+        playerLikes.innerText = activeVideo.likes;
+        likeBtn.classList.remove('liked');
+        renderGrid();
+        alert('Like save nahi ho paya: ' + error.message);
+      } else {
+        localStorage.setItem(storageKey, 'true');
+      }
     });
+
 
     fetchVideos();
   </script>
