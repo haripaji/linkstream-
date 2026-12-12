@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Panel - Login & Manage</title>
+  <title>Link_Stream - Post & Manage</title>
   <style>
     body { font-family: sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 30px 15px; margin: 0; }
     .box { background: #1e1e1e; padding: 25px; border-radius: 12px; width: 100%; max-width: 540px; margin-bottom: 20px; box-sizing: border-box; }
@@ -32,6 +32,7 @@
     .video-item span { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 72%; }
     .del-btn { width: auto; margin: 0; padding: 6px 11px; background: #c0392b; font-size: 12px; flex-shrink: 0; }
     .del-btn:hover { background: #e74c3c; }
+    .del-btn:disabled { background: #555; cursor: not-allowed; }
 
     /* Comment Moderation Card */
     .comment-mod-item { background: #262626; padding: 12px; border-radius: 8px; border-left: 3px solid #ff4757; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
@@ -47,33 +48,33 @@
 
   <!-- 1. LOGIN BOX -->
   <div class="box" id="loginSection">
-    <h2>Admin Login</h2>
+    <h2>Link_Stream Login</h2>
     <form id="loginForm">
-      <label>Admin Email</label>
+      <label>Email</label>
       <input type="email" id="email" placeholder="admin@example.com" required>
 
       <label>Password</label>
       <input type="password" id="password" placeholder="••••••••" required>
 
-      <button type="submit" id="loginBtn">Login Karein</button>
+      <button type="submit" id="loginBtn">Login</button>
     </form>
     <div id="loginMsg" class="msg"></div>
-    <a href="index.html" class="nav-link">← Home Page Par Wapas Jayein</a>
+    <a href="index.html" class="nav-link">← Link_Stream Home</a>
   </div>
 
-  <!-- 2. ADMIN DASHBOARD -->
+  <!-- 2. POST & MANAGE DASHBOARD -->
   <div class="box hidden" id="adminSection">
     <div class="top-bar">
-      <h2>+ Naya Video Add Karein</h2>
+      <h2>+ Post New Video</h2>
       <button class="logout-btn" id="logoutBtn">Logout</button>
     </div>
 
     <form id="videoForm">
       <label>Video Title</label>
-      <input type="text" id="title" placeholder="Jaise: Episode 1" required>
+      <input type="text" id="title" placeholder="Jaise: Episode 1 ya Cool Reel" required>
 
-      <label>Video URL <span class="hint">(YouTube, Drive, .mp4, .m3u8)</span></label>
-      <input type="url" id="video_url" placeholder="https://youtu.be/..." required>
+      <label>Video URL <span class="hint">(YouTube, Instagram Reel, Drive, .mp4, .m3u8)</span></label>
+      <input type="url" id="video_url" placeholder="https://..." required>
 
       <label>Thumbnail Image URL <span class="hint">(Optional - YouTube par auto-fill hoga)</span></label>
       <input type="url" id="thumbnail_url" placeholder="Khali chhodein agar auto-thumbnail chahiye">
@@ -85,17 +86,18 @@
 
       <label>Category</label>
       <select id="category">
+        <option value="Shorts / Reels">Shorts / Reels</option>
         <option value="Anime">Anime</option>
         <option value="Movies">Movies</option>
         <option value="Music">Music</option>
         <option value="Gaming">Gaming</option>
       </select>
 
-      <button type="submit" id="submitBtn">Database Mein Save Karein</button>
+      <button type="submit" id="submitBtn">Post Video</button>
     </form>
 
     <div id="status" class="msg"></div>
-    <a href="index.html" class="nav-link">← Home Page Par Videos Dekhein</a>
+    <a href="index.html" class="nav-link">← Link_Stream Home</a>
 
     <hr style="border-color: #333; margin: 25px 0 18px;">
 
@@ -130,6 +132,7 @@
 
     const videoUrlInput = document.getElementById('video_url');
     const thumbUrlInput = document.getElementById('thumbnail_url');
+    const categorySelect = document.getElementById('category');
     const thumbPreviewBox = document.getElementById('thumbPreviewBox');
     const thumbPreviewImg = document.getElementById('thumbPreviewImg');
     const thumbPreviewLabel = document.getElementById('thumbPreviewLabel');
@@ -143,7 +146,13 @@
     }
 
     videoUrlInput.addEventListener('input', () => {
-      const autoThumb = getAutoThumbnail(videoUrlInput.value);
+      const rawUrl = videoUrlInput.value.trim();
+
+      if (rawUrl.includes('instagram.com/reel/') || rawUrl.includes('youtube.com/shorts/')) {
+        categorySelect.value = 'Shorts / Reels';
+      }
+
+      const autoThumb = getAutoThumbnail(rawUrl);
       if (autoThumb && !thumbUrlInput.value.trim()) {
         thumbPreviewImg.src = autoThumb;
         thumbPreviewLabel.innerText = 'YouTube Auto-Thumbnail Ready';
@@ -169,7 +178,6 @@
       }
     });
 
-    // Auth Check
     async function checkAuth() {
       const { data: { session } } = await db.auth.getSession();
       if (session) {
@@ -183,7 +191,6 @@
       }
     }
 
-    // Login Handle
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('email').value;
@@ -202,27 +209,25 @@
       }
     });
 
-    // Logout Handle
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await db.auth.signOut();
       checkAuth();
     });
 
-    // Naya Video Save Karein
     videoForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const submitBtn = document.getElementById('submitBtn');
       submitBtn.disabled = true;
-      submitBtn.innerText = 'Saving...';
+      submitBtn.innerText = 'Posting...';
 
       const rawVideoUrl = videoUrlInput.value.trim();
-      const finalThumbUrl = thumbUrlInput.value.trim() || getAutoThumbnail(rawVideoUrl) || 'https://via.placeholder.com/400x225?text=Stream+Video';
+      const finalThumbUrl = thumbUrlInput.value.trim() || getAutoThumbnail(rawVideoUrl) || 'https://via.placeholder.com/400x225?text=Link_Stream';
 
       const newVideo = {
         title: document.getElementById('title').value.trim(),
         video_url: rawVideoUrl,
         thumbnail_url: finalThumbUrl,
-        category: document.getElementById('category').value
+        category: categorySelect.value
       };
 
       const { error } = await db.from('videos').insert([newVideo]);
@@ -232,20 +237,22 @@
         statusDiv.innerText = 'Error: ' + error.message;
       } else {
         statusDiv.style.color = '#2ed573';
-        statusDiv.innerText = 'Video successfully add ho gaya!';
+        statusDiv.innerText = 'Video successfully post ho gaya!';
         videoForm.reset();
         thumbPreviewBox.style.display = 'none';
         loadAdminVideos();
       }
 
       submitBtn.disabled = false;
-      submitBtn.innerText = 'Database Mein Save Karein';
+      submitBtn.innerText = 'Post Video';
     });
 
-    // Existing Videos Load aur Delete
     async function loadAdminVideos() {
       const { data, error } = await db.from('videos').select('*').order('created_at', { ascending: false });
-      if (error) return;
+      if (error) {
+        adminVideoList.innerHTML = `<p style="color:#ff6b81; font-size:13px;">Load Error: ${error.message}</p>`;
+        return;
+      }
 
       videoCount.innerText = data.length;
       adminVideoList.innerHTML = data.length === 0 ? '<p style="color:#888; font-size:13px;">Koi video nahi hai.</p>' : '';
@@ -254,12 +261,12 @@
         div.className = 'video-item';
 
         const titleSpan = document.createElement('span');
-        titleSpan.textContent = v.title;
+        titleSpan.textContent = `[${v.category}] ${v.title}`;
 
         const delBtn = document.createElement('button');
         delBtn.className = 'del-btn';
         delBtn.textContent = 'Delete';
-        delBtn.onclick = () => deleteVideo(v.id);
+        delBtn.onclick = () => deleteVideo(v.id, delBtn);
 
         div.appendChild(titleSpan);
         div.appendChild(delBtn);
@@ -267,20 +274,46 @@
       });
     }
 
-    async function deleteVideo(id) {
-      if (!confirm('Kya aap is video ko delete karna chahte hain? Iske saare comments bhi delete ho jayenge.')) return;
-      const { error } = await db.from('videos').delete().eq('id', id);
-      if (!error) {
-        loadAdminVideos();
-        loadAdminComments();
+    // Fixed Delete Video Function with Verification & Error Alerts
+    async function deleteVideo(id, btnElement) {
+      if (!confirm('Kya aap is video ko delete karna chahte hain?')) return;
+      
+      if (btnElement) {
+        btnElement.disabled = true;
+        btnElement.textContent = 'Deleting...';
       }
+
+      const { data, error } = await db
+        .from('videos')
+        .delete()
+        .eq('id', id)
+        .select();
+
+      if (error) {
+        alert('Delete Error: ' + error.message);
+        if (btnElement) {
+          btnElement.disabled = false;
+          btnElement.textContent = 'Delete';
+        }
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        alert('Video delete nahi hua! Supabase SQL Editor mein DELETE policy check karein ya dobara login karein.');
+        if (btnElement) {
+          btnElement.disabled = false;
+          btnElement.textContent = 'Delete';
+        }
+        return;
+      }
+
+      loadAdminVideos();
+      loadAdminComments();
     }
 
-    // Sabhi Comments Load Karne Ka Function (Video Title ke saath)
     async function loadAdminComments() {
       adminCommentList.innerHTML = '<p style="color:#888; font-size:13px;">Comments load ho rahe hain...</p>';
       
-      // videos(title) join karke dikhayega ki comment kis video par hai
       const { data, error } = await db
         .from('comments')
         .select('id, author_name, comment_text, created_at, videos(title)')
@@ -338,9 +371,8 @@
       });
     }
 
-    // Spam Comment Delete Karne Ka Function
     async function deleteComment(commentId) {
-      if (!confirm('Kya aap is spam comment ko delete karna chahte hain?')) return;
+      if (!confirm('Kya aap is comment ko delete karna chahte hain?')) return;
       const { error } = await db.from('comments').delete().eq('id', commentId);
       if (error) {
         alert('Delete nahi ho paya: ' + error.message);
