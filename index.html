@@ -3,22 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Stream Hub</title>
+  <title>My Stream Hub - Universal Player</title>
   <style>
     body { font-family: sans-serif; background: #0f0f0f; color: #fff; margin: 0; padding: 0; }
     header { background: #1a1a1a; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a2a2a; }
     header h1 { margin: 0; font-size: 20px; color: #ff4757; }
     .add-btn { background: #ff4757; color: #fff; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: bold; }
     
-    .player-section { max-width: 900px; margin: 20px auto; padding: 0 15px; display: none; }
-    video { width: 100%; border-radius: 10px; background: #000; max-height: 500px; }
-    #now-playing { margin: 10px 0 0; font-size: 18px; }
+    /* Universal Player Section */
+    .player-section { max-width: 920px; margin: 20px auto; padding: 0 15px; display: none; }
+    .video-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; background: #000; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+    .video-wrapper iframe, .video-wrapper video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    
+    .player-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    #now-playing { margin: 0; font-size: 18px; }
+    .source-badge { background: #2a2a2a; color: #a4b0be; padding: 4px 10px; border-radius: 4px; font-size: 12px; }
+    .fallback-link { color: #70a1ff; font-size: 13px; text-decoration: none; }
+    .fallback-link:hover { text-decoration: underline; }
 
+    /* Video Grid */
     .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
-    .card { background: #1a1a1a; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
-    .card:hover { transform: translateY(-4px); }
-    .card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+    .card { background: #1a1a1a; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.2s; border: 1px solid #222; }
+    .card:hover { transform: translateY(-4px); border-color: #ff4757; }
+    .card img { width: 100%; height: 150px; object-fit: cover; display: block; background: #222; }
     .card-body { padding: 12px; }
     .badge { background: #ff475722; color: #ff4757; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
     .card h3 { margin: 8px 0 0; font-size: 16px; }
@@ -31,25 +39,109 @@
     <a href="admin.html" class="add-btn">Admin Panel</a>
   </header>
 
+  <!-- Universal Player Box -->
   <div class="player-section" id="playerBox">
-    <video id="mainPlayer" controls autoplay></video>
-    <h2 id="now-playing"></h2>
+    <div class="video-wrapper" id="playerContainer"></div>
+    <div class="player-meta">
+      <div>
+        <h2 id="now-playing"></h2>
+        <span class="source-badge" id="playerTypeBadge">Engine: Auto</span>
+      </div>
+      <a id="directLink" class="fallback-link" target="_blank" rel="noopener">Video play nahi ho raha? Original source par kholein ↗</a>
+    </div>
   </div>
 
+  <!-- Videos Grid -->
   <div class="container">
     <div id="loading">Videos load ho rahe hain...</div>
     <div class="grid" id="videoGrid"></div>
   </div>
 
+  <!-- Supabase, HLS.js (M3U8 streams ke liye) aur Config -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="config.js"></script>
 
   <script>
     const grid = document.getElementById('videoGrid');
     const loading = document.getElementById('loading');
     const playerBox = document.getElementById('playerBox');
-    const mainPlayer = document.getElementById('mainPlayer');
+    const playerContainer = document.getElementById('playerContainer');
     const nowPlaying = document.getElementById('now-playing');
+    const playerTypeBadge = document.getElementById('playerTypeBadge');
+    const directLink = document.getElementById('directLink');
+    let currentHls = null;
+
+    // Smart URL Analyzer: Har link ke type ko pehchanne ke liye
+    function parseVideoSource(url) {
+      const cleanUrl = url.trim();
+
+      // 1. YouTube (Normal, Shorts, youtu.be)
+      const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
+      if (ytMatch) {
+        return {
+          type: 'youtube',
+          label: 'YouTube Player',
+          embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`,
+          autoThumb: `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`
+        };
+      }
+
+      // 2. Google Drive Share Link
+      const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
+      if (driveMatch) {
+        return {
+          type: 'iframe',
+          label: 'Google Drive Player',
+          embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview`
+        };
+      }
+
+      // 3. Vimeo
+      const vimeoMatch = cleanUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vimeoMatch) {
+        return {
+          type: 'iframe',
+          label: 'Vimeo Player',
+          embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`
+        };
+      }
+
+      // 4. Dailymotion
+      const dmMatch = cleanUrl.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/);
+      if (dmMatch) {
+        return {
+          type: 'iframe',
+          label: 'Dailymotion Player',
+          embedUrl: `https://www.dailymotion.com/embed/video/${dmMatch[1]}?autoplay=1`
+        };
+      }
+
+      // 5. HLS Live Stream (.m3u8)
+      if (cleanUrl.includes('.m3u8')) {
+        return {
+          type: 'hls',
+          label: 'HLS Live Stream (.m3u8)',
+          streamUrl: cleanUrl
+        };
+      }
+
+      // 6. Direct Video Files (.mp4, .webm, .ogg, .mkv)
+      if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(cleanUrl)) {
+        return {
+          type: 'native',
+          label: 'Direct HTML5 Video',
+          streamUrl: cleanUrl
+        };
+      }
+
+      // 7. Fallback: Koi bhi doosra embed ya video webpage link
+      return {
+        type: 'iframe',
+        label: 'External Web Embed',
+        embedUrl: cleanUrl
+      };
+    }
 
     async function fetchVideos() {
       const { data, error } = await db
@@ -60,7 +152,7 @@
       loading.style.display = 'none';
 
       if (error) {
-        grid.innerHTML = `<p style="color:red;">Error: ${error.message}</p>`;
+        grid.innerHTML = `<p style="color:#ff6b81;">Error: ${error.message}</p>`;
         return;
       }
 
@@ -71,25 +163,65 @@
 
       grid.innerHTML = '';
       data.forEach(video => {
+        const parsed = parseVideoSource(video.video_url);
+        const thumb = video.thumbnail_url || parsed.autoThumb || 'https://via.placeholder.com/400x225?text=Stream+Video';
+
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
-          <img src="${video.thumbnail_url}" alt="${video.title}" onerror="this.src='https://via.placeholder.com/400x225?text=No+Thumbnail'">
+          <img src="${thumb}" alt="${video.title}" onerror="this.src='https://via.placeholder.com/400x225?text=No+Preview'">
           <div class="card-body">
             <span class="badge">${video.category}</span>
             <h3>${video.title}</h3>
           </div>
         `;
 
-        card.onclick = () => playVideo(video.video_url, video.title);
+        card.onclick = () => playUniversalVideo(video.video_url, video.title);
         grid.appendChild(card);
       });
     }
 
-    function playVideo(url, title) {
+    function playUniversalVideo(url, title) {
+      // Purana HLS instance agar chal raha ho toh band karein
+      if (currentHls) {
+        currentHls.destroy();
+        currentHls = null;
+      }
+
+      const source = parseVideoSource(url);
       playerBox.style.display = 'block';
-      mainPlayer.src = url;
       nowPlaying.innerText = title;
+      playerTypeBadge.innerText = source.label;
+      directLink.href = url;
+      playerContainer.innerHTML = '';
+
+      if (source.type === 'hls') {
+        const videoEl = document.createElement('video');
+        videoEl.controls = true;
+        videoEl.autoplay = true;
+        playerContainer.appendChild(videoEl);
+
+        if (Hls.isSupported()) {
+          currentHls = new Hls();
+          currentHls.loadSource(source.streamUrl);
+          currentHls.attachMedia(videoEl);
+        } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+          videoEl.src = source.streamUrl;
+        }
+      } else if (source.type === 'native') {
+        playerContainer.innerHTML = `<video src="${source.streamUrl}" controls autoplay playsinline></video>`;
+      } else {
+        // YouTube, Google Drive, Vimeo, Dailymotion, aur baaki embeds ke liye
+        playerContainer.innerHTML = `
+          <iframe 
+            src="${source.embedUrl}" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" 
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+          </iframe>
+        `;
+      }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
