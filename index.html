@@ -449,13 +449,23 @@
       } else if (source.type === 'native') {
         playerContainer.innerHTML = `<video src="${source.streamUrl}" controls autoplay playsinline></video>`;
       } else {
+        // Instagram, Pinterest, YouTube, aur baaki embeds ke liye
+        const isSocialEmbed = source.label.includes('Instagram') || source.label.includes('Pinterest');
+        
         playerContainer.innerHTML = `
           <iframe 
             src="${source.embedUrl}" 
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" 
-            referrerpolicy="strict-origin-when-cross-origin"
             allowfullscreen>
           </iframe>
+          ${isSocialEmbed ? `
+            <div style="position:absolute; bottom:10px; left:50%; transform:translateX(-50%); z-index:10; width:90%; text-align:center;">
+              <a href="${video.video_url}" target="_blank" rel="noopener" 
+                 style="display:inline-block; background:#ff4757; color:#fff; padding:8px 16px; border-radius:20px; font-size:12px; font-weight:bold; text-decoration:none; box-shadow:0 4px 12px rgba(0,0,0,0.6);">
+                Video load na ho toh ${source.label.split(' ')[0]} App mein dekhein ↗
+              </a>
+            </div>
+          ` : ''}
         `;
       }
 
