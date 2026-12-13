@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Link_Stream</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -93,6 +93,17 @@
     </div>
   </div>
 
+  <!-- YouTube-Style Vertical Shorts Shelf -->
+  <section class="yt-shorts-shelf" id="ytShortsShelf" style="display:none;">
+    <div class="yt-shelf-header">
+      <div class="yt-shelf-title">
+        <span class="yt-shorts-icon">▶</span> Shorts
+      </div>
+      <button class="yt-shelf-viewall" onclick="LinkStreamPlayer.openReels(allVideos)">View all</button>
+    </div>
+    <div class="yt-shorts-row" id="ytShortsRow"></div>
+  </section>
+
   <!-- Videos Grid -->
   <div class="container">
     <div id="loading">Videos load ho rahe hain...</div>
@@ -117,8 +128,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="config.js"></script>
-  <script src="account.js"></script>
-  <script src="player.js"></script>
+  <script src="account.js?v=2"></script>
+  <script src="player.js?v=2"></script>
 
   <script>
     const grid = document.getElementById('videoGrid');
@@ -286,7 +297,8 @@
 
     function renderGrid() {
       grid.innerHTML = '';
-            // Render YouTube-Style Vertical Shorts Shelf
+
+      // Render YouTube-Style Vertical Shorts Shelf
       const shortsList = allVideos.filter(v => LinkStreamPlayer.isShortForm(v));
       const shortsShelf = document.getElementById('ytShortsShelf');
       const shortsRow = document.getElementById('ytShortsRow');
@@ -315,6 +327,9 @@
       }
 
       const filteredVideos = allVideos.filter(video => {
+        if (selectedCategory === 'All' && !searchQuery && LinkStreamPlayer.isShortForm(video)) {
+          return false;
+        }
         const matchesCategory = selectedCategory === 'All' || (video.category && video.category.toLowerCase() === selectedCategory.toLowerCase());
         const matchesSearch = video.title.toLowerCase().includes(searchQuery.toLowerCase());
         return matchesCategory && matchesSearch;
