@@ -1,8 +1,8 @@
 // =========================================================
 // Link_Stream Advanced Universal & AI Video Player (player.js)
 // Supports: YouTube, Instagram, Facebook, Drive, HLS, MP4,
-// AI Video Share Links (Sora, Runway, Pika, Kling, Luma, etc.),
-// and True Infinite Scrolling Reels Feed.
+// AI Video Share Links, Clean External Cards for X-Frame-Blocked
+// sites (like gemini.google.com), and Infinite Reels Feed.
 // =========================================================
 
 window.LinkStreamPlayer = (function () {
@@ -12,7 +12,6 @@ window.LinkStreamPlayer = (function () {
   let infinitePool = [];
   let isAppendingReels = false;
 
-  // Callbacks jo index.html se milenge
   let hooks = {
     onVideoChange: null,
     onLikeClick: null,
@@ -28,7 +27,19 @@ window.LinkStreamPlayer = (function () {
   function parseVideoSource(url) {
     const cleanUrl = (url || '').trim();
 
-    // A. YouTube & YouTube Shorts (with native loop playlist param)
+    // A. Sites that strictly block iframes (Gemini Share, ChatGPT Share, etc.)
+    // Renders a clean "Open in New Tab" card instead of a broken iframe
+    if (/gemini\.google\.com|share\.gemini\.google|chatgpt\.com\/share|openai\.com/i.test(cleanUrl)) {
+      const isGemini = /gemini\.google/i.test(cleanUrl);
+      return {
+        type: 'external_card',
+        label: isGemini ? 'Gemini AI Share' : 'AI Share Link',
+        platformName: isGemini ? 'Google Gemini' : 'AI Platform',
+        url: cleanUrl
+      };
+    }
+
+    // B. YouTube & YouTube Shorts
     const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
     if (ytMatch) {
       const vidId = ytMatch[1];
@@ -42,7 +53,7 @@ window.LinkStreamPlayer = (function () {
       };
     }
 
-    // B. Instagram Reels / Posts
+    // C. Instagram Reels / Posts
     const igMatch = cleanUrl.match(/instagram\.com\/(?:reel|p|tv)\/([a-zA-Z0-9_-]+)/i);
     if (igMatch) {
       return {
@@ -53,7 +64,7 @@ window.LinkStreamPlayer = (function () {
       };
     }
 
-    // C. Facebook Videos & Reels
+    // D. Facebook Videos & Reels
     if (/facebook\.com\/|fb\.watch\//i.test(cleanUrl)) {
       const isFbReel = /\/reel\//i.test(cleanUrl);
       return {
@@ -64,13 +75,11 @@ window.LinkStreamPlayer = (function () {
       };
     }
 
-    // D. AI Video Platforms (Sora, Runway, Pika, Kling, Luma, Hailuo, HeyGen, Synthesia)
-    if (/sora\.com|chatgpt\.com\/s\/|runwayml\.com|pika\.art|klingai\.com|lumalabs\.ai|hailuoai\.video|heygen\.com|synthesia\.io/i.test(cleanUrl)) {
-      // Agar AI link ke andar direct mp4/webm file URL chhupa ho
+    // E. Embed-Friendly AI Video Platforms (Runway, Pika, Kling, Luma, Hailuo, HeyGen, Synthesia)
+    if (/runwayml\.com|pika\.art|klingai\.com|lumalabs\.ai|hailuoai\.video|heygen\.com|synthesia\.io/i.test(cleanUrl)) {
       if (/\.(mp4|webm|mov)(\?.*)?$/i.test(cleanUrl)) {
         return { type: 'native', label: 'AI Video (HD)', streamUrl: cleanUrl };
       }
-      // HeyGen & Synthesia ke dedicated share-to-embed routes
       const heygenMatch = cleanUrl.match(/app\.heygen\.com\/share\/([a-zA-Z0-9_-]+)/i);
       if (heygenMatch) {
         return { type: 'iframe', label: 'AI Video (HeyGen)', embedUrl: `https://app.heygen.com/embeds/${heygenMatch[1]}` };
@@ -86,7 +95,7 @@ window.LinkStreamPlayer = (function () {
       };
     }
 
-    // E. Pinterest, Google Drive, Vimeo, Dailymotion
+    // F. Pinterest, Google Drive, Vimeo, Dailymotion
     const pinMatch = cleanUrl.match(/pinterest\.[a-z.]+\/pin\/(\d+)/i);
     if (pinMatch) {
       return { type: 'iframe', label: 'Pinterest', isVertical: true, embedUrl: `https://assets.pinterest.com/ext/embed.html?id=${pinMatch[1]}` };
@@ -104,7 +113,7 @@ window.LinkStreamPlayer = (function () {
       return { type: 'iframe', label: 'Dailymotion', embedUrl: `https://www.dailymotion.com/embed/video/${dmMatch[1]}?autoplay=1` };
     }
 
-    // F. HLS (.m3u8) & Direct Video Files (.mp4, .webm, .mov, .mkv)
+    // G. HLS (.m3u8) & Direct Video Files (.mp4, .webm, .mov, .mkv)
     if (cleanUrl.includes('.m3u8')) {
       return { type: 'hls', label: 'HLS Stream', streamUrl: cleanUrl };
     }
@@ -112,8 +121,25 @@ window.LinkStreamPlayer = (function () {
       return { type: 'native', label: 'Direct HD', streamUrl: cleanUrl };
     }
 
-    // G. Fallback Universal Web Embed
+    // H. Fallback Universal Web Embed
     return { type: 'iframe', label: 'Web Embed', embedUrl: cleanUrl };
+  }
+
+  // Clean HTML Card for sites that block iframe embedding
+  function renderExternalLaunchCard(video, source) {
+    return `
+      <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; background:radial-gradient(circle at top, #1f2235, #0f0f13);">
+        <div style="width:54px; height:54px; border-radius:16px; background:rgba(255,71,87,0.16); border:1px solid rgba(255,71,87,0.45); display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:12px;">✨</div>
+        <div style="font-size:16px; font-weight:700; color:#fff; margin-bottom:6px; max-width:340px;">${video.title}</div>
+        <p style="font-size:12px; color:#9a9aa6; margin:0 0 16px; max-width:320px; line-height:1.45;">
+          ${source.platformName} blocks embedded players for security. Tap below to view this shared content directly.
+        </p>
+        <a href="${source.url}" target="_blank" rel="noopener noreferrer"
+           style="background:#ff4757; color:#fff; text-decoration:none; padding:10px 22px; border-radius:24px; font-size:13px; font-weight:700; box-shadow:0 4px 14px rgba(255,71,87,0.35);">
+          Open in ${source.platformName} ↗
+        </a>
+      </div>
+    `;
   }
 
   function isShortForm(video) {
@@ -153,7 +179,9 @@ window.LinkStreamPlayer = (function () {
 
     container.innerHTML = '';
 
-    if (source.type === 'hls') {
+    if (source.type === 'external_card') {
+      container.innerHTML = renderExternalLaunchCard(video, source);
+    } else if (source.type === 'hls') {
       const videoEl = document.createElement('video');
       videoEl.controls = true;
       videoEl.autoplay = true;
@@ -206,7 +234,7 @@ window.LinkStreamPlayer = (function () {
     slide.dataset.videoId = video.id;
 
     slide.innerHTML = `
-      <div class="reel-media-slot" id="reel-slot-${uniqueDomId}"></div>
+      <div class="reel-media-slot" id="reel-slot-${uniqueDomId}" style="position:relative;"></div>
       <div class="reel-actions-rail">
         <div style="text-align:center;">
           <button class="reel-rail-btn reel-like-trigger ${alreadyLiked ? 'liked' : ''}" data-vid="${video.id}">👍</button>
@@ -261,7 +289,9 @@ window.LinkStreamPlayer = (function () {
     window.history.replaceState({}, '', `?v=${video.id}`);
 
     const source = parseVideoSource(video.video_url);
-    if (source.type === 'native') {
+    if (source.type === 'external_card') {
+      slot.innerHTML = renderExternalLaunchCard(video, source);
+    } else if (source.type === 'native') {
       slot.innerHTML = `<video src="${source.streamUrl}" controls autoplay loop playsinline></video>`;
     } else if (source.type === 'hls') {
       const vEl = document.createElement('video');
@@ -322,12 +352,10 @@ window.LinkStreamPlayer = (function () {
         if (entry.isIntersecting) {
           activateReelSlide(videoObj, slot);
 
-          // Infinite Loop Check: Agar user aakhiri 2 slides par pahunch gaya hai toh naya batch neeche jod dein
           const allSlides = Array.from(reelsFeed.querySelectorAll('.reel-slide'));
           const currentIndex = allSlides.indexOf(slide);
           if (currentIndex >= allSlides.length - 2 && !isAppendingReels) {
             isAppendingReels = true;
-            // Agle loop mein thoda shuffle karke append karein taaki fresh feel aaye
             const nextBatch = [...infinitePool].sort(() => Math.random() - 0.5);
             appendInfiniteReelsBatch(nextBatch);
             setTimeout(() => { isAppendingReels = false; }, 400);
@@ -338,7 +366,6 @@ window.LinkStreamPlayer = (function () {
       });
     }, { root: reelsFeed, threshold: 0.65 });
 
-    // Pehla batch load karein
     appendInfiniteReelsBatch(infinitePool);
 
     reelsOverlay.style.display = 'flex';
@@ -370,7 +397,6 @@ window.LinkStreamPlayer = (function () {
       if (lBtn) lBtn.classList.toggle('liked', hooks.isLiked(video.id));
     }
 
-    // Sabhi infinite reel clones mein ek saath likes & views update karein
     document.querySelectorAll(`.reel-like-trigger[data-vid="${video.id}"]`).forEach(btn => {
       btn.classList.toggle('liked', hooks.isLiked(video.id));
     });
