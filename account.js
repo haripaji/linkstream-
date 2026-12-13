@@ -398,3 +398,85 @@ window.LinkStreamAccount = (function () {
     getState: () => ({ user: currentUser, profile: currentProfile })
   };
 })();
+// ==========================================
+// Google OAuth Sign-In & Auto-Profile Setup
+// ==========================================
+
+async function signInWithGoogle() {
+  try {
+    const redirectUrl = window.location.origin + window.location.pathname;
+    const { error } = await authDb.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: redirectUrl,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'select_account'
+        }
+      }
+    });
+    if (error) throw error;
+  } catch (err) {
+    console.error('Google Sign-In Error:', err.message);
+    alert('Google sign-in failed: ' + err.message);
+  }
+}
+
+async function ensureUserProfile(authUser) {
+  if (!authUser) return null;
+
+  const { data: existing } = await db
+    .from('profiles')
+    .select('*')
+    .eq('id', authUser.id)
+    .maybeSingle();
+
+  if (existing) return existing;
+
+  const meta = authUser.user_metadata || {};
+  const rawName = (meta.full_name || meta.name || authUser.email.split('@')[0] || 'user').trim();
+  const isBlockedAdmin = /^admin/i.test(rawName);
+
+  const safeDisplayName = isBlockedAdmin ? 'StreamUser' : rawName.slice(0, 30);
+  const baseHandle = rawName
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, '')
+    .replace(/^admin.*/i, 'user') || 'user';
+  const uniqueUsername = `${baseHandle.slice(0, 14)}_${authUser.id.slice(0, 5)}`;
+
+  const newProfile = {
+    id: authUser.id,
+    username: uniqueUsername,
+    display_name: safeDisplayName,
+    avatar_url: meta.avatar_url || meta.picture || '',
+    is_admin: false
+  };
+
+  const { data: created, error: insertErr } = await db
+    .from('profiles')
+    .insert([newProfile])
+    .select()
+    .single();
+
+  if (insertErr) {
+    console.error('Profile auto-create failed:', insertErr.message);
+    return newProfile;
+  }
+  return created;
+}
+
+authDb.auth.onAuthStateChange(async (event, session) => {
+  if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+    const profile = await ensureUserProfile(session.user);
+    if (window.LinkStreamAccount && typeof window.LinkStreamAccount.setState === 'function') {
+      window.LinkStreamAccount.setState({ user: session.user, profile });
+    }
+    if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  } else if (event === 'SIGNED_OUT') {
+    if (window.LinkStreamAccount && typeof window.LinkStreamAccount.setState === 'function') {
+      window.LinkStreamAccount.setState({ user: null, profile: null });
+    }
+  }
+});
