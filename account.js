@@ -1,14 +1,18 @@
 // =========================================================
-// Link_Stream Account Center & Auth Module (account.js)
+// Link_Stream Server-Independent Account Module (account.js)
+// Works seamlessly on the same server OR a separate Auth server
 // =========================================================
 
 window.LinkStreamAccount = (function () {
+  // Agar config.js mein authDb define hai toh use karein, warna default db
+  const authClient = (typeof authDb !== 'undefined') ? authDb : db;
+  const profileClient = db; // Profiles hamesha main app ke saath synced rahenge
+
   let currentUser = null;
   let currentProfile = null;
   let authMode = 'signin';
   let onAuthUpdateCallback = null;
 
-  // 1. Slide-In Drawer HTML & CSS Inject Karein (Taaki index.html clean rahe)
   function injectAccountUI() {
     const style = document.createElement('style');
     style.textContent = `
@@ -30,7 +34,7 @@ window.LinkStreamAccount = (function () {
       .drawer-primary-btn:hover { background: #ff6b81; }
       .drawer-secondary-btn { width: 100%; padding: 10px; background: #24242b; color: #fff; border: 1px solid #35353f; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; margin-top: 10px; text-decoration: none; display: block; text-align: center; box-sizing: border-box; }
       .drawer-secondary-btn:hover { border-color: #ff4757; }
-      .drawer-msg { font-size: 13px; text-align: center; margin-top: 10px; min-height: 18px; }
+      .drawer-msg { font-size: 13px; text-align: center; margin-top: 10px; min-height: 18px; line-height: 1.4; }
       .ac-profile-top { display: flex; align-items: center; gap: 14px; background: #1e1e24; padding: 14px; border-radius: 12px; border: 1px solid #2c2c34; margin-bottom: 18px; }
       .ac-avatar-lg { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: #ff4757; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; flex-shrink: 0; }
       .ac-name-row { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: bold; }
@@ -47,7 +51,6 @@ window.LinkStreamAccount = (function () {
         </div>
 
         <div class="drawer-body">
-          <!-- GUEST VIEW: Username & Password Login -->
           <div id="drawerAuthSection">
             <div class="auth-tabs">
               <button type="button" class="auth-tab active" id="tabSignIn">Log In</button>
@@ -55,10 +58,15 @@ window.LinkStreamAccount = (function () {
             </div>
 
             <form id="authForm">
-              <label class="drawer-label">Username</label>
-              <input type="text" class="drawer-input" id="authUsername" placeholder="e.g. rahul_01" autocomplete="username" required>
+              <div id="signUpUsernameGroup" style="display:none;">
+                <label class="drawer-label">Choose Username *</label>
+                <input type="text" class="drawer-input" id="authNewUsername" placeholder="e.g. rahul_01" autocomplete="username">
+              </div>
+
+              <label class="drawer-label" id="authIdentifierLabel">Email or Username *</label>
+              <input type="text" class="drawer-input" id="authIdentifier" placeholder="Email ya Username dalein" required>
               
-              <label class="drawer-label">Password</label>
+              <label class="drawer-label">Password *</label>
               <input type="password" class="drawer-input" id="authPassword" placeholder="Min 6 characters" minlength="6" autocomplete="current-password" required>
               
               <button type="submit" class="drawer-primary-btn" id="authSubmitBtn">Log In</button>
@@ -66,7 +74,6 @@ window.LinkStreamAccount = (function () {
             <div class="drawer-msg" id="authMsg"></div>
           </div>
 
-          <!-- LOGGED-IN VIEW: Account Center -->
           <div id="drawerAccountCenter" style="display:none;">
             <div class="ac-profile-top">
               <div class="ac-avatar-lg" id="acAvatarBox">U</div>
@@ -79,7 +86,6 @@ window.LinkStreamAccount = (function () {
               </div>
             </div>
 
-            <!-- Admin Studio Button (Sirf Admin ke liye) -->
             <a href="admin.html" class="drawer-primary-btn" id="acAdminStudioBtn" style="display:none; text-align:center; text-decoration:none; margin-bottom:16px;">+ Open Admin Studio</a>
 
             <form id="profileUpdateForm">
@@ -89,7 +95,7 @@ window.LinkStreamAccount = (function () {
               <label class="drawer-label">Profile Photo URL (Optional)</label>
               <input type="url" class="drawer-input" id="acInputAvatar" placeholder="https://...">
 
-              <label class="drawer-label">Instagram / Social Handle</label>
+              <label class="drawer-label">Instagram / Facebook / YouTube Handle</label>
               <input type="text" class="drawer-input" id="acInputSocial" placeholder="@your_handle" maxlength="40">
 
               <label class="drawer-label">Bio</label>
@@ -118,15 +124,6 @@ window.LinkStreamAccount = (function () {
     }
   }
 
-  function formatLoginIdentity(rawInput) {
-    const clean = rawInput.trim().toLowerCase();
-    if (clean.includes('@')) {
-      return { email: clean, username: clean.split('@')[0] };
-    }
-    const safeUser = clean.replace(/[^a-z0-9._]/g, '');
-    return { email: `${safeUser}@linkstream.app`, username: safeUser };
-  }
-
   function openDrawer(mode = 'signin') {
     const backdrop = document.getElementById('drawerBackdrop');
     const drawer = document.getElementById('sideDrawer');
@@ -141,10 +138,31 @@ window.LinkStreamAccount = (function () {
     } else {
       authMode = mode;
       document.getElementById('authMsg').innerText = '';
-      document.getElementById('drawerTitle').innerText = mode === 'signin' ? 'Log In to Link_Stream' : 'Create Link_Stream ID';
+      document.getElementById('drawerTitle').innerText = mode === 'signin' ? 'Log In to Link_Stream' : 'Create Account';
       document.getElementById('tabSignIn').classList.toggle('active', mode === 'signin');
       document.getElementById('tabSignUp').classList.toggle('active', mode === 'signup');
-      document.getElementById('authSubmitBtn').innerText = mode === 'signin' ? 'Log In' : 'Create Account';
+
+      const usernameGroup = document.getElementById('signUpUsernameGroup');
+      const newUsernameInput = document.getElementById('authNewUsername');
+      const idLabel = document.getElementById('authIdentifierLabel');
+      const idInput = document.getElementById('authIdentifier');
+
+      if (mode === 'signup') {
+        usernameGroup.style.display = 'block';
+        newUsernameInput.required = true;
+        idLabel.innerText = 'Email Address *';
+        idInput.type = 'email';
+        idInput.placeholder = 'you@example.com';
+        document.getElementById('authSubmitBtn').innerText = 'Create Account';
+      } else {
+        usernameGroup.style.display = 'none';
+        newUsernameInput.required = false;
+        idLabel.innerText = 'Email or Username *';
+        idInput.type = 'text';
+        idInput.placeholder = 'Email ya Username dalein';
+        document.getElementById('authSubmitBtn').innerText = 'Log In';
+      }
+
       document.getElementById('drawerAuthSection').style.display = 'block';
       document.getElementById('drawerAccountCenter').style.display = 'none';
     }
@@ -163,26 +181,29 @@ window.LinkStreamAccount = (function () {
     const profilePill = document.getElementById('headerProfilePill');
 
     if (currentUser) {
-      let { data: prof } = await db
+      let { data: prof } = await profileClient
         .from('profiles')
         .select('id, username, display_name, avatar_url, bio, social_handle, is_admin')
         .eq('id', currentUser.id)
         .maybeSingle();
 
+      // Agar user alag Auth Server se aaya hai aur main server par profile nahi bani hai toh auto-create karein
       if (!prof) {
-        const { data: isAdm } = await db.from('admins').select('email').eq('email', currentUser.email).maybeSingle();
-        prof = {
+        const { data: isAdm } = await profileClient.from('admins').select('email').eq('email', currentUser.email).maybeSingle();
+        const fallbackUser = (currentUser.user_metadata?.full_name || 'user_' + currentUser.id.slice(0, 6)).toLowerCase().replace(/[^a-z0-9_]/g, '');
+        const newProf = {
           id: currentUser.id,
-          username: isAdm ? 'admin' : 'member',
-          display_name: isAdm ? 'Admin' : 'Member',
-          avatar_url: '',
-          bio: '',
+          username: isAdm ? 'admin' : fallbackUser,
+          display_name: isAdm ? 'Admin' : (currentUser.user_metadata?.full_name || fallbackUser),
+          avatar_url: currentUser.user_metadata?.avatar_url || '',
+          bio: isAdm ? 'Official Link_Stream Admin' : '',
           social_handle: '',
           is_admin: Boolean(isAdm)
         };
+        await profileClient.from('profiles').upsert(newProf);
+        prof = newProf;
       }
 
-      // Admin Privacy Lock: Admin ke liye email kabhi front-end par nahi aayega
       if (prof.is_admin) {
         prof.display_name = 'Admin';
         prof.username = 'admin';
@@ -190,7 +211,6 @@ window.LinkStreamAccount = (function () {
 
       currentProfile = prof;
 
-      // Header UI Update
       if (signInBtn) signInBtn.style.display = 'none';
       if (profilePill) {
         profilePill.style.display = 'flex';
@@ -200,7 +220,6 @@ window.LinkStreamAccount = (function () {
         renderAvatar(document.getElementById('headerAvatarBox'), prof.avatar_url, prof.display_name.charAt(0).toUpperCase());
       }
 
-      // Account Center UI Update
       document.getElementById('acDisplayName').textContent = prof.display_name;
       document.getElementById('acHandleText').textContent = prof.is_admin ? '@admin • Official Account' : `@${prof.username}`;
       document.getElementById('acAdminTick').style.display = prof.is_admin ? 'inline-block' : 'none';
@@ -232,54 +251,88 @@ window.LinkStreamAccount = (function () {
     document.getElementById('tabSignIn').addEventListener('click', () => openDrawer('signin'));
     document.getElementById('tabSignUp').addEventListener('click', () => openDrawer('signup'));
 
-    // Login / SignUp Submit
     document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const rawVal = document.getElementById('authUsername').value.trim();
+      const identifier = document.getElementById('authIdentifier').value.trim();
       const password = document.getElementById('authPassword').value;
-      const { email, username } = formatLoginIdentity(rawVal);
       const authMsg = document.getElementById('authMsg');
       const submitBtn = document.getElementById('authSubmitBtn');
-
-      if (username.length < 3) {
-        authMsg.style.color = '#ff6b81';
-        authMsg.innerText = 'Username kam se kam 3 letters ka rakhein.';
-        return;
-      }
-
-      if (authMode === 'signup' && username.startsWith('admin')) {
-        authMsg.style.color = '#ff6b81';
-        authMsg.innerText = '"Admin" naam reserved hai, koi aur username chunein.';
-        return;
-      }
 
       submitBtn.disabled = true;
       authMsg.style.color = '#ccc';
       authMsg.innerText = 'Please wait...';
 
       if (authMode === 'signup') {
-        const { error } = await db.auth.signUp({
-          email,
+        const rawUsername = document.getElementById('authNewUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+
+        if (rawUsername.length < 3) {
+          submitBtn.disabled = false;
+          authMsg.style.color = '#ff6b81';
+          authMsg.innerText = 'Username kam se kam 3 letters (a-z, 0-9, _) ka rakhein.';
+          return;
+        }
+        if (rawUsername.startsWith('admin')) {
+          submitBtn.disabled = false;
+          authMsg.style.color = '#ff6b81';
+          authMsg.innerText = '"Admin" naam reserved hai, koi aur username chunein.';
+          return;
+        }
+
+        const { data: existingUser } = await profileClient.from('profiles').select('id').eq('username', rawUsername).maybeSingle();
+        if (existingUser) {
+          submitBtn.disabled = false;
+          authMsg.style.color = '#ff6b81';
+          authMsg.innerText = 'Ye username pehle se liya ja chuka hai.';
+          return;
+        }
+
+        const { data: signUpData, error } = await authClient.auth.signUp({
+          email: identifier,
           password,
-          options: { data: { full_name: username } }
+          options: { data: { full_name: rawUsername } }
         });
+
         submitBtn.disabled = false;
         if (error) {
           authMsg.style.color = '#ff6b81';
-          authMsg.innerText = error.message.includes('already registered')
-            ? 'Ye username pehle se liya ja chuka hai.'
-            : error.message;
+          authMsg.innerText = error.message;
+        } else if (signUpData.user && !signUpData.session) {
+          authMsg.style.color = '#ffa502';
+          authMsg.innerText = 'Account ban gaya hai! Apna email verify karein, phir Log In karein.';
         } else {
+          if (signUpData.user) {
+            await profileClient.from('profiles').upsert({
+              id: signUpData.user.id,
+              username: rawUsername,
+              display_name: rawUsername,
+              is_admin: false
+            });
+          }
           closeDrawer();
           e.target.reset();
-          if (notifyToast) notifyToast(`Welcome @${username}! 🎉`);
+          if (notifyToast) notifyToast(`Welcome @${rawUsername}! 🎉`);
         }
       } else {
-        const { error } = await db.auth.signInWithPassword({ email, password });
+        let loginEmail = identifier;
+        if (!identifier.includes('@')) {
+          const { data: resolvedEmail } = await authClient.rpc('get_email_by_username', { login_identifier: identifier });
+          if (!resolvedEmail) {
+            submitBtn.disabled = false;
+            authMsg.style.color = '#ff6b81';
+            authMsg.innerText = 'Ye username nahi mila. Apna email ya sahi username dalein.';
+            return;
+          }
+          loginEmail = resolvedEmail;
+        }
+
+        const { error } = await authClient.auth.signInWithPassword({ email: loginEmail, password });
         submitBtn.disabled = false;
+
         if (error) {
           authMsg.style.color = '#ff6b81';
-          authMsg.innerText = 'Galat username ya password.';
+          authMsg.innerText = error.message.includes('Email not confirmed')
+            ? 'Email verify nahi hua hai. Apna inbox check karein.'
+            : 'Galat email/username ya password.';
         } else {
           closeDrawer();
           e.target.reset();
@@ -288,7 +341,6 @@ window.LinkStreamAccount = (function () {
       }
     });
 
-    // Profile Update Submit
     document.getElementById('profileUpdateForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser || !currentProfile) return;
@@ -306,7 +358,7 @@ window.LinkStreamAccount = (function () {
       saveBtn.disabled = true;
       saveBtn.innerText = 'Saving...';
 
-      const { error } = await db.from('profiles').update({
+      const { error } = await profileClient.from('profiles').update({
         display_name: newName,
         avatar_url: document.getElementById('acInputAvatar').value.trim(),
         social_handle: document.getElementById('acInputSocial').value.trim(),
@@ -323,14 +375,13 @@ window.LinkStreamAccount = (function () {
       } else {
         msgEl.style.color = '#2ed573';
         msgEl.innerText = 'Profile updated ✓';
-        const { data: { session } } = await db.auth.getSession();
+        const { data: { session } } = await authClient.auth.getSession();
         syncSession(session);
       }
     });
 
-    // Sign Out
     document.getElementById('signOutBtn').addEventListener('click', async () => {
-      await db.auth.signOut();
+      await authClient.auth.signOut();
       closeDrawer();
       if (notifyToast) notifyToast('Logged out');
     });
@@ -341,7 +392,7 @@ window.LinkStreamAccount = (function () {
       onAuthUpdateCallback = onAuthChange;
       injectAccountUI();
       bindEvents(toast);
-      db.auth.onAuthStateChange((_event, session) => syncSession(session));
+      authClient.auth.onAuthStateChange((_event, session) => syncSession(session));
     },
     openDrawer,
     getState: () => ({ user: currentUser, profile: currentProfile })
