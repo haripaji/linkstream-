@@ -286,6 +286,34 @@
 
     function renderGrid() {
       grid.innerHTML = '';
+            // Render YouTube-Style Vertical Shorts Shelf
+      const shortsList = allVideos.filter(v => LinkStreamPlayer.isShortForm(v));
+      const shortsShelf = document.getElementById('ytShortsShelf');
+      const shortsRow = document.getElementById('ytShortsRow');
+      if (shortsShelf && shortsRow) {
+        if (shortsList.length > 0 && selectedCategory === 'All' && !searchQuery) {
+          shortsShelf.style.display = 'block';
+          shortsRow.innerHTML = '';
+          shortsList.slice(0, 15).forEach(sv => {
+            const p = LinkStreamPlayer.parseVideoSource(sv.video_url);
+            const th = (sv.thumbnail_url && !sv.thumbnail_url.includes('via.placeholder.com')) ? sv.thumbnail_url : (p.autoThumb || FALLBACK_THUMB);
+            const sCard = document.createElement('div');
+            sCard.className = 'yt-short-card';
+            sCard.innerHTML = `
+              <img src="${th}" alt="${sv.title}" loading="lazy" onerror="this.onerror=null; this.src='${FALLBACK_THUMB}';">
+              <div class="yt-short-card-overlay">
+                <div class="yt-short-card-title">${sv.title}</div>
+                <div class="yt-short-card-views">${sv.views || 0} views</div>
+              </div>
+            `;
+            sCard.onclick = () => LinkStreamPlayer.openReels(allVideos, sv.id);
+            shortsRow.appendChild(sCard);
+          });
+        } else {
+          shortsShelf.style.display = 'none';
+        }
+      }
+
       const filteredVideos = allVideos.filter(video => {
         const matchesCategory = selectedCategory === 'All' || (video.category && video.category.toLowerCase() === selectedCategory.toLowerCase());
         const matchesSearch = video.title.toLowerCase().includes(searchQuery.toLowerCase());
