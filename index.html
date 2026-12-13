@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Link_Stream</title>
-  <!-- External Modular Stylesheet -->
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -103,7 +102,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Reels Feed -->
+  <!-- Full-Screen Infinite Reels Feed -->
   <div class="reels-overlay" id="reelsOverlay">
     <div class="reels-top-bar">
       <span>Shorts / Reels</span>
@@ -119,6 +118,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="config.js"></script>
   <script src="account.js"></script>
+  <script src="player.js"></script>
 
   <script>
     const grid = document.getElementById('videoGrid');
@@ -126,19 +126,10 @@
     const loadMoreBtn = document.getElementById('loadMoreBtn');
     const searchInput = document.getElementById('searchInput');
     const categoryTabs = document.getElementById('categoryTabs');
-
-    const stickyPlayerBar = document.getElementById('stickyPlayerBar');
-    const closePlayerBtn = document.getElementById('closePlayerBtn');
     const playerDetailsBox = document.getElementById('playerDetailsBox');
-    const playerContainer = document.getElementById('playerContainer');
-    const nowPlaying = document.getElementById('now-playing');
-    const playerViews = document.getElementById('playerViews');
-    const playerLikes = document.getElementById('playerLikes');
+
     const likeBtn = document.getElementById('likeBtn');
     const shareBtn = document.getElementById('shareBtn');
-    const playerTypeBadge = document.getElementById('playerTypeBadge');
-    const directLink = document.getElementById('directLink');
-
     const commentTriggerBox = document.getElementById('commentTriggerBox');
     const commentsDrawer = document.getElementById('commentsDrawer');
     const drawerTopHeader = document.getElementById('drawerTopHeader');
@@ -152,21 +143,14 @@
     const commentTextInput = document.getElementById('commentText');
     const postCommentBtn = document.getElementById('postCommentBtn');
     const commentList = document.getElementById('commentList');
-
-    const reelsOverlay = document.getElementById('reelsOverlay');
-    const reelsFeed = document.getElementById('reelsFeed');
-    const exitReelsBtn = document.getElementById('exitReelsBtn');
     const copyToast = document.getElementById('copyToast');
 
     let userLikedIds = new Set();
-    let currentHls = null;
-    let activeVideo = null;
     let allVideos = [];
     let visibleLimit = 20;
     let selectedCategory = 'All';
     let searchQuery = '';
     let isCommentsOpen = false;
-    let reelsObserver = null;
 
     const FALLBACK_THUMB = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" width="400" height="225" viewBox="0 0 400 225">
@@ -183,26 +167,6 @@
       setTimeout(() => { copyToast.style.display = 'none'; }, 2400);
     }
 
-    LinkStreamAccount.init({
-      toast: showToast,
-      onAuthChange: async ({ user }) => {
-        userLikedIds.clear();
-        if (user) {
-          commentSignInPrompt.style.display = 'none';
-          commentForm.style.display = 'flex';
-          const { data: likesData } = await db.from('video_likes').select('video_id').eq('user_id', user.id);
-          if (likesData) likesData.forEach(r => userLikedIds.add(String(r.video_id)));
-        } else {
-          commentSignInPrompt.style.display = 'block';
-          commentForm.style.display = 'none';
-        }
-        if (activeVideo) {
-          likeBtn.classList.toggle('liked', userLikedIds.has(String(activeVideo.id)));
-          loadComments(activeVideo.id);
-        }
-      }
-    });
-
     function shareVideoLink(videoId) {
       const shareUrl = `${window.location.origin}${window.location.pathname}?v=${videoId}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -218,43 +182,60 @@
       }
     }
 
-    function parseVideoSource(url) {
-      const cleanUrl = url.trim();
-      const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
-      if (ytMatch) {
-        const isShort = cleanUrl.includes('/shorts/');
-        return {
-          type: 'youtube',
-          label: isShort ? 'YouTube Short' : 'YouTube Player',
-          isVertical: isShort,
-          embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`,
-          autoThumb: `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`
-        };
+    // 1. Initialize Account Module
+    LinkStreamAccount.init({
+      toast: showToast,
+      onAuthChange: async ({ user }) => {
+        userLikedIds.clear();
+        if (user) {
+          commentSignInPrompt.style.display = 'none';
+          commentForm.style.display = 'flex';
+          const { data: likesData } = await db.from('video_likes').select('video_id').eq('user_id', user.id);
+          if (likesData) likesData.forEach(r => userLikedIds.add(String(r.video_id)));
+        } else {
+          commentSignInPrompt.style.display = 'block';
+          commentForm.style.display = 'none';
+        }
+        const activeVid = LinkStreamPlayer.getActiveVideo();
+        if (activeVid) {
+          LinkStreamPlayer.syncStatsUI(activeVid);
+          loadComments(activeVid.id);
+        }
       }
-      const igMatch = cleanUrl.match(/instagram\.com\/(?:reel|p|tv)\/([a-zA-Z0-9_-]+)/i);
-      if (igMatch) return { type: 'iframe', label: 'Instagram Reel', isVertical: true, embedUrl: `https://www.instagram.com/reel/${igMatch[1]}/embed` };
-      if (/facebook\.com\/|fb\.watch\//i.test(cleanUrl)) {
-        const isFbReel = /\/reel\//i.test(cleanUrl);
-        return { type: 'iframe', label: isFbReel ? 'Facebook Reel' : 'Facebook Video', isVertical: isFbReel, embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(cleanUrl)}&show_text=false&autoplay=true` };
+    });
+
+    // 2. Initialize Advanced Video & Infinite Reels Player Module
+    LinkStreamPlayer.init({
+      isLiked: (videoId) => userLikedIds.has(String(videoId)),
+      onVideoChange: (video) => {
+        isCommentsOpen = false;
+        commentsDrawer.style.display = 'none';
+        commentToggleHint.innerText = 'Tap to view / comment ▼';
+        loadComments(video.id);
+      },
+      onLikeClick: (video) => triggerLikeToggle(video),
+      onShareClick: (videoId) => shareVideoLink(videoId),
+      onCommentOpen: (video) => {
+        isCommentsOpen = true;
+        commentsDrawer.classList.add('reels-modal');
+        drawerTopHeader.style.display = 'flex';
+        document.body.appendChild(commentsDrawer);
+        commentsDrawer.style.display = 'block';
+        loadComments(video.id);
+      },
+      onViewRecord: async (video) => {
+        const viewedKey = 'viewed_' + video.id;
+        if (sessionStorage.getItem(viewedKey)) return;
+        sessionStorage.setItem(viewedKey, '1');
+
+        video.views = (video.views || 0) + 1;
+        LinkStreamPlayer.syncStatsUI(video);
+        renderGrid();
+        await db.rpc('increment_views', { video_row_id: video.id });
       }
-      const pinMatch = cleanUrl.match(/pinterest\.[a-z.]+\/pin\/(\d+)/i);
-      if (pinMatch) return { type: 'iframe', label: 'Pinterest Video', isVertical: true, embedUrl: `https://assets.pinterest.com/ext/embed.html?id=${pinMatch[1]}` };
-      const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
-      if (driveMatch) return { type: 'iframe', label: 'Google Drive', embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
-      const vimeoMatch = cleanUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-      if (vimeoMatch) return { type: 'iframe', label: 'Vimeo', embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1` };
-      const dmMatch = cleanUrl.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/);
-      if (dmMatch) return { type: 'iframe', label: 'Dailymotion', embedUrl: `https://www.dailymotion.com/embed/video/${dmMatch[1]}?autoplay=1` };
-      if (cleanUrl.includes('.m3u8')) return { type: 'hls', label: 'HLS Stream', streamUrl: cleanUrl };
-      if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(cleanUrl)) return { type: 'native', label: 'Direct Video', streamUrl: cleanUrl };
-      return { type: 'iframe', label: 'Web Embed', embedUrl: cleanUrl };
-    }
+    });
 
-    function isShortFormVideo(video) {
-      const parsed = parseVideoSource(video.video_url);
-      return video.category === 'Shorts / Reels' || Boolean(parsed.isVertical);
-    }
-
+    // 3. Fetch & Render Videos
     async function fetchVideos() {
       const cached = sessionStorage.getItem('ls_videos_cache');
       const cachedTime = sessionStorage.getItem('ls_videos_cache_time');
@@ -296,8 +277,11 @@
 
     function handleVideoSelection(video) {
       window.history.replaceState({}, '', `?v=${video.id}`);
-      if (isShortFormVideo(video)) openReelsFeed(video.id);
-      else playUniversalVideo(video);
+      if (LinkStreamPlayer.isShortForm(video)) {
+        LinkStreamPlayer.openReels(allVideos, video.id);
+      } else {
+        LinkStreamPlayer.playHorizontal(video);
+      }
     }
 
     function renderGrid() {
@@ -318,7 +302,7 @@
       loadMoreBtn.style.display = filteredVideos.length > visibleLimit ? 'inline-block' : 'none';
 
       visibleSlice.forEach(video => {
-        const parsed = parseVideoSource(video.video_url);
+        const parsed = LinkStreamPlayer.parseVideoSource(video.video_url);
         let savedThumb = video.thumbnail_url;
         if (!savedThumb || savedThumb.includes('via.placeholder.com')) savedThumb = '';
         const thumb = savedThumb || parsed.autoThumb || FALLBACK_THUMB;
@@ -346,7 +330,10 @@
     categoryTabs.addEventListener('click', (e) => {
       if (!e.target.classList.contains('tab-btn')) return;
       const clickedCat = e.target.getAttribute('data-category');
-      if (clickedCat === 'Shorts / Reels') { openReelsFeed(); return; }
+      if (clickedCat === 'Shorts / Reels') {
+        LinkStreamPlayer.openReels(allVideos);
+        return;
+      }
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       e.target.classList.add('active');
       selectedCategory = clickedCat;
@@ -363,18 +350,12 @@
       renderGrid();
     }
 
-    async function recordUniqueSessionView(video) {
-      const viewedKey = 'viewed_' + video.id;
-      if (sessionStorage.getItem(viewedKey)) return;
-      sessionStorage.setItem(viewedKey, '1');
-
-      video.views = (video.views || 0) + 1;
-      if (activeVideo && activeVideo.id === video.id) playerViews.innerText = `${video.views} views`;
-      const reelViewEl = document.getElementById(`reel-views-${video.id}`);
-      if (reelViewEl) reelViewEl.innerText = `${video.views} views`;
-      renderGrid();
-      await db.rpc('increment_views', { video_row_id: video.id });
-    }
+    // 4. Likes & Comments
+    likeBtn.addEventListener('click', () => triggerLikeToggle(LinkStreamPlayer.getActiveVideo()));
+    shareBtn.addEventListener('click', () => {
+      const activeVid = LinkStreamPlayer.getActiveVideo();
+      if (activeVid) shareVideoLink(activeVid.id);
+    });
 
     commentTriggerBox.addEventListener('click', () => {
       isCommentsOpen = !isCommentsOpen;
@@ -387,177 +368,6 @@
 
     closeModalCommentsBtn.addEventListener('click', () => { isCommentsOpen = false; commentsDrawer.style.display = 'none'; });
 
-    closePlayerBtn.addEventListener('click', () => {
-      if (currentHls) { currentHls.destroy(); currentHls = null; }
-      playerContainer.innerHTML = '';
-      stickyPlayerBar.style.display = 'none';
-      playerDetailsBox.style.display = 'none';
-      commentsDrawer.style.display = 'none';
-      activeVideo = null;
-      window.history.replaceState({}, '', window.location.pathname);
-    });
-
-    async function playUniversalVideo(video) {
-      if (currentHls) { currentHls.destroy(); currentHls = null; }
-      activeVideo = video;
-      const source = parseVideoSource(video.video_url);
-
-      isCommentsOpen = false;
-      commentsDrawer.style.display = 'none';
-      commentToggleHint.innerText = 'Tap to view / comment ▼';
-
-      stickyPlayerBar.style.display = 'block';
-      playerDetailsBox.style.display = 'block';
-      nowPlaying.innerText = video.title;
-      playerViews.innerText = `${video.views || 0} views`;
-      playerLikes.innerText = video.likes || 0;
-      playerTypeBadge.innerText = source.label;
-      directLink.href = video.video_url;
-      playerContainer.innerHTML = '';
-      likeBtn.classList.toggle('liked', userLikedIds.has(String(video.id)));
-
-      if (source.type === 'hls') {
-        const videoEl = document.createElement('video');
-        videoEl.controls = true; videoEl.autoplay = true;
-        playerContainer.appendChild(videoEl);
-        if (Hls.isSupported()) {
-          currentHls = new Hls();
-          currentHls.loadSource(source.streamUrl);
-          currentHls.attachMedia(videoEl);
-        } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-          videoEl.src = source.streamUrl;
-        }
-      } else if (source.type === 'native') {
-        playerContainer.innerHTML = `<video src="${source.streamUrl}" controls autoplay playsinline></video>`;
-      } else {
-        playerContainer.innerHTML = `<iframe src="${source.embedUrl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
-      }
-
-      loadComments(video.id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      recordUniqueSessionView(video);
-    }
-
-    shareBtn.addEventListener('click', () => { if (activeVideo) shareVideoLink(activeVideo.id); });
-
-    function openReelsFeed(startVideoId = null) {
-      if (currentHls) { currentHls.destroy(); currentHls = null; }
-      playerContainer.innerHTML = '';
-      stickyPlayerBar.style.display = 'none';
-      playerDetailsBox.style.display = 'none';
-      commentsDrawer.style.display = 'none';
-
-      let shortVideos = allVideos.filter(v => isShortFormVideo(v));
-      if (shortVideos.length === 0) shortVideos = [...allVideos];
-
-      if (startVideoId) {
-        const idx = shortVideos.findIndex(v => String(v.id) === String(startVideoId));
-        if (idx > 0) {
-          const [picked] = shortVideos.splice(idx, 1);
-          shortVideos.unshift(picked);
-        }
-      }
-
-      reelsFeed.innerHTML = '';
-      if (reelsObserver) reelsObserver.disconnect();
-
-      shortVideos.forEach(video => {
-        const source = parseVideoSource(video.video_url);
-        const alreadyLiked = userLikedIds.has(String(video.id));
-        const slide = document.createElement('div');
-        slide.className = 'reel-slide';
-        slide.dataset.videoId = video.id;
-        slide.innerHTML = `
-          <div class="reel-media-slot" id="reel-slot-${video.id}"></div>
-          <div class="reel-actions-rail">
-            <div style="text-align:center;">
-              <button class="reel-rail-btn ${alreadyLiked ? 'liked' : ''}" id="reel-like-btn-${video.id}">👍</button>
-              <div class="reel-rail-label" id="reel-like-count-${video.id}">${video.likes || 0}</div>
-            </div>
-            <div style="text-align:center;">
-              <button class="reel-rail-btn" id="reel-comment-btn-${video.id}">💬</button>
-              <div class="reel-rail-label">Chat</div>
-            </div>
-            <div style="text-align:center;">
-              <button class="reel-rail-btn" id="reel-share-btn-${video.id}">🔗</button>
-              <div class="reel-rail-label">Share</div>
-            </div>
-            <div style="text-align:center;">
-              <a class="reel-rail-btn" href="${video.video_url}" target="_blank" rel="noopener">↗</a>
-              <div class="reel-rail-label">App</div>
-            </div>
-          </div>
-          <div class="reel-bottom-info">
-            <h3>${video.title}</h3>
-            <div class="reel-bottom-meta">
-              <span class="reel-badge">${source.label}</span>
-              <span id="reel-views-${video.id}">${video.views || 0} views</span>
-            </div>
-          </div>
-        `;
-        reelsFeed.appendChild(slide);
-
-        slide.querySelector(`#reel-like-btn-${video.id}`).onclick = () => triggerLikeToggle(video);
-        slide.querySelector(`#reel-share-btn-${video.id}`).onclick = () => shareVideoLink(video.id);
-        slide.querySelector(`#reel-comment-btn-${video.id}`).onclick = () => {
-          activeVideo = video;
-          isCommentsOpen = true;
-          commentsDrawer.classList.add('reels-modal');
-          drawerTopHeader.style.display = 'flex';
-          document.body.appendChild(commentsDrawer);
-          commentsDrawer.style.display = 'block';
-          loadComments(video.id);
-        };
-      });
-
-      reelsOverlay.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
-
-      reelsObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          const vidId = entry.target.dataset.videoId;
-          const slot = entry.target.querySelector('.reel-media-slot');
-          const videoObj = shortVideos.find(v => String(v.id) === String(vidId));
-          if (!videoObj || !slot) return;
-          if (entry.isIntersecting) activateReelSlide(videoObj, slot);
-          else slot.innerHTML = '';
-        });
-      }, { root: reelsFeed, threshold: 0.65 });
-
-      document.querySelectorAll('.reel-slide').forEach(s => reelsObserver.observe(s));
-    }
-
-    function activateReelSlide(video, slot) {
-      activeVideo = video;
-      window.history.replaceState({}, '', `?v=${video.id}`);
-      const source = parseVideoSource(video.video_url);
-      if (source.type === 'native') {
-        slot.innerHTML = `<video src="${source.streamUrl}" controls autoplay loop playsinline></video>`;
-      } else if (source.type === 'hls') {
-        const vEl = document.createElement('video');
-        vEl.controls = true; vEl.autoplay = true; vEl.loop = true; vEl.playsInline = true;
-        slot.appendChild(vEl);
-        if (Hls.isSupported()) {
-          const hls = new Hls();
-          hls.loadSource(source.streamUrl);
-          hls.attachMedia(vEl);
-        } else vEl.src = source.streamUrl;
-      } else {
-        slot.innerHTML = `<iframe src="${source.embedUrl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
-      }
-      recordUniqueSessionView(video);
-    }
-
-    exitReelsBtn.addEventListener('click', () => {
-      if (reelsObserver) reelsObserver.disconnect();
-      reelsFeed.innerHTML = '';
-      reelsOverlay.style.display = 'none';
-      commentsDrawer.style.display = 'none';
-      commentsDrawer.classList.remove('reels-modal');
-      document.body.style.overflow = '';
-      window.history.replaceState({}, '', window.location.pathname);
-    });
-
     async function triggerLikeToggle(video) {
       if (!video) return;
       const { user } = LinkStreamAccount.getState();
@@ -569,32 +379,20 @@
       if (alreadyLiked) {
         userLikedIds.delete(vidKey);
         video.likes = Math.max(0, (video.likes || 0) - 1);
-        updateLikeUI(video, false);
+        LinkStreamPlayer.syncStatsUI(video);
+        renderGrid();
         const { error } = await db.from('video_likes').delete().eq('user_id', user.id).eq('video_id', video.id);
-        if (error) { userLikedIds.add(vidKey); video.likes += 1; updateLikeUI(video, true); }
+        if (error) { userLikedIds.add(vidKey); video.likes += 1; LinkStreamPlayer.syncStatsUI(video); renderGrid(); }
       } else {
         userLikedIds.add(vidKey);
         video.likes = (video.likes || 0) + 1;
-        updateLikeUI(video, true);
+        LinkStreamPlayer.syncStatsUI(video);
+        renderGrid();
         const { error } = await db.from('video_likes').insert([{ user_id: user.id, video_id: video.id }]);
-        if (error) { userLikedIds.delete(vidKey); video.likes = Math.max(0, video.likes - 1); updateLikeUI(video, false); }
+        if (error) { userLikedIds.delete(vidKey); video.likes = Math.max(0, video.likes - 1); LinkStreamPlayer.syncStatsUI(video); renderGrid(); }
       }
       sessionStorage.setItem('ls_videos_cache', JSON.stringify(allVideos));
     }
-
-    function updateLikeUI(video, isLiked) {
-      if (activeVideo && activeVideo.id === video.id) {
-        playerLikes.innerText = video.likes;
-        likeBtn.classList.toggle('liked', isLiked);
-      }
-      const rBtn = document.getElementById(`reel-like-btn-${video.id}`);
-      const rCnt = document.getElementById(`reel-like-count-${video.id}`);
-      if (rBtn) rBtn.classList.toggle('liked', isLiked);
-      if (rCnt) rCnt.innerText = video.likes;
-      renderGrid();
-    }
-
-    likeBtn.addEventListener('click', () => triggerLikeToggle(activeVideo));
 
     async function loadComments(videoId) {
       commentList.innerHTML = '<p style="color:#888; font-size:13px;">Loading comments...</p>';
@@ -680,7 +478,8 @@
 
     commentForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!activeVideo) return;
+      const activeVid = LinkStreamPlayer.getActiveVideo();
+      if (!activeVid) return;
       const { user, profile } = LinkStreamAccount.getState();
       if (!user || !profile) { LinkStreamAccount.openDrawer('signin'); return; }
 
@@ -692,7 +491,7 @@
       postCommentBtn.innerText = 'Posting...';
 
       const { error } = await db.from('comments').insert([{
-        video_id: activeVideo.id,
+        video_id: activeVid.id,
         user_id: user.id,
         author_name: authorName,
         comment_text: text
@@ -702,7 +501,7 @@
       postCommentBtn.innerText = 'Comment';
 
       if (error) alert('Error: ' + error.message);
-      else { commentTextInput.value = ''; loadComments(activeVideo.id); }
+      else { commentTextInput.value = ''; loadComments(activeVid.id); }
     });
 
     fetchVideos();
