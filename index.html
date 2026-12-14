@@ -1,58 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Link_Stream</title>
-  <link rel="icon" type="image/png" href="Logo.png">
-  <link rel="stylesheet" href="style.css?v=2">
-
-  <link rel="stylesheet" href="style.css?v=2">
+  <meta charset="UTF-8" />
+  <!-- Android Chrome: Fixed bottom bar moves smoothly with keyboard -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0c0d12" />
+  <title>Link_Stream</title>
+  <link rel="icon" type="image/png" href="Logo.png" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
 
-  <!-- Header -->
-  <header>
-    <div class="brand-logo" onclick="resetFilters()" title="Link_Stream Home">
-      <img src="logo.png" alt="Link_Stream">
-    </div>
-    <div class="header-right">
-      ...
-
-    <div class="header-right">
-      <button class="signin-btn" id="openDrawerSignInBtn">Log In</button>
-      <div class="profile-pill" id="headerProfilePill" title="Open Social Dashboard">
-        <div class="pill-avatar" id="headerAvatarBox">U</div>
-        <span id="headerDisplayName">User</span>
-        
-      <span class="verified-tick" id="headerAdminTick" style="display:none;">✓</span>
-     <button type="button" class="btn-google-oauth" onclick="signInWithGoogle()">
-  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-  </svg>
-  <span>Continue with Google</span>
-</button>
-
+  <!-- ================= TOP FIXED BAR ================= -->
+  <header class="top-header">
+    <div class="header-main">
+      <div class="brand-logo" onclick="resetFilters()" title="Link_Stream Home">
+        <img src="Logo.png" alt="Link_Stream" />
+        <span class="brand-title">Link_Stream</span>
       </div>
-      
-      
-</button>
 
+      <div class="header-right">
+        <button type="button" class="header-icon-btn" id="searchToggleBtn" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="signin-btn" id="openDrawerSignInBtn">Log In</button>
+
+        <div class="profile-pill" id="headerProfilePill" title="Open Account Center">
+          <div class="pill-avatar" id="headerAvatarBox">U</div>
+          <span id="headerDisplayName">User</span>
+          <span class="verified-tick" id="headerAdminTick" style="display:none;">✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expandable Search Bar -->
+    <div class="search-bar-panel" id="searchBarPanel" hidden>
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Search Link_Stream videos & shorts..." autocomplete="off" />
+        <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear search">&times;</button>
+      </div>
     </div>
   </header>
 
-  <!-- Fixed / Sticky Horizontal Video Player -->
+  <!-- ================= STICKY HORIZONTAL VIDEO PLAYER ================= -->
   <div class="sticky-player-bar" id="stickyPlayerBar">
     <div class="player-inner">
-      <button class="close-player-btn" id="closePlayerBtn" title="Close Player">✕</button>
+      <button type="button" class="close-player-btn" id="closePlayerBtn" title="Close Player">✕</button>
       <div class="video-wrapper" id="playerContainer"></div>
     </div>
   </div>
 
-  <!-- Horizontal Video Info + Actions + Collapsible Comments -->
+  <!-- Horizontal Video Details & Collapsible Comments -->
   <div class="player-details-section" id="playerDetailsBox">
     <div class="player-meta">
       <div>
@@ -64,8 +66,8 @@
         </div>
       </div>
       <div class="player-actions">
-        <button class="action-pill" id="likeBtn">👍 <span id="playerLikes">0</span></button>
-        <button class="action-pill" id="shareBtn">🔗 Share</button>
+        <button type="button" class="action-pill" id="likeBtn">♥ <span id="playerLikes">0</span></button>
+        <button type="button" class="action-pill" id="shareBtn">🔗 Share</button>
         <a id="directLink" class="action-pill fallback-link" target="_blank" rel="noopener">Original ↗</a>
       </div>
     </div>
@@ -79,11 +81,11 @@
     </div>
   </div>
 
-  <!-- Shared Comments Drawer -->
+  <!-- Shared Slide-In Comments Drawer -->
   <div class="comments-drawer" id="commentsDrawer">
     <div class="drawer-top" id="drawerTopHeader" style="display:none;">
       <span>Comments (<span id="modalCommentCount">0</span>)</span>
-      <button class="drawer-close" id="closeModalCommentsBtn">✕</button>
+      <button type="button" class="drawer-close" id="closeModalCommentsBtn">✕</button>
     </div>
 
     <div class="comment-signin-prompt" id="commentSignInPrompt">
@@ -92,7 +94,7 @@
     </div>
 
     <form class="comment-form" id="commentForm" style="display:none;">
-      <input type="text" id="commentText" placeholder="Add a public comment..." maxlength="500" required>
+      <input type="text" id="commentText" placeholder="Add a public comment..." maxlength="500" required />
       <button type="submit" id="postCommentBtn">Comment</button>
     </form>
 
@@ -101,49 +103,112 @@
     </div>
   </div>
 
-  <!-- Search Bar & Category Filter Tabs -->
-  <div class="filter-section">
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="🔍 Search Link_Stream...">
-    </div>
-    <div class="category-tabs" id="categoryTabs">
-      <button class="tab-btn active" data-category="All">All</button>
-      <button class="tab-btn" data-category="Shorts / Reels">Shorts / Reels</button>
-      <button class="tab-btn" data-category="Anime">Anime</button>
-      <button class="tab-btn" data-category="Movies">Movies</button>
-      <button class="tab-btn" data-category="Music">Music</button>
-      <button class="tab-btn" data-category="Gaming">Gaming</button>
-    </div>
-  </div>
-
-  <!-- YouTube-Style Vertical Shorts Shelf -->
-  <section class="yt-shorts-shelf" id="ytShortsShelf" style="display:none;">
-    <div class="yt-shelf-header">
-      <div class="yt-shelf-title">
-        <span class="yt-shorts-icon">▶</span> Shorts
+  <!-- ================= VIEW 1: HOME PAGE ================= -->
+  <main id="viewHome" class="app-view">
+    <!-- Category Selection Area -->
+    <div class="filter-section">
+      <div class="category-tabs" id="categoryTabs">
+        <button type="button" class="tab-btn active" data-category="All">All</button>
+        <button type="button" class="tab-btn" data-category="Shorts / Reels">Short</button>
+        <button type="button" class="tab-btn" data-category="Music">Music</button>
+        <button type="button" class="tab-btn" data-category="Anime">Anime</button>
+        <button type="button" class="tab-btn" data-category="Movies">Movies</button>
+        <button type="button" class="tab-btn" data-category="Gaming">Gaming</button>
       </div>
-      <button class="yt-shelf-viewall" onclick="LinkStreamPlayer.openReels(allVideos)">View all</button>
     </div>
-    <div class="yt-shorts-row" id="ytShortsRow"></div>
+
+    <!-- Shorts Shelf (9:16 Horizontal, Not Fixed) -->
+    <section class="yt-shorts-shelf" id="ytShortsShelf" style="display:none;">
+      <div class="yt-shelf-header">
+        <div class="yt-shelf-title">
+          <span class="yt-shorts-icon">▶</span> Shorts
+        </div>
+        <button type="button" class="yt-shelf-viewall" onclick="LinkStreamPlayer.openReels(allVideos)">View all</button>
+      </div>
+      <div class="yt-shorts-row" id="ytShortsRow"></div>
+    </section>
+
+    <!-- Other Categories Videos Feed -->
+    <div class="container">
+      <div id="loading">Videos load ho rahe hain...</div>
+      <div class="grid" id="videoGrid"></div>
+      <div class="load-more-wrap">
+        <button type="button" class="load-more-btn" id="loadMoreBtn">Load More Videos</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= VIEW 2: CHAT / DMs AREA (Ready for chat.js) ================= -->
+  <section id="viewChat" class="app-view" hidden>
+    <div class="panel-card" style="text-align:center;">
+      <h2>Direct Messages (DMs)</h2>
+      <p style="color:#98a0b3; font-size:13px; margin-bottom:14px;">
+        Instagram-style DMs jald hi yahan <code>chat.js</code> ke saath live honge.
+      </p>
+      <button type="button" class="signin-btn" onclick="LinkStreamAccount.openDrawer('signin')">Open Account</button>
+    </div>
   </section>
 
-  <!-- Videos Grid -->
-  <div class="container">
-    <div id="loading">Videos load ho rahe hain...</div>
-    <div class="grid" id="videoGrid"></div>
-    <div class="load-more-wrap">
-      <button class="load-more-btn" id="loadMoreBtn">Load More Videos</button>
+  <!-- ================= VIEW 3: SETTINGS PAGE ================= -->
+  <section id="viewSettings" class="app-view" hidden>
+    <div class="panel-card">
+      <h2>Settings</h2>
+      <div class="settings-row">
+        <div>
+          <strong>Account</strong>
+          <p id="settingsAccountStatus">Not signed in</p>
+        </div>
+        <button type="button" class="action-pill" onclick="LinkStreamAccount.openDrawer('signin')">Manage</button>
+      </div>
+      <div class="settings-row" id="settingsAdminRow" hidden>
+        <div>
+          <strong>Admin Studio <span class="verified-tick">Admin ✓</span></strong>
+          <p>Videos, Shorts aur moderation manage karein</p>
+        </div>
+        <a href="admin.html" class="signin-btn" style="text-decoration:none;">Open Studio</a>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Full-Screen Infinite Reels Feed -->
+  <!-- ================= FULL-SCREEN INFINITE REELS OVERLAY ================= -->
   <div class="reels-overlay" id="reelsOverlay">
     <div class="reels-top-bar">
-      <span>Shorts / Reels</span>
-      <button class="reels-exit-btn" id="exitReelsBtn">← Back</button>
+      <span>Shorts</span>
+      <button type="button" class="reels-exit-btn" id="exitReelsBtn">← Back</button>
     </div>
     <div class="reels-feed" id="reelsFeed"></div>
   </div>
+
+  <!-- ================= BOTTOM FIXED NAVIGATION BAR ================= -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Bottom Navigation">
+    <button type="button" class="bottom-nav-btn active" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5"></path>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+      </svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="shorts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+      </svg>
+      <span>Shorts</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+      </svg>
+      <span>DMs</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>Settings</span>
+    </button>
+  </nav>
 
   <div class="toast" id="copyToast">Link copied! Share anywhere 🔗</div>
 
@@ -151,14 +216,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="config.js"></script>
-  <script src="account.js?v=2"></script>
-  <script src="player.js?v=2"></script>
+  <script src="account.js?v=3"></script>
+  <script src="player.js?v=3"></script>
 
   <script>
     const grid = document.getElementById('videoGrid');
     const loading = document.getElementById('loading');
     const loadMoreBtn = document.getElementById('loadMoreBtn');
+    const searchToggleBtn = document.getElementById('searchToggleBtn');
+    const searchBarPanel = document.getElementById('searchBarPanel');
     const searchInput = document.getElementById('searchInput');
+    const searchClearBtn = document.getElementById('searchClearBtn');
     const categoryTabs = document.getElementById('categoryTabs');
     const playerDetailsBox = document.getElementById('playerDetailsBox');
 
@@ -179,9 +247,13 @@
     const commentList = document.getElementById('commentList');
     const copyToast = document.getElementById('copyToast');
 
+    const PAGE_SIZE = 12;
+    let dbOffset = 0;
+    let hasMoreFromDb = true;
+    let isFetching = false;
+
     let userLikedIds = new Set();
     let allVideos = [];
-    let visibleLimit = 20;
     let selectedCategory = 'All';
     let searchQuery = '';
     let isCommentsOpen = false;
@@ -191,9 +263,25 @@
         <rect width="400" height="225" fill="#1e1e24"/>
         <circle cx="200" cy="112" r="32" fill="#ff4757"/>
         <polygon points="192,96 192,128 218,112" fill="#ffffff"/>
-        <text x="200" y="175" font-family="sans-serif" font-size="14" fill="#aaaaaa" text-anchor="middle">Link_Stream Video</text>
+        <text x="200" y="175" font-family="sans-serif" font-size="14" fill="#aaaaaa" text-anchor="middle">Link_Stream</text>
       </svg>
     `);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getUploaderLabel(video) {
+      const raw = video.author_name || video.username || '';
+      if (!raw || raw === 'harendrashrivastav44' || /^admin/i.test(raw) || raw.includes('@')) {
+        return 'Admin ✓';
+      }
+      return '@' + raw.replace(/^@+/, '');
+    }
 
     function showToast(msg) {
       copyToast.innerText = msg;
@@ -219,17 +307,29 @@
     // 1. Initialize Account Module
     LinkStreamAccount.init({
       toast: showToast,
-      onAuthChange: async ({ user }) => {
+      onAuthChange: async ({ user, profile }) => {
         userLikedIds.clear();
+        const settingsStatus = document.getElementById('settingsAccountStatus');
+        const settingsAdminRow = document.getElementById('settingsAdminRow');
+
         if (user) {
           commentSignInPrompt.style.display = 'none';
           commentForm.style.display = 'flex';
+          const isAdm = Boolean(profile && profile.is_admin);
+          if (settingsStatus) {
+            settingsStatus.textContent = isAdm ? 'Signed in as Admin ✓' : `Signed in as @${profile?.username || 'user'}`;
+          }
+          if (settingsAdminRow) settingsAdminRow.hidden = !isAdm;
+
           const { data: likesData } = await db.from('video_likes').select('video_id').eq('user_id', user.id);
           if (likesData) likesData.forEach(r => userLikedIds.add(String(r.video_id)));
         } else {
           commentSignInPrompt.style.display = 'block';
           commentForm.style.display = 'none';
+          if (settingsStatus) settingsStatus.textContent = 'Not signed in';
+          if (settingsAdminRow) settingsAdminRow.hidden = true;
         }
+
         const activeVid = LinkStreamPlayer.getActiveVideo();
         if (activeVid) {
           LinkStreamPlayer.syncStatsUI(activeVid);
@@ -238,7 +338,7 @@
       }
     });
 
-    // 2. Initialize Advanced Video & Infinite Reels Player Module
+    // 2. Initialize Universal Player & Infinite Reels Module
     LinkStreamPlayer.init({
       isLiked: (videoId) => userLikedIds.has(String(videoId)),
       onVideoChange: (video) => {
@@ -269,35 +369,46 @@
       }
     });
 
-    // 3. Fetch & Render Videos
-    async function fetchVideos() {
-      const cached = sessionStorage.getItem('ls_videos_cache');
-      const cachedTime = sessionStorage.getItem('ls_videos_cache_time');
-      if (cached && cachedTime && (Date.now() - Number(cachedTime) < 180000)) {
-        allVideos = JSON.parse(cached);
-        loading.style.display = 'none';
-        renderGrid();
-        checkSharedUrlParam();
-        return;
+    // 3. Paginated Fetch with Supabase .range() (No Lag)
+    async function fetchVideosPage(reset = false) {
+      if (isFetching) return;
+      if (reset) {
+        dbOffset = 0;
+        hasMoreFromDb = true;
+        allVideos = [];
       }
+      if (!hasMoreFromDb) return;
+
+      isFetching = true;
+      loadMoreBtn.disabled = true;
+      loadMoreBtn.innerText = 'Loading...';
+
+      const from = dbOffset;
+      const to = dbOffset + PAGE_SIZE - 1;
 
       const { data, error } = await db
         .from('videos')
         .select('id, title, video_url, thumbnail_url, category, views, likes, created_at')
         .order('created_at', { ascending: false })
-        .limit(200);
+        .range(from, to);
 
+      isFetching = false;
       loading.style.display = 'none';
+      loadMoreBtn.disabled = false;
+      loadMoreBtn.innerText = 'Load More Videos';
+
       if (error) {
-        grid.innerHTML = `<p style="color:#ff6b81;">Error: ${error.message}</p>`;
+        grid.innerHTML = `<p style="color:#ff6b81;">Error: ${escapeHtml(error.message)}</p>`;
         return;
       }
 
-      allVideos = data || [];
-      sessionStorage.setItem('ls_videos_cache', JSON.stringify(allVideos));
-      sessionStorage.setItem('ls_videos_cache_time', String(Date.now()));
+      const batch = data || [];
+      allVideos.push(...batch);
+      dbOffset += batch.length;
+      hasMoreFromDb = batch.length === PAGE_SIZE;
+
       renderGrid();
-      checkSharedUrlParam();
+      if (reset) checkSharedUrlParam();
     }
 
     function checkSharedUrlParam() {
@@ -321,10 +432,11 @@
     function renderGrid() {
       grid.innerHTML = '';
 
-      // Render YouTube-Style Vertical Shorts Shelf
+      // Shorts Shelf (Sketch: Top-left Source tag, Bottom @username + title + views & likes)
       const shortsList = allVideos.filter(v => LinkStreamPlayer.isShortForm(v));
       const shortsShelf = document.getElementById('ytShortsShelf');
       const shortsRow = document.getElementById('ytShortsRow');
+
       if (shortsShelf && shortsRow) {
         if (shortsList.length > 0 && selectedCategory === 'All' && !searchQuery) {
           shortsShelf.style.display = 'block';
@@ -332,13 +444,22 @@
           shortsList.slice(0, 15).forEach(sv => {
             const p = LinkStreamPlayer.parseVideoSource(sv.video_url);
             const th = (sv.thumbnail_url && !sv.thumbnail_url.includes('via.placeholder.com')) ? sv.thumbnail_url : (p.autoThumb || FALLBACK_THUMB);
+            const uploader = getUploaderLabel(sv);
+
             const sCard = document.createElement('div');
             sCard.className = 'yt-short-card';
             sCard.innerHTML = `
-              <img src="${th}" alt="${sv.title}" loading="lazy" onerror="this.onerror=null; this.src='${FALLBACK_THUMB}';">
+              <img src="${escapeHtml(th)}" alt="${escapeHtml(sv.title)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${FALLBACK_THUMB}';">
               <div class="yt-short-card-overlay">
-                <div class="yt-short-card-title">${sv.title}</div>
-                <div class="yt-short-card-views">${sv.views || 0} views</div>
+                <span class="card-source-tag">${escapeHtml(p.label)}</span>
+                <div class="yt-short-card-bottom">
+                  <span class="card-user-tag">${escapeHtml(uploader)}</span>
+                  <div class="yt-short-card-title">${escapeHtml(sv.title)}</div>
+                  <div class="yt-short-card-stats">
+                    <span>👁 ${sv.views || 0}</span>
+                    <span>♥ ${sv.likes || 0}</span>
+                  </div>
+                </div>
               </div>
             `;
             sCard.onclick = () => LinkStreamPlayer.openReels(allVideos, sv.id);
@@ -349,50 +470,72 @@
         }
       }
 
+      // Other Categories Videos Feed (Sketch: Top-left @username, Bottom-left Source tag, Below: Title + Views & Likes)
       const filteredVideos = allVideos.filter(video => {
         if (selectedCategory === 'All' && !searchQuery && LinkStreamPlayer.isShortForm(video)) {
           return false;
         }
         const matchesCategory = selectedCategory === 'All' || (video.category && video.category.toLowerCase() === selectedCategory.toLowerCase());
-        const matchesSearch = video.title.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesSearch = (video.title || '').toLowerCase().includes(searchQuery.toLowerCase());
         return matchesCategory && matchesSearch;
       });
 
       if (filteredVideos.length === 0) {
-        grid.innerHTML = `<p style="color:#888; grid-column: 1 / -1;">Koi video nahi mila.</p>`;
-        loadMoreBtn.style.display = 'none';
-        return;
+        grid.innerHTML = `<p style="color:#888; grid-column: 1 / -1; text-align:center;">Koi video nahi mila.</p>`;
+      } else {
+        filteredVideos.forEach(video => {
+          const parsed = LinkStreamPlayer.parseVideoSource(video.video_url);
+          let savedThumb = video.thumbnail_url;
+          if (!savedThumb || savedThumb.includes('via.placeholder.com')) savedThumb = '';
+          const thumb = savedThumb || parsed.autoThumb || FALLBACK_THUMB;
+          const uploader = getUploaderLabel(video);
+
+          const card = document.createElement('article');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-thumb-wrap">
+              <span class="card-user-tag">${escapeHtml(uploader)}</span>
+              <img src="${escapeHtml(thumb)}" alt="${escapeHtml(video.title)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${FALLBACK_THUMB}';">
+              <span class="card-source-tag">${escapeHtml(parsed.label)}</span>
+            </div>
+            <div class="card-body">
+              <h3>${escapeHtml(video.title)}</h3>
+              <div class="card-stats">
+                <span>👁 ${video.views || 0}</span>
+                <span>♥ ${video.likes || 0}</span>
+              </div>
+            </div>
+          `;
+          card.onclick = () => handleVideoSelection(video);
+          grid.appendChild(card);
+        });
       }
 
-      const visibleSlice = filteredVideos.slice(0, visibleLimit);
-      loadMoreBtn.style.display = filteredVideos.length > visibleLimit ? 'inline-block' : 'none';
-
-      visibleSlice.forEach(video => {
-        const parsed = LinkStreamPlayer.parseVideoSource(video.video_url);
-        let savedThumb = video.thumbnail_url;
-        if (!savedThumb || savedThumb.includes('via.placeholder.com')) savedThumb = '';
-        const thumb = savedThumb || parsed.autoThumb || FALLBACK_THUMB;
-
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
-          <img src="${thumb}" alt="${video.title}" loading="lazy" onerror="this.onerror=null; this.src='${FALLBACK_THUMB}';">
-          <div class="card-body">
-            <div class="card-top">
-              <span class="badge">${video.category}</span>
-              <span class="card-stats">👁 ${video.views || 0} • 👍 ${video.likes || 0}</span>
-            </div>
-            <h3>${video.title}</h3>
-          </div>
-        `;
-        card.onclick = () => handleVideoSelection(video);
-        grid.appendChild(card);
-      });
+      loadMoreBtn.style.display = hasMoreFromDb ? 'inline-block' : 'none';
     }
 
-    loadMoreBtn.addEventListener('click', () => { visibleLimit += 20; renderGrid(); });
-    searchInput.addEventListener('input', (e) => { searchQuery = e.target.value.trim(); visibleLimit = 20; renderGrid(); });
+    // Search Toggle & Input
+    searchToggleBtn.addEventListener('click', () => {
+      const opening = searchBarPanel.hidden;
+      searchBarPanel.hidden = !opening;
+      if (opening) searchInput.focus();
+    });
 
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      searchBarPanel.hidden = true;
+      renderGrid();
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderGrid();
+    });
+
+    loadMoreBtn.addEventListener('click', () => fetchVideosPage(false));
+
+    // Category Tabs
     categoryTabs.addEventListener('click', (e) => {
       if (!e.target.classList.contains('tab-btn')) return;
       const clickedCat = e.target.getAttribute('data-category');
@@ -403,16 +546,33 @@
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       e.target.classList.add('active');
       selectedCategory = clickedCat;
-      visibleLimit = 20;
       renderGrid();
+    });
+
+    // Bottom Navigation Tabs
+    document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        if (tab === 'shorts') {
+          LinkStreamPlayer.openReels(allVideos);
+          return;
+        }
+        LinkStreamPlayer.closeHorizontal();
+        document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('viewHome').hidden = tab !== 'home';
+        document.getElementById('viewChat').hidden = tab !== 'chat';
+        document.getElementById('viewSettings').hidden = tab !== 'settings';
+        if (tab === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     });
 
     function resetFilters() {
       searchInput.value = '';
       searchQuery = '';
+      searchBarPanel.hidden = true;
       selectedCategory = 'All';
-      visibleLimit = 20;
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-category') === 'All'));
+      document.querySelector('.bottom-nav-btn[data-tab="home"]').click();
       renderGrid();
     }
 
@@ -432,7 +592,10 @@
       commentToggleHint.innerText = isCommentsOpen ? 'Close ▲' : 'Tap to view / comment ▼';
     });
 
-    closeModalCommentsBtn.addEventListener('click', () => { isCommentsOpen = false; commentsDrawer.style.display = 'none'; });
+    closeModalCommentsBtn.addEventListener('click', () => {
+      isCommentsOpen = false;
+      commentsDrawer.style.display = 'none';
+    });
 
     async function triggerLikeToggle(video) {
       if (!video) return;
@@ -457,7 +620,6 @@
         const { error } = await db.from('video_likes').insert([{ user_id: user.id, video_id: video.id }]);
         if (error) { userLikedIds.delete(vidKey); video.likes = Math.max(0, video.likes - 1); LinkStreamPlayer.syncStatsUI(video); renderGrid(); }
       }
-      sessionStorage.setItem('ls_videos_cache', JSON.stringify(allVideos));
     }
 
     async function loadComments(videoId) {
@@ -471,10 +633,10 @@
         .select('*')
         .eq('video_id', videoId)
         .order('created_at', { ascending: false })
-        .limit(50);
+        .range(0, 49);
 
       if (error) {
-        commentList.innerHTML = `<p style="color:#ff6b81; font-size:13px;">Error: ${error.message}</p>`;
+        commentList.innerHTML = `<p style="color:#ff6b81; font-size:13px;">Error: ${escapeHtml(error.message)}</p>`;
         commentLatestPreview.innerText = 'Add a comment...';
         return;
       }
@@ -523,6 +685,7 @@
 
         if (user && (user.id === c.user_id || (profile && profile.is_admin))) {
           const delBtn = document.createElement('button');
+          delBtn.type = 'button';
           delBtn.className = 'comment-del-btn';
           delBtn.textContent = 'Delete';
           delBtn.onclick = async () => {
@@ -570,7 +733,7 @@
       else { commentTextInput.value = ''; loadComments(activeVid.id); }
     });
 
-    fetchVideos();
+    fetchVideosPage(true);
   </script>
 </body>
 </html>
