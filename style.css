@@ -1315,3 +1315,391 @@ body {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* =========================================================
+   SURGICAL ADDITIONS: Light/Auto Theme, Red/Blue Ticks,
+   Instagram Explore Page, Sketch Settings & Restricted Gate
+   ========================================================= */
+
+:root[data-theme="light"] {
+  --bg-main: #f4f6fb;
+  --bg-surface: #ffffff;
+  --bg-card: #eef2f8;
+  --bg-input: #e5eaf3;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --border-color: rgba(15, 23, 42, 0.12);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --badge-dark: rgba(15, 23, 42, 0.82);
+}
+
+[data-theme="light"] .comment-form input,
+[data-theme="light"] .drawer-input,
+[data-theme="light"] .load-more-btn,
+[data-theme="light"] .drawer-secondary-btn {
+  color: var(--text-main);
+}
+
+[data-theme="light"] .comment-body,
+[data-theme="light"] .yt-comment-preview,
+[data-theme="light"] .tab-btn {
+  color: #1e293b;
+}
+
+[data-theme="light"] .tab-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+/* Red Tick (Admin) & Blue Tick (Future Premium Only) */
+.verified-tick.red-tick {
+  background: #ff2a55;
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 42, 85, 0.5);
+}
+
+.verified-tick.blue-tick {
+  background: #1d9bf0;
+  color: #ffffff;
+}
+
+.tab-btn.restricted-tab {
+  border-color: rgba(255, 42, 85, 0.45);
+  color: #ff6b81;
+}
+
+.tab-btn.restricted-tab.active {
+  background: #ff2a55;
+  color: #fff;
+  border-color: #ff2a55;
+}
+
+/* Instagram-Style Explore Page Transformation */
+.explore-view {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 14px 24px;
+}
+
+.explore-filter-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  scrollbar-width: none;
+}
+.explore-filter-pills::-webkit-scrollbar { display: none; }
+
+.explore-pill {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.explore-pill.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.explore-user-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  margin-bottom: 8px;
+}
+
+.explore-user-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.explore-user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.explore-user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Sketch Settings Page Layout */
+.settings-sketch-wrap {
+  max-width: 720px;
+  margin: 12px auto 24px;
+  padding: 0 12px;
+}
+
+.settings-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.theme-pill-group {
+  display: inline-flex;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 3px;
+}
+
+.theme-choice-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.theme-choice-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.profile-index-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.profile-index-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-photo-circle {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 2px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 800;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.profile-photo-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-index-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-handle-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.profile-email-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.profile-bio-sub {
+  font-size: 12px;
+  margin-top: 4px;
+  color: var(--text-main);
+}
+
+.profile-action-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.profile-action-bar button {
+  flex: 1;
+  justify-content: center;
+}
+
+.follow-stats-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.follow-stat-box {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.follow-stat-box strong {
+  display: block;
+  font-size: 16px;
+}
+
+.follow-stat-box span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sketch-box-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.sketch-box-title {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 10px;
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history-count-badge {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.social-dash-item {
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  margin-top: 8px;
+}
+
+.social-dash-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.social-dash-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.settings-menu-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* Custom Modals (Restricted Confirm, Edit Profile, Privacy Policy) */
+.ls-overlay-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 550;
+  background: rgba(0, 0, 0, 0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ls-overlay-modal.open {
+  display: flex;
+}
+
+.ls-modal-box {
+  width: 100%;
+  max-width: 420px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  color: var(--text-main);
+}
+
+.ls-confirm-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ls-confirm-row button {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--radius-pill);
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+}
