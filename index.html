@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <!-- Android Chrome: Fixed bottom bar moves smoothly with keyboard -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0c0d12" />
-  <title>  </title>
+  <title>Link_Stream</title>
   <link rel="icon" type="image/png" href="Logo.png" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
 
@@ -37,11 +37,11 @@
       </div>
     </div>
 
-    <!-- Expandable Search Bar -->
+    <!-- Smart Expandable Search Bar (Single Smart Clear/Close Button) -->
     <div class="search-bar-panel" id="searchBarPanel" hidden>
       <div class="search-box">
-        <input type="search" id="searchInput" placeholder="Search Link_Stream videos & shorts..." autocomplete="off" />
-        <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear search">&times;</button>
+        <input type="text" inputmode="search" enterkeyhint="search" id="searchInput" placeholder="Search Link_Stream videos & shorts..." autocomplete="off" />
+        <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear or close search">&times;</button>
       </div>
     </div>
   </header>
@@ -114,6 +114,8 @@
         <button type="button" class="tab-btn" data-category="Anime">Anime</button>
         <button type="button" class="tab-btn" data-category="Movies">Movies</button>
         <button type="button" class="tab-btn" data-category="Gaming">Gaming</button>
+        <!-- Custom Optional Category: baad mein data-category aur text dono ka naam badal sakte ho -->
+        <button type="button" class="tab-btn" data-category="Category">Category</button>
       </div>
     </div>
 
@@ -217,7 +219,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="config.js"></script>
   <script src="account.js?v=3"></script>
-  <script src="player.js?v=3"></script>
+  <script src="player.js?v=4"></script>
 
   <script>
     const grid = document.getElementById('videoGrid');
@@ -247,7 +249,7 @@
     const commentList = document.getElementById('commentList');
     const copyToast = document.getElementById('copyToast');
 
-    const PAGE_SIZE = 12;
+    const PAGE_SIZE = 24;
     let dbOffset = 0;
     let hasMoreFromDb = true;
     let isFetching = false;
@@ -304,6 +306,19 @@
       }
     }
 
+    function mergeUniqueVideos(batch) {
+      const existing = new Set(allVideos.map(v => String(v.id)));
+      const added = [];
+      batch.forEach(item => {
+        if (item && !existing.has(String(item.id))) {
+          existing.add(String(item.id));
+          allVideos.push(item);
+          added.push(item);
+        }
+      });
+      return added;
+    }
+
     // 1. Initialize Account Module
     LinkStreamAccount.init({
       toast: showToast,
@@ -341,6 +356,22 @@
     // 2. Initialize Universal Player & Infinite Reels Module
     LinkStreamPlayer.init({
       isLiked: (videoId) => userLikedIds.has(String(videoId)),
+      onNeedMoreShorts: async (minShortsTarget = 0) => {
+        const fetchedAll = [];
+        let safetyLoops = 0;
+
+        // Fetch paginated .range() batches until we hit minShortsTarget (e.g. 23) or DB ends
+        while (hasMoreFromDb && safetyLoops < 6) {
+          const batch = await fetchVideosPage(false);
+          if (!batch || batch.length === 0) break;
+          fetchedAll.push(...batch);
+          safetyLoops += 1;
+
+          const currentShortCount = allVideos.filter(v => LinkStreamPlayer.isShortForm(v)).length;
+          if (!minShortsTarget || currentShortCount >= minShortsTarget) break;
+        }
+        return fetchedAll;
+      },
       onVideoChange: (video) => {
         isCommentsOpen = false;
         commentsDrawer.style.display = 'none';
@@ -371,13 +402,13 @@
 
     // 3. Paginated Fetch with Supabase .range() (No Lag)
     async function fetchVideosPage(reset = false) {
-      if (isFetching) return;
+      if (isFetching) return [];
       if (reset) {
         dbOffset = 0;
         hasMoreFromDb = true;
         allVideos = [];
       }
-      if (!hasMoreFromDb) return;
+      if (!hasMoreFromDb) return [];
 
       isFetching = true;
       loadMoreBtn.disabled = true;
@@ -399,16 +430,17 @@
 
       if (error) {
         grid.innerHTML = `<p style="color:#ff6b81;">Error: ${escapeHtml(error.message)}</p>`;
-        return;
+        return [];
       }
 
       const batch = data || [];
-      allVideos.push(...batch);
+      const added = mergeUniqueVideos(batch);
       dbOffset += batch.length;
       hasMoreFromDb = batch.length === PAGE_SIZE;
 
       renderGrid();
       if (reset) checkSharedUrlParam();
+      return added;
     }
 
     function checkSharedUrlParam() {
@@ -441,7 +473,7 @@
         if (shortsList.length > 0 && selectedCategory === 'All' && !searchQuery) {
           shortsShelf.style.display = 'block';
           shortsRow.innerHTML = '';
-          shortsList.slice(0, 15).forEach(sv => {
+          shortsList.slice(0, 23).forEach(sv => {
             const p = LinkStreamPlayer.parseVideoSource(sv.video_url);
             const th = (sv.thumbnail_url && !sv.thumbnail_url.includes('via.placeholder.com')) ? sv.thumbnail_url : (p.autoThumb || FALLBACK_THUMB);
             const uploader = getUploaderLabel(sv);
@@ -470,7 +502,7 @@
         }
       }
 
-      // Other Categories Videos Feed (Sketch: Top-left @username, Bottom-left Source tag, Below: Title + Views & Likes)
+      // Other Categories Videos Feed
       const filteredVideos = allVideos.filter(video => {
         if (selectedCategory === 'All' && !searchQuery && LinkStreamPlayer.isShortForm(video)) {
           return false;
@@ -514,7 +546,7 @@
       loadMoreBtn.style.display = hasMoreFromDb ? 'inline-block' : 'none';
     }
 
-    // Search Toggle & Input
+    // Smart Search Bar Toggle & Single Smart Clear/Close Button
     searchToggleBtn.addEventListener('click', () => {
       const opening = searchBarPanel.hidden;
       searchBarPanel.hidden = !opening;
@@ -522,10 +554,17 @@
     });
 
     searchClearBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      searchQuery = '';
-      searchBarPanel.hidden = true;
-      renderGrid();
+      if (searchInput.value.trim().length > 0) {
+        // First click when text exists: clear text only & keep focus
+        searchInput.value = '';
+        searchQuery = '';
+        renderGrid();
+        searchInput.focus();
+      } else {
+        // Second click (or when empty): close search bar
+        searchBarPanel.hidden = true;
+        searchInput.blur();
+      }
     });
 
     searchInput.addEventListener('input', (e) => {
