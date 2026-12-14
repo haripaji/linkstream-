@@ -1,6 +1,6 @@
 // =========================================================
 // Link_Stream Server-Independent Account Module (account.js)
-// Works seamlessly on the same server OR a separate Auth server
+// Instagram @username, Red Tick (Admin), Blue Tick (Premium)
 // =========================================================
 
 window.LinkStreamAccount = (function () {
@@ -11,6 +11,20 @@ window.LinkStreamAccount = (function () {
   let currentProfile = null;
   let authMode = 'signin';
   let onAuthUpdateCallback = null;
+
+  function validateIgHandle(raw, isAdmin = false) {
+    const clean = String(raw || '').trim().toLowerCase().replace(/^@+/, '');
+    if (clean.length < 3 || clean.length > 30) {
+      return { valid: false, clean, message: 'Username 3 se 30 characters (a-z, 0-9, ., _) ka rakhein.' };
+    }
+    if (!/^[a-z0-9._]+$/.test(clean) || clean.startsWith('.') || clean.endsWith('.') || clean.includes('..')) {
+      return { valid: false, clean, message: 'Instagram rules: sirf a-z, 0-9, dot (.) aur _ allowed hain (.. ya end dot nahi).' };
+    }
+    if (!isAdmin && /^admin/i.test(clean)) {
+      return { valid: false, clean, message: '"Admin" naam reserved hai, koi aur username chunein.' };
+    }
+    return { valid: true, clean, message: 'Valid username' };
+  }
 
   function injectAccountUI() {
     if (document.getElementById('sideDrawer')) return;
@@ -44,12 +58,12 @@ window.LinkStreamAccount = (function () {
 
             <form id="authForm">
               <div id="signUpUsernameGroup" style="display:none;">
-                <label class="drawer-label">Choose Username *</label>
-                <input type="text" class="drawer-input" id="authNewUsername" placeholder="e.g. rahul_01" autocomplete="username">
+                <label class="drawer-label">Instagram-Style Username *</label>
+                <input type="text" class="drawer-input" id="authNewUsername" placeholder="e.g. rahul.01" autocomplete="username">
               </div>
 
-              <label class="drawer-label" id="authIdentifierLabel">Email or Username *</label>
-              <input type="text" class="drawer-input" id="authIdentifier" placeholder="Email ya Username dalein" required>
+              <label class="drawer-label" id="authIdentifierLabel">Email or @Username *</label>
+              <input type="text" class="drawer-input" id="authIdentifier" placeholder="Email ya @username dalein" required>
 
               <label class="drawer-label">Password *</label>
               <input type="password" class="drawer-input" id="authPassword" placeholder="Min 6 characters" minlength="6" autocomplete="current-password" required>
@@ -65,7 +79,7 @@ window.LinkStreamAccount = (function () {
               <div>
                 <div class="ac-name-row">
                   <span id="acDisplayName">User</span>
-                  <span class="verified-tick" id="acAdminTick" style="display:none;">Admin ✓</span>
+                  <span class="verified-tick red-tick" id="acAdminTick" style="display:none;">✓</span>
                 </div>
                 <div class="ac-handle" id="acHandleText">@user</div>
               </div>
@@ -143,9 +157,9 @@ window.LinkStreamAccount = (function () {
       } else {
         usernameGroup.style.display = 'none';
         newUsernameInput.required = false;
-        idLabel.innerText = 'Email or Username *';
+        idLabel.innerText = 'Email or @Username *';
         idInput.type = 'text';
-        idInput.placeholder = 'Email ya Username dalein';
+        idInput.placeholder = 'Email ya @username dalein';
         document.getElementById('authSubmitBtn').innerText = 'Log In';
       }
 
@@ -192,14 +206,13 @@ window.LinkStreamAccount = (function () {
     const profilePill = document.getElementById('headerProfilePill');
 
     if (currentUser) {
-      // Clean OAuth hash/code from URL bar
       if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {
         window.history.replaceState({}, document.title, window.location.pathname);
       }
 
       let { data: prof } = await profileClient
         .from('profiles')
-        .select('id, username, display_name, avatar_url, bio, social_handle, is_admin')
+        .select('id, username, display_name, avatar_url, bio, social_handle, is_admin, is_premium, badge_type, social_goals')
         .eq('id', currentUser.id)
         .maybeSingle();
 
@@ -208,7 +221,12 @@ window.LinkStreamAccount = (function () {
         const meta = currentUser.user_metadata || {};
         const rawName = (meta.full_name || meta.name || 'user_' + currentUser.id.slice(0, 5)).trim();
         const isBlockedAdmin = !isAdm && /^admin/i.test(rawName);
-        const safeBase = rawName.toLowerCase().replace(/[^a-z0-9_]/g, '').replace(/^admin.*/i, 'user') || 'user';
+        const safeBase = rawName
+          .toLowerCase()
+          .replace(/[^a-z0-9._]/g, '')
+          .replace(/\.{2,}/g, '.')
+          .replace(/^\.+|\.+$/g, '')
+          .replace(/^admin.*/i, 'user') || 'user';
         const uniqueUsername = isAdm ? 'admin' : `${safeBase.slice(0, 14)}_${currentUser.id.slice(0, 5)}`;
 
         const newProf = {
@@ -218,16 +236,18 @@ window.LinkStreamAccount = (function () {
           avatar_url: meta.avatar_url || meta.picture || '',
           bio: isAdm ? 'Official Link_Stream Admin' : '',
           social_handle: '',
-          is_admin: Boolean(isAdm)
+          is_admin: Boolean(isAdm),
+          is_premium: false,
+          badge_type: isAdm ? 'red' : 'none',
+          social_goals: []
         };
         await profileClient.from('profiles').upsert(newProf);
         prof = newProf;
       }
 
-      // Strict Admin Identity Masking
       if (prof.is_admin) {
         prof.display_name = 'Admin';
-        prof.username = 'admin';
+        prof.badge_type = 'red';
       }
 
       currentProfile = prof;
@@ -237,15 +257,29 @@ window.LinkStreamAccount = (function () {
         profilePill.style.display = 'inline-flex';
         profilePill.classList.toggle('admin-pill', Boolean(prof.is_admin));
         const nameEl = document.getElementById('headerDisplayName');
-        if (nameEl) nameEl.textContent = prof.display_name;
+        if (nameEl) nameEl.textContent = prof.is_admin ? 'Admin' : `@${prof.username}`;
         const tickEl = document.getElementById('headerAdminTick');
-        if (tickEl) tickEl.style.display = prof.is_admin ? 'inline-block' : 'none';
+        if (tickEl) {
+          if (prof.is_admin) {
+            tickEl.style.display = 'inline-block';
+            tickEl.className = 'verified-tick red-tick';
+          } else if (prof.is_premium) {
+            tickEl.style.display = 'inline-block';
+            tickEl.className = 'verified-tick blue-tick';
+          } else {
+            tickEl.style.display = 'none';
+          }
+        }
         renderAvatar(document.getElementById('headerAvatarBox'), prof.avatar_url, prof.display_name.charAt(0).toUpperCase());
       }
 
       document.getElementById('acDisplayName').textContent = prof.display_name;
-      document.getElementById('acHandleText').textContent = prof.is_admin ? 'Admin ✓ • Official Account' : `@${prof.username}`;
-      document.getElementById('acAdminTick').style.display = prof.is_admin ? 'inline-block' : 'none';
+      document.getElementById('acHandleText').textContent = prof.is_admin ? `@${prof.username} • Admin Verified` : `@${prof.username}`;
+      const acTick = document.getElementById('acAdminTick');
+      if (acTick) {
+        acTick.style.display = (prof.is_admin || prof.is_premium) ? 'inline-block' : 'none';
+        acTick.className = prof.is_admin ? 'verified-tick red-tick' : 'verified-tick blue-tick';
+      }
       document.getElementById('acAdminStudioBtn').style.display = prof.is_admin ? 'block' : 'none';
       renderAvatar(document.getElementById('acAvatarBox'), prof.avatar_url, prof.display_name.charAt(0).toUpperCase());
 
@@ -287,26 +321,20 @@ window.LinkStreamAccount = (function () {
       authMsg.innerText = 'Please wait...';
 
       if (authMode === 'signup') {
-        const rawUsername = document.getElementById('authNewUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
-
-        if (rawUsername.length < 3) {
+        const check = validateIgHandle(document.getElementById('authNewUsername').value, false);
+        if (!check.valid) {
           submitBtn.disabled = false;
           authMsg.style.color = '#ff6b81';
-          authMsg.innerText = 'Username kam se kam 3 letters (a-z, 0-9, _) ka rakhein.';
+          authMsg.innerText = check.message;
           return;
         }
-        if (/^admin/i.test(rawUsername)) {
-          submitBtn.disabled = false;
-          authMsg.style.color = '#ff6b81';
-          authMsg.innerText = '"Admin" naam reserved hai, koi aur username chunein.';
-          return;
-        }
+        const rawUsername = check.clean;
 
         const { data: existingUser } = await profileClient.from('profiles').select('id').eq('username', rawUsername).maybeSingle();
         if (existingUser) {
           submitBtn.disabled = false;
           authMsg.style.color = '#ff6b81';
-          authMsg.innerText = 'Ye username pehle se liya ja chuka hai.';
+          authMsg.innerText = `@${rawUsername} pehle se liya ja chuka hai.`;
           return;
         }
 
@@ -329,7 +357,10 @@ window.LinkStreamAccount = (function () {
               id: signUpData.user.id,
               username: rawUsername,
               display_name: rawUsername,
-              is_admin: false
+              is_admin: false,
+              is_premium: false,
+              badge_type: 'none',
+              social_goals: []
             });
           }
           closeDrawer();
@@ -339,11 +370,12 @@ window.LinkStreamAccount = (function () {
       } else {
         let loginEmail = identifier;
         if (!identifier.includes('@')) {
-          const { data: resolvedEmail } = await authClient.rpc('get_email_by_username', { login_identifier: identifier });
+          const cleanHandle = identifier.replace(/^@+/, '');
+          const { data: resolvedEmail } = await profileClient.rpc('get_email_by_username', { p_username: cleanHandle });
           if (!resolvedEmail) {
             submitBtn.disabled = false;
             authMsg.style.color = '#ff6b81';
-            authMsg.innerText = 'Ye username nahi mila. Apna email ya sahi username dalein.';
+            authMsg.innerText = 'Ye @username nahi mila. Apna email ya sahi username dalein.';
             return;
           }
           loginEmail = resolvedEmail;
@@ -425,5 +457,4 @@ window.LinkStreamAccount = (function () {
   };
 })();
 
-// Global helper for any inline onclick="signInWithGoogle()"
 window.signInWithGoogle = () => window.LinkStreamAccount.signInWithGoogle();
