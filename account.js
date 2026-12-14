@@ -1,426 +1,429 @@
-/**
- * Link_Stream — Auth, Instagram @username, Red Tick, Settings & Personal Dashboard (account.js)
- */
+// =========================================================
+// Link_Stream Server-Independent Account Module (account.js)
+// Works seamlessly on the same server OR a separate Auth server
+// =========================================================
+
 window.LinkStreamAccount = (function () {
-  const SITE_URL = (window.LS_CONFIG && window.LS_CONFIG.SITE_URL) || 'https://haripaji.github.io/linkstream-/';
-  let state = { user: null, profile: null };
-  const listeners = new Set();
+  const authClient = (typeof authDb !== 'undefined') ? authDb : db;
+  const profileClient = db;
 
-  function getState() {
-    return state;
-  }
+  let currentUser = null;
+  let currentProfile = null;
+  let authMode = 'signin';
+  let onAuthUpdateCallback = null;
 
-  function setState(next) {
-    state = { ...state, ...next };
-    updateHeaderAuthUI();
-    listeners.forEach((fn) => {
-      try { fn(state); } catch (_) {}
-    });
-  }
+  function injectAccountUI() {
+    if (document.getElementById('sideDrawer')) return;
 
-  function subscribe(fn) {
-    listeners.add(fn);
-    return () => listeners.delete(fn);
-  }
-
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  // 1. Instagram-Style Username Validator
-  function validateInstagramUsername(raw, isAdmin = false) {
-    const clean = String(raw || '').trim().toLowerCase().replace(/^@+/, '');
-    if (clean.length < 3 || clean.length > 30) {
-      return { valid: false, clean, message: 'Username 3 se 30 characters ka hona chahiye.' };
-    }
-    if (!/^[a-z0-9._]+$/.test(clean)) {
-      return { valid: false, clean, message: 'Sirf a-z, 0-9, dot (.) aur underscore (_) allowed hain.' };
-    }
-    if (clean.startsWith('.') || clean.endsWith('.') || clean.includes('..')) {
-      return { valid: false, clean, message: 'Dot (.) shuru/aakhir mein ya lagatar (..) nahi ho sakta.' };
-    }
-    const reserved = ['admin', 'administrator', 'linkstream', 'support', 'official', 'verified'];
-    if (!isAdmin && (reserved.includes(clean) || /^admin/i.test(clean))) {
-      return { valid: false, clean, message: 'Yeh @username reserved hai.' };
-    }
-    return { valid: true, clean, message: `@${clean} available hai!` };
-  }
-
-  // 2. Render Name + Red Tick (Admin) / Blue Tick (Future Premium)
-  function renderIdentityBadge(profile) {
-    if (!profile) return 'Guest';
-    const label = profile.is_admin ? 'Admin' : escapeHtml(profile.display_name || profile.username);
-    let tick = '';
-    if (profile.is_admin || profile.badge_type === 'red') {
-      tick = `<span class="ls-tick ls-tick-red" title="Verified Admin">✓</span>`;
-    } else if (profile.is_premium && profile.badge_type === 'blue') {
-      tick = `<span class="ls-tick ls-tick-blue" title="Premium Verified">✓</span>`;
-    }
-    return `<span class="ls-identity">${label}${tick}</span>`;
-  }
-
-  // 3. Google OAuth Sign-In
-  async function signInWithGoogle() {
-    const client = window.authDb || window.db;
-    const { error } = await client.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: SITE_URL,
-        queryParams: { prompt: 'select_account' }
-      }
-    });
-    if (error) alert('Google Sign-In error: ' + error.message);
-  }
-
-  // 4. Email OR Username Login
-  async function loginWithEmailOrUsername(identifier, password) {
-    const client = window.authDb || window.db;
-    let email = identifier.trim();
-    if (!email.includes('@')) {
-      const { data: resolvedEmail, error: rpcErr } = await db.rpc('get_email_by_username', {
-        p_username: email.replace(/^@/, '')
-      });
-      if (rpcErr || !resolvedEmail) throw new Error('Username nahi mila.');
-      email = resolvedEmail;
-    }
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-  }
-
-  // 5. Email + Instagram Username Sign-Up
-  async function signUpWithEmail({ email, username, displayName, password }) {
-    const client = window.authDb || window.db;
-    const check = validateInstagramUsername(username, false);
-    if (!check.valid) throw new Error(check.message);
-
-    const { data: taken } = await db.from('profiles').select('id').eq('username', check.clean).maybeSingle();
-    if (taken) throw new Error(`@${check.clean} pehle se liya ja chuka hai.`);
-
-    const { data, error } = await client.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: { full_name: displayName.trim(), chosen_username: check.clean }
-      }
-    });
-    if (error) throw error;
-    if (data?.user) {
-      await ensureUserProfile(data.user, check.clean, displayName.trim());
-    }
-  }
-
-  // 6. Auto-Create Safe Profile on First Login
-  async function ensureUserProfile(authUser, preferredUsername = null, preferredName = null) {
-    if (!authUser) return null;
-    const { data: existing } = await db.from('profiles').select('*').eq('id', authUser.id).maybeSingle();
-    if (existing) return existing;
-
-    const meta = authUser.user_metadata || {};
-    const rawName = (preferredName || meta.full_name || meta.name || authUser.email.split('@')[0] || 'user').trim();
-    const blocked = /^admin/i.test(rawName);
-    const safeDisplay = blocked ? 'StreamUser' : rawName.slice(0, 30);
-
-    const baseHandle = (preferredUsername || meta.chosen_username || rawName)
-      .toLowerCase()
-      .replace(/[^a-z0-9._]/g, '')
-      .replace(/\.{2,}/g, '.')
-      .replace(/^\.+|\.+$/g, '')
-      .replace(/^admin.*/i, 'user') || 'user';
-
-    const uniqueUsername = preferredUsername
-      ? baseHandle
-      : `${baseHandle.slice(0, 18)}_${authUser.id.slice(0, 5)}`;
-
-    const newProfile = {
-      id: authUser.id,
-      username: uniqueUsername,
-      display_name: safeDisplay,
-      bio: '',
-      avatar_url: meta.avatar_url || meta.picture || '',
-      is_admin: false,
-      is_premium: false,
-      badge_type: 'none',
-      social_goals: []
-    };
-
-    const { data: created } = await db.from('profiles').insert([newProfile]).select().single();
-    return created || newProfile;
-  }
-
-  // 7. Check Username Availability Live
-  async function checkUsernameAvailability(raw) {
-    const isAdmin = Boolean(state.profile?.is_admin);
-    const check = validateInstagramUsername(raw, isAdmin);
-    if (!check.valid) return { available: false, clean: check.clean, message: check.message };
-
-    const { data } = await db.from('profiles').select('id').eq('username', check.clean).maybeSingle();
-    if (data && data.id !== state.user?.id) {
-      return { available: false, clean: check.clean, message: `@${check.clean} pehle se liya ja chuka hai.` };
-    }
-    return { available: true, clean: check.clean, message: `@${check.clean} available hai!` };
-  }
-
-  // 8. Save Updated Profile
-  async function updateProfile({ displayName, username, bio }) {
-    if (!state.user) throw new Error('Pehle sign in karein.');
-    const isAdmin = Boolean(state.profile?.is_admin);
-    const check = await checkUsernameAvailability(username);
-    if (!check.available) throw new Error(check.message);
-
-    const cleanDisplay = String(displayName || '').trim().slice(0, 30);
-    if (!cleanDisplay) throw new Error('Display Name zaroori hai.');
-    if (!isAdmin && /^admin/i.test(cleanDisplay)) {
-      throw new Error('Display Name "Admin" se shuru nahi ho sakta.');
-    }
-
-    const { data, error } = await db
-      .from('profiles')
-      .update({
-        username: check.clean,
-        display_name: isAdmin ? 'Admin' : cleanDisplay,
-        bio: String(bio || '').trim().slice(0, 140),
-        badge_type: isAdmin ? 'red' : (state.profile?.is_premium ? 'blue' : 'none'),
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', state.user.id)
-      .select()
-      .single();
-
-    if (error) throw error;
-    setState({ profile: data });
-    return data;
-  }
-
-  // 9. Theme Switcher (Dark / Light / System)
-  function applyTheme(mode) {
-    const chosen = mode || localStorage.getItem('ls_theme') || 'system';
-    localStorage.setItem('ls_theme', chosen);
-    if (chosen === 'system') {
-      const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    } else {
-      document.documentElement.setAttribute('data-theme', chosen);
-    }
-    document.querySelectorAll('[data-theme-opt]').forEach((el) => {
-      el.classList.toggle('active', el.getAttribute('data-theme-opt') === chosen);
-    });
-  }
-
-  // 10. Personal Creator Progress Dashboard
-  async function renderPersonalDashboard() {
-    const box = document.getElementById('personalDashboardBody');
-    if (!box) return;
-
-    if (!state.user || !state.profile) {
-      box.innerHTML = `<p class="ls-muted">Apna Personal Progress Dashboard dekhne ke liye Google ya Email se sign in karein.</p>`;
-      return;
-    }
-
-    const [{ count: likesCount }, { count: commentsCount }] = await Promise.all([
-      db.from('video_likes').select('*', { count: 'exact', head: true }).eq('user_id', state.user.id),
-      db.from('comments').select('*', { count: 'exact', head: true }).eq('user_id', state.user.id)
-    ]);
-
-    const goals = Array.isArray(state.profile.social_goals) ? state.profile.social_goals : [];
-
-    box.innerHTML = `
-      <div class="ls-dash-top">
-        <div>
-          <div class="ls-dash-name">${renderIdentityBadge(state.profile)}</div>
-          <span class="ls-handle-text">@${escapeHtml(state.profile.username)}</span>
+    const drawerHTML = `
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+      <aside class="side-drawer" id="sideDrawer">
+        <div class="drawer-header">
+          <h3 id="drawerTitle">Link_Stream Account</h3>
+          <button type="button" class="drawer-close-btn" id="closeDrawerBtn">✕</button>
         </div>
-        <span class="ls-plan-chip">
-          ${state.profile.is_admin ? 'Admin (Red Tick)' : (state.profile.is_premium ? 'Premium (Blue Tick)' : 'Free User • Tick: Premium Only')}
-        </span>
-      </div>
 
-      <div class="ls-stats-row">
-        <div class="ls-stat-card"><strong>${likesCount || 0}</strong><span>Liked Videos</span></div>
-        <div class="ls-stat-card"><strong>${commentsCount || 0}</strong><span>Comments</span></div>
-        <div class="ls-stat-card"><strong>${goals.length}</strong><span>Tracked Platforms</span></div>
-      </div>
+        <div class="drawer-body">
+          <div id="drawerAuthSection">
+            <div class="auth-tabs">
+              <button type="button" class="auth-tab active" id="tabSignIn">Log In</button>
+              <button type="button" class="auth-tab" id="tabSignUp">Sign Up</button>
+            </div>
 
-      <div class="ls-goals-wrap">
-        <div class="ls-goals-head">
-          <strong>Creator Progress Tracker (YouTube / Social)</strong>
-          <button type="button" class="ls-small-btn" onclick="LinkStreamAccount.addGoal()">+ Add Goal</button>
-        </div>
-        ${goals.length ? goals.map((g, idx) => {
-          const pct = Math.min(100, Math.round(((Number(g.current) || 0) / Math.max(1, Number(g.target) || 1)) * 100));
-          return `
-            <div class="ls-goal-item">
-              <div class="ls-goal-info">
-                <span><strong>${escapeHtml(g.platform)}</strong> (${escapeHtml(g.handle)})</span>
-                <span>${g.current} / ${g.target} (${pct}%)</span>
+            <button type="button" class="btn-google-oauth" id="drawerGoogleBtn">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <div class="divider-line">— OR —</div>
+
+            <form id="authForm">
+              <div id="signUpUsernameGroup" style="display:none;">
+                <label class="drawer-label">Choose Username *</label>
+                <input type="text" class="drawer-input" id="authNewUsername" placeholder="e.g. rahul_01" autocomplete="username">
               </div>
-              <div class="ls-bar"><div class="ls-bar-fill" style="width:${pct}%"></div></div>
-              <div class="ls-goal-btns">
-                <button type="button" onclick="LinkStreamAccount.updateGoal(${idx})">Update</button>
-                <button type="button" onclick="LinkStreamAccount.removeGoal(${idx})">Remove</button>
+
+              <label class="drawer-label" id="authIdentifierLabel">Email or Username *</label>
+              <input type="text" class="drawer-input" id="authIdentifier" placeholder="Email ya Username dalein" required>
+
+              <label class="drawer-label">Password *</label>
+              <input type="password" class="drawer-input" id="authPassword" placeholder="Min 6 characters" minlength="6" autocomplete="current-password" required>
+
+              <button type="submit" class="drawer-primary-btn" id="authSubmitBtn">Log In</button>
+            </form>
+            <div class="drawer-msg" id="authMsg"></div>
+          </div>
+
+          <div id="drawerAccountCenter" style="display:none;">
+            <div class="ac-profile-top">
+              <div class="ac-avatar-lg" id="acAvatarBox">U</div>
+              <div>
+                <div class="ac-name-row">
+                  <span id="acDisplayName">User</span>
+                  <span class="verified-tick" id="acAdminTick" style="display:none;">Admin ✓</span>
+                </div>
+                <div class="ac-handle" id="acHandleText">@user</div>
               </div>
             </div>
-          `;
-        }).join('') : `<p class="ls-muted">YouTube, Instagram ya X ka follower/subscriber goal jodkar apni growth naapein.</p>`}
-      </div>
+
+            <a href="admin.html" class="drawer-primary-btn" id="acAdminStudioBtn" style="display:none; text-align:center; text-decoration:none; margin-bottom:16px;">+ Open Admin Studio</a>
+
+            <form id="profileUpdateForm">
+              <label class="drawer-label">Display Name <span id="adminNameLockNote" style="color:#ff6b81; display:none;">(Locked for Admin)</span></label>
+              <input type="text" class="drawer-input" id="acInputName" maxlength="30" required>
+
+              <label class="drawer-label">Profile Photo URL (Optional)</label>
+              <input type="url" class="drawer-input" id="acInputAvatar" placeholder="https://...">
+
+              <label class="drawer-label">Instagram / Facebook / YouTube Handle</label>
+              <input type="text" class="drawer-input" id="acInputSocial" placeholder="@your_handle" maxlength="40">
+
+              <label class="drawer-label">Bio</label>
+              <input type="text" class="drawer-input" id="acInputBio" placeholder="Apne baare mein kuch likhein..." maxlength="100">
+
+              <button type="submit" class="drawer-primary-btn" id="saveProfileBtn">Save Profile</button>
+            </form>
+
+            <div class="drawer-msg" id="profileSaveMsg"></div>
+
+            <div class="drawer-divider"></div>
+            <button type="button" class="drawer-secondary-btn" id="signOutBtn" style="color:#ff6b81;">Log Out</button>
+          </div>
+        </div>
+      </aside>
     `;
+    document.body.insertAdjacentHTML('beforeend', drawerHTML);
   }
 
-  async function addGoal() {
-    if (!state.user || !state.profile) return;
-    const platform = prompt('Platform ka naam (e.g. YouTube, Instagram, X):');
-    if (!platform) return;
-    const handle = prompt('Channel / Profile @handle:') || '';
-    const current = Number(prompt('Current Subscribers / Followers:') || 0);
-    const target = Number(prompt('Target Goal:') || 1000);
-
-    const goals = [...(state.profile.social_goals || []), {
-      platform: platform.trim(),
-      handle: handle.trim(),
-      current,
-      target
-    }];
-
-    const { data } = await db.from('profiles').update({ social_goals: goals }).eq('id', state.user.id).select().single();
-    if (data) {
-      setState({ profile: data });
-      renderPersonalDashboard();
-    }
-  }
-
-  async function updateGoal(idx) {
-    const goals = [...(state.profile?.social_goals || [])];
-    if (!goals[idx]) return;
-    const val = Number(prompt(`${goals[idx].platform} ka naya count:`, goals[idx].current));
-    if (Number.isNaN(val)) return;
-    goals[idx].current = val;
-    const { data } = await db.from('profiles').update({ social_goals: goals }).eq('id', state.user.id).select().single();
-    if (data) {
-      setState({ profile: data });
-      renderPersonalDashboard();
-    }
-  }
-
-  async function removeGoal(idx) {
-    const goals = [...(state.profile?.social_goals || [])];
-    goals.splice(idx, 1);
-    const { data } = await db.from('profiles').update({ social_goals: goals }).eq('id', state.user.id).select().single();
-    if (data) {
-      setState({ profile: data });
-      renderPersonalDashboard();
-    }
-  }
-
-  // 11. Header & Settings Profile Sync
-  function updateHeaderAuthUI() {
-    const authBtn = document.getElementById('headerAuthBtn');
-    const adminLink = document.getElementById('headerAdminBtn');
-    const settingsProfileBox = document.getElementById('settingsProfileBox');
-
-    if (state.user && state.profile) {
-      if (authBtn) {
-        authBtn.innerHTML = `${renderIdentityBadge(state.profile)} <small>@${escapeHtml(state.profile.username)}</small>`;
-        authBtn.onclick = () => openSettingsModal();
-      }
-      if (adminLink) {
-        adminLink.style.display = state.profile.is_admin ? 'inline-flex' : 'none';
-      }
-      if (settingsProfileBox) {
-        settingsProfileBox.innerHTML = `
-          <div class="ls-settings-user">
-            <img src="${escapeHtml(state.profile.avatar_url || './logo.png')}" alt="Avatar">
-            <div>
-              <div>${renderIdentityBadge(state.profile)}</div>
-              <div class="ls-handle-text">@${escapeHtml(state.profile.username)}</div>
-              <p class="ls-muted">${escapeHtml(state.profile.bio || 'No bio added yet.')}</p>
-            </div>
-          </div>
-          <div class="ls-settings-profile-actions">
-            <button type="button" class="ls-primary-btn" onclick="LinkStreamAccount.openManageProfile()">Manage Profile</button>
-            <button type="button" class="ls-danger-btn" onclick="LinkStreamAccount.signOut()">Log Out</button>
-          </div>
-        `;
-      }
+  function renderAvatar(container, avatarUrl, fallbackLetter) {
+    if (!container) return;
+    if (avatarUrl && avatarUrl.trim() !== '') {
+      container.innerHTML = `<img src="${avatarUrl}" alt="" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.parentElement.textContent='${fallbackLetter}'">`;
     } else {
-      if (authBtn) {
-        authBtn.textContent = 'Sign In';
-        authBtn.onclick = () => document.getElementById('authModal')?.classList.add('active');
+      container.textContent = fallbackLetter;
+    }
+  }
+
+  function openDrawer(mode = 'signin') {
+    const backdrop = document.getElementById('drawerBackdrop');
+    const drawer = document.getElementById('sideDrawer');
+    if (!backdrop || !drawer) return;
+    backdrop.style.display = 'block';
+    drawer.classList.add('open');
+
+    if (currentUser && currentProfile) {
+      document.getElementById('drawerTitle').innerText = 'Account Center';
+      document.getElementById('drawerAuthSection').style.display = 'none';
+      document.getElementById('drawerAccountCenter').style.display = 'block';
+      document.getElementById('profileSaveMsg').innerText = '';
+    } else {
+      authMode = mode;
+      document.getElementById('authMsg').innerText = '';
+      document.getElementById('drawerTitle').innerText = mode === 'signin' ? 'Log In to Link_Stream' : 'Create Account';
+      document.getElementById('tabSignIn').classList.toggle('active', mode === 'signin');
+      document.getElementById('tabSignUp').classList.toggle('active', mode === 'signup');
+
+      const usernameGroup = document.getElementById('signUpUsernameGroup');
+      const newUsernameInput = document.getElementById('authNewUsername');
+      const idLabel = document.getElementById('authIdentifierLabel');
+      const idInput = document.getElementById('authIdentifier');
+
+      if (mode === 'signup') {
+        usernameGroup.style.display = 'block';
+        newUsernameInput.required = true;
+        idLabel.innerText = 'Email Address *';
+        idInput.type = 'email';
+        idInput.placeholder = 'you@example.com';
+        document.getElementById('authSubmitBtn').innerText = 'Create Account';
+      } else {
+        usernameGroup.style.display = 'none';
+        newUsernameInput.required = false;
+        idLabel.innerText = 'Email or Username *';
+        idInput.type = 'text';
+        idInput.placeholder = 'Email ya Username dalein';
+        document.getElementById('authSubmitBtn').innerText = 'Log In';
       }
-      if (adminLink) adminLink.style.display = 'none';
-      if (settingsProfileBox) {
-        settingsProfileBox.innerHTML = `
-          <p class="ls-muted">Aap abhi Guest mode mein hain.</p>
-          <button type="button" class="ls-primary-btn" onclick="document.getElementById('settingsModal').classList.remove('active'); document.getElementById('authModal').classList.add('active');">
-            Sign In / Create Account
-          </button>
-        `;
+
+      document.getElementById('drawerAuthSection').style.display = 'block';
+      document.getElementById('drawerAccountCenter').style.display = 'none';
+    }
+  }
+
+  function closeDrawer() {
+    document.getElementById('sideDrawer')?.classList.remove('open');
+    const backdrop = document.getElementById('drawerBackdrop');
+    if (backdrop) backdrop.style.display = 'none';
+  }
+
+  async function signInWithGoogle() {
+    try {
+      const redirectUrl = window.location.origin + window.location.pathname;
+      const { error } = await authClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: redirectUrl,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'select_account'
+          }
+        }
+      });
+      if (error) throw error;
+    } catch (err) {
+      console.error('Google Sign-In Error:', err.message);
+      const authMsg = document.getElementById('authMsg');
+      if (authMsg) {
+        authMsg.style.color = '#ff6b81';
+        authMsg.innerText = 'Google sign-in failed: ' + err.message;
       }
     }
   }
 
-  function openSettingsModal() {
-    updateHeaderAuthUI();
-    renderPersonalDashboard();
-    document.getElementById('settingsModal')?.classList.add('active');
-  }
+  async function syncSession(session) {
+    currentUser = session ? session.user : null;
+    currentProfile = null;
 
-  function openManageProfile() {
-    if (!state.user || !state.profile) return;
-    document.getElementById('settingsModal')?.classList.remove('active');
-    document.getElementById('mpDisplayName').value = state.profile.display_name || '';
-    document.getElementById('mpUsername').value = state.profile.username || '';
-    document.getElementById('mpBio').value = state.profile.bio || '';
-    document.getElementById('mpUsernameStatus').textContent = `@${state.profile.username}`;
-    document.getElementById('manageProfileModal')?.classList.add('active');
-  }
+    const signInBtn = document.getElementById('openDrawerSignInBtn');
+    const profilePill = document.getElementById('headerProfilePill');
 
-  async function signOut() {
-    const client = window.authDb || window.db;
-    await client.auth.signOut();
-    document.getElementById('settingsModal')?.classList.remove('active');
-  }
-
-  // Auth Session Listener
-  const authClient = window.authDb || window.db;
-  authClient.auth.onAuthStateChange(async (event, session) => {
-    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-      const profile = await ensureUserProfile(session.user);
-      setState({ user: session.user, profile });
-      document.getElementById('authModal')?.classList.remove('active');
+    if (currentUser) {
+      // Clean OAuth hash/code from URL bar
       if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {
         window.history.replaceState({}, document.title, window.location.pathname);
       }
-    } else if (event === 'SIGNED_OUT') {
-      setState({ user: null, profile: null });
-    }
-  });
 
-  document.addEventListener('DOMContentLoaded', () => {
-    applyTheme();
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if ((localStorage.getItem('ls_theme') || 'system') === 'system') applyTheme('system');
+      let { data: prof } = await profileClient
+        .from('profiles')
+        .select('id, username, display_name, avatar_url, bio, social_handle, is_admin')
+        .eq('id', currentUser.id)
+        .maybeSingle();
+
+      if (!prof) {
+        const { data: isAdm } = await profileClient.from('admins').select('email').eq('email', currentUser.email).maybeSingle();
+        const meta = currentUser.user_metadata || {};
+        const rawName = (meta.full_name || meta.name || 'user_' + currentUser.id.slice(0, 5)).trim();
+        const isBlockedAdmin = !isAdm && /^admin/i.test(rawName);
+        const safeBase = rawName.toLowerCase().replace(/[^a-z0-9_]/g, '').replace(/^admin.*/i, 'user') || 'user';
+        const uniqueUsername = isAdm ? 'admin' : `${safeBase.slice(0, 14)}_${currentUser.id.slice(0, 5)}`;
+
+        const newProf = {
+          id: currentUser.id,
+          username: uniqueUsername,
+          display_name: isAdm ? 'Admin' : (isBlockedAdmin ? 'StreamUser' : rawName.slice(0, 30)),
+          avatar_url: meta.avatar_url || meta.picture || '',
+          bio: isAdm ? 'Official Link_Stream Admin' : '',
+          social_handle: '',
+          is_admin: Boolean(isAdm)
+        };
+        await profileClient.from('profiles').upsert(newProf);
+        prof = newProf;
+      }
+
+      // Strict Admin Identity Masking
+      if (prof.is_admin) {
+        prof.display_name = 'Admin';
+        prof.username = 'admin';
+      }
+
+      currentProfile = prof;
+
+      if (signInBtn) signInBtn.style.display = 'none';
+      if (profilePill) {
+        profilePill.style.display = 'inline-flex';
+        profilePill.classList.toggle('admin-pill', Boolean(prof.is_admin));
+        const nameEl = document.getElementById('headerDisplayName');
+        if (nameEl) nameEl.textContent = prof.display_name;
+        const tickEl = document.getElementById('headerAdminTick');
+        if (tickEl) tickEl.style.display = prof.is_admin ? 'inline-block' : 'none';
+        renderAvatar(document.getElementById('headerAvatarBox'), prof.avatar_url, prof.display_name.charAt(0).toUpperCase());
+      }
+
+      document.getElementById('acDisplayName').textContent = prof.display_name;
+      document.getElementById('acHandleText').textContent = prof.is_admin ? 'Admin ✓ • Official Account' : `@${prof.username}`;
+      document.getElementById('acAdminTick').style.display = prof.is_admin ? 'inline-block' : 'none';
+      document.getElementById('acAdminStudioBtn').style.display = prof.is_admin ? 'block' : 'none';
+      renderAvatar(document.getElementById('acAvatarBox'), prof.avatar_url, prof.display_name.charAt(0).toUpperCase());
+
+      const nameInput = document.getElementById('acInputName');
+      nameInput.value = prof.display_name;
+      nameInput.disabled = Boolean(prof.is_admin);
+      document.getElementById('adminNameLockNote').style.display = prof.is_admin ? 'inline' : 'none';
+      document.getElementById('acInputAvatar').value = prof.avatar_url || '';
+      document.getElementById('acInputSocial').value = prof.social_handle || '';
+      document.getElementById('acInputBio').value = prof.bio || '';
+    } else {
+      if (signInBtn) signInBtn.style.display = 'inline-flex';
+      if (profilePill) profilePill.style.display = 'none';
+    }
+
+    if (typeof onAuthUpdateCallback === 'function') {
+      onAuthUpdateCallback({ user: currentUser, profile: currentProfile });
+    }
+  }
+
+  function bindEvents(notifyToast) {
+    document.getElementById('openDrawerSignInBtn')?.addEventListener('click', () => openDrawer('signin'));
+    document.getElementById('headerProfilePill')?.addEventListener('click', () => openDrawer('profile'));
+    document.getElementById('closeDrawerBtn')?.addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop')?.addEventListener('click', closeDrawer);
+    document.getElementById('tabSignIn')?.addEventListener('click', () => openDrawer('signin'));
+    document.getElementById('tabSignUp')?.addEventListener('click', () => openDrawer('signup'));
+    document.getElementById('drawerGoogleBtn')?.addEventListener('click', signInWithGoogle);
+
+    document.getElementById('authForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById('authIdentifier').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const authMsg = document.getElementById('authMsg');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      submitBtn.disabled = true;
+      authMsg.style.color = '#ccc';
+      authMsg.innerText = 'Please wait...';
+
+      if (authMode === 'signup') {
+        const rawUsername = document.getElementById('authNewUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+
+        if (rawUsername.length < 3) {
+          submitBtn.disabled = false;
+          authMsg.style.color = '#ff6b81';
+          authMsg.innerText = 'Username kam se kam 3 letters (a-z, 0-9, _) ka rakhein.';
+          return;
+        }
+        if (/^admin/i.test(rawUsername)) {
+          submitBtn.disabled = false;
+          authMsg.style.color = '#ff6b81';
+          authMsg.innerText = '"Admin" naam reserved hai, koi aur username chunein.';
+          return;
+        }
+
+        const { data: existingUser } = await profileClient.from('profiles').select('id').eq('username', rawUsername).maybeSingle();
+        if (existingUser) {
+          submitBtn.disabled = false;
+          authMsg.style.color = '#ff6b81';
+          authMsg.innerText = 'Ye username pehle se liya ja chuka hai.';
+          return;
+        }
+
+        const { data: signUpData, error } = await authClient.auth.signUp({
+          email: identifier,
+          password,
+          options: { data: { full_name: rawUsername } }
+        });
+
+        submitBtn.disabled = false;
+        if (error) {
+          authMsg.style.color = '#ff6b81';
+          authMsg.innerText = error.message;
+        } else if (signUpData.user && !signUpData.session) {
+          authMsg.style.color = '#ffa502';
+          authMsg.innerText = 'Account ban gaya hai! Apna email verify karein, phir Log In karein.';
+        } else {
+          if (signUpData.user) {
+            await profileClient.from('profiles').upsert({
+              id: signUpData.user.id,
+              username: rawUsername,
+              display_name: rawUsername,
+              is_admin: false
+            });
+          }
+          closeDrawer();
+          e.target.reset();
+          if (notifyToast) notifyToast(`Welcome @${rawUsername}!`);
+        }
+      } else {
+        let loginEmail = identifier;
+        if (!identifier.includes('@')) {
+          const { data: resolvedEmail } = await authClient.rpc('get_email_by_username', { login_identifier: identifier });
+          if (!resolvedEmail) {
+            submitBtn.disabled = false;
+            authMsg.style.color = '#ff6b81';
+            authMsg.innerText = 'Ye username nahi mila. Apna email ya sahi username dalein.';
+            return;
+          }
+          loginEmail = resolvedEmail;
+        }
+
+        const { error } = await authClient.auth.signInWithPassword({ email: loginEmail, password });
+        submitBtn.disabled = false;
+
+        if (error) {
+          authMsg.style.color = '#ff6b81';
+          authMsg.innerText = error.message.includes('Email not confirmed')
+            ? 'Email verify nahi hua hai. Apna inbox check karein.'
+            : 'Galat email/username ya password.';
+        } else {
+          closeDrawer();
+          e.target.reset();
+          if (notifyToast) notifyToast('Logged in ✓');
+        }
+      }
     });
-  });
+
+    document.getElementById('profileUpdateForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !currentProfile) return;
+
+      const msgEl = document.getElementById('profileSaveMsg');
+      const saveBtn = document.getElementById('saveProfileBtn');
+      const newName = currentProfile.is_admin ? 'Admin' : document.getElementById('acInputName').value.trim();
+
+      if (!currentProfile.is_admin && /^admin/i.test(newName)) {
+        msgEl.style.color = '#ff6b81';
+        msgEl.innerText = '"Admin" naam reserved hai, koi aur naam rakhein.';
+        return;
+      }
+
+      saveBtn.disabled = true;
+      saveBtn.innerText = 'Saving...';
+
+      const { error } = await profileClient.from('profiles').update({
+        display_name: newName,
+        avatar_url: document.getElementById('acInputAvatar').value.trim(),
+        social_handle: document.getElementById('acInputSocial').value.trim(),
+        bio: document.getElementById('acInputBio').value.trim(),
+        updated_at: new Date().toISOString()
+      }).eq('id', currentUser.id);
+
+      saveBtn.disabled = false;
+      saveBtn.innerText = 'Save Profile';
+
+      if (error) {
+        msgEl.style.color = '#ff6b81';
+        msgEl.innerText = error.message;
+      } else {
+        msgEl.style.color = '#2ed573';
+        msgEl.innerText = 'Profile updated ✓';
+        const { data: { session } } = await authClient.auth.getSession();
+        syncSession(session);
+      }
+    });
+
+    document.getElementById('signOutBtn')?.addEventListener('click', async () => {
+      await authClient.auth.signOut();
+      closeDrawer();
+      if (notifyToast) notifyToast('Logged out');
+    });
+  }
 
   return {
-    getState,
-    setState,
-    subscribe,
-    renderIdentityBadge,
+    init: function ({ onAuthChange, toast } = {}) {
+      onAuthUpdateCallback = onAuthChange;
+      injectAccountUI();
+      bindEvents(toast);
+      authClient.auth.onAuthStateChange((_event, session) => syncSession(session));
+    },
+    openDrawer,
+    closeDrawer,
     signInWithGoogle,
-    loginWithEmailOrUsername,
-    signUpWithEmail,
-    checkUsernameAvailability,
-    updateProfile,
-    applyTheme,
-    openSettingsModal,
-    openManageProfile,
-    addGoal,
-    updateGoal,
-    removeGoal,
-    signOut
+    getState: () => ({ user: currentUser, profile: currentProfile })
   };
 })();
+
+// Global helper for any inline onclick="signInWithGoogle()"
+window.signInWithGoogle = () => window.LinkStreamAccount.signInWithGoogle();
