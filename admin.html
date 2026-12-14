@@ -6,8 +6,8 @@
   <title>Link_Stream - Admin Panel</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f0f0f; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 30px 15px; margin: 0; }
-    .box { background: #18181b; border: 1px solid #26262a; padding: 25px; border-radius: 12px; width: 100%; max-width: 540px; margin-bottom: 20px; box-sizing: border-box; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .box { background: #18181b; border: 1px solid #26262a; padding: 25px; border-radius: 12px; width: 100%; max-width: 580px; margin-bottom: 20px; box-sizing: border-box; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; }
     h2 { margin: 0; color: #ff4757; font-size: 20px; }
     h3 { margin: 0 0 12px; font-size: 16px; color: #eee; }
     label { display: block; margin: 12px 0 5px; font-size: 14px; color: #ccc; }
@@ -28,27 +28,30 @@
     .msg { margin-top: 12px; text-align: center; font-size: 14px; }
     .hidden { display: none; }
 
-    /* Unauthorized Access Box */
     .denied-box { text-align: center; border-color: #ff475755; }
     .denied-box h2 { color: #ff6b81; margin-bottom: 10px; }
     .denied-box p { color: #bbb; font-size: 14px; line-height: 1.5; }
     
-    /* Live Thumbnail Preview */
     .preview-box { margin-top: 10px; display: none; text-align: center; background: #121215; padding: 10px; border-radius: 8px; border: 1px dashed #333; }
     .preview-box img { max-width: 100%; max-height: 160px; border-radius: 6px; display: block; margin: 0 auto; }
     .preview-box span { display: block; font-size: 12px; color: #2ed573; margin-top: 6px; }
 
+    /* Search & Category Filter Toolbar */
+    .filter-toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-toolbar input { flex: 1; min-width: 180px; }
+    .filter-toolbar select { width: auto; min-width: 150px; }
+
     /* Videos & Comments Lists */
-    .scroll-list { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .video-item { display: flex; justify-content: space-between; align-items: center; background: #222226; padding: 10px 12px; border-radius: 8px; gap: 8px; }
-    .video-item span { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
-    .item-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .scroll-list { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .video-item { display: flex; justify-content: space-between; align-items: center; background: #222226; padding: 10px 12px; border-radius: 8px; gap: 8px; flex-wrap: wrap; }
+    .video-item span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 160px; }
+    .item-btns { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+    .quick-cat-select { width: auto; padding: 5px 8px; font-size: 12px; border-radius: 6px; }
     .edit-btn { width: auto; margin: 0; padding: 6px 11px; background: #2980b9; font-size: 12px; }
     .edit-btn:hover { background: #3498db; }
     .del-btn { width: auto; margin: 0; padding: 6px 11px; background: #c0392b; font-size: 12px; }
     .del-btn:hover { background: #e74c3c; }
 
-    /* Comment Moderation Card */
     .comment-mod-item { background: #222226; padding: 12px; border-radius: 8px; border-left: 3px solid #ff4757; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .comment-mod-info { flex: 1; min-width: 0; }
     .comment-mod-meta { font-size: 12px; color: #aaa; margin-bottom: 4px; }
@@ -111,13 +114,14 @@
         <span id="thumbPreviewLabel">Auto-Thumbnail Detected</span>
       </div>
 
-      <label>Category</label>
+      <label>Category <span class="hint">("Category" chunnay par video All se alag Restricted tab mein jayega)</span></label>
       <select id="category">
         <option value="Shorts / Reels">Shorts / Reels</option>
+        <option value="Music">Music</option>
         <option value="Anime">Anime</option>
         <option value="Movies">Movies</option>
-        <option value="Music">Music</option>
         <option value="Gaming">Gaming</option>
+        <option value="Category">🔒 Category (Restricted / All se Alag)</option>
       </select>
 
       <div class="form-actions">
@@ -131,9 +135,36 @@
 
     <hr style="border-color: #2c2c32; margin: 25px 0 18px;">
 
-    <!-- Uploaded Videos List -->
-    <h3>Uploaded Videos (<span id="videoCount">0</span>)</h3>
+    <!-- Normal Videos Search & Category Filter System -->
+    <div class="top-bar" style="margin-bottom: 10px;">
+      <h3 style="margin: 0;">Normal Videos (<span id="videoCount">0</span>)</h3>
+      <button class="refresh-btn" type="button" onclick="loadAdminVideos()">↻ Refresh</button>
+    </div>
+    <div class="filter-toolbar">
+      <input type="search" id="adminNormalSearch" placeholder="Title ya URL se normal video dhoondhein...">
+      <select id="adminNormalCatFilter">
+        <option value="ALL">All Normal Categories</option>
+        <option value="Shorts / Reels">Shorts / Reels</option>
+        <option value="Music">Music</option>
+        <option value="Anime">Anime</option>
+        <option value="Movies">Movies</option>
+        <option value="Gaming">Gaming</option>
+      </select>
+    </div>
     <div class="scroll-list" id="adminVideoList">Loading...</div>
+
+    <hr style="border-color: #ff2a5555; margin: 25px 0 18px;">
+
+    <!-- Separate Restricted Category Videos System -->
+    <div class="top-bar" style="margin-bottom: 10px;">
+      <h3 style="margin: 0; color:#ff6b81;">🔒 Restricted Category Videos (<span id="restrictedCount">0</span>)</h3>
+      <button class="refresh-btn" type="button" onclick="loadAdminVideos()">↻ Refresh</button>
+    </div>
+    <p class="hint" style="margin-bottom:10px;">Yeh videos Home ke "All" tab mein nahi aate aur keval confirmation popup ("हाँ") ke baad khulte hain.</p>
+    <div class="filter-toolbar">
+      <input type="search" id="adminRestrictedSearch" placeholder="Restricted category ke videos mein dhoondhein...">
+    </div>
+    <div class="scroll-list" id="adminRestrictedList">Loading...</div>
 
     <hr style="border-color: #2c2c32; margin: 25px 0 18px;">
 
@@ -149,6 +180,7 @@
   <script src="config.js"></script>
 
   <script>
+    const RESTRICTED_CAT = 'Category';
     const checkingSection = document.getElementById('checkingSection');
     const loginSection = document.getElementById('loginSection');
     const deniedSection = document.getElementById('deniedSection');
@@ -164,6 +196,8 @@
     const statusDiv = document.getElementById('status');
     const adminVideoList = document.getElementById('adminVideoList');
     const videoCount = document.getElementById('videoCount');
+    const adminRestrictedList = document.getElementById('adminRestrictedList');
+    const restrictedCount = document.getElementById('restrictedCount');
     const adminCommentList = document.getElementById('adminCommentList');
     const adminCommentCount = document.getElementById('adminCommentCount');
 
@@ -177,6 +211,7 @@
 
     let isVerifiedAdmin = false;
     let editingVideoId = null;
+    let cachedVideos = [];
 
     function showOnlySection(targetSection) {
       [checkingSection, loginSection, deniedSection, adminSection].forEach(sec => {
@@ -210,7 +245,7 @@
 
     videoUrlInput.addEventListener('input', () => {
       const rawUrl = videoUrlInput.value.trim();
-      if (!editingVideoId && /instagram\.com\/reel\/|youtube\.com\/shorts\/|facebook\.com\/reel\/|pinterest\.[a-z.]+\/pin\//i.test(rawUrl)) {
+      if (!editingVideoId && categorySelect.value !== RESTRICTED_CAT && /instagram\.com\/reel\/|youtube\.com\/shorts\/|facebook\.com\/reel\/|pinterest\.[a-z.]+\/pin\//i.test(rawUrl)) {
         categorySelect.value = 'Shorts / Reels';
       }
       updateThumbPreview();
@@ -218,7 +253,6 @@
 
     thumbUrlInput.addEventListener('input', updateThumbPreview);
 
-    // Edit Mode Start / Reset
     function startEditVideo(video) {
       editingVideoId = video.id;
       formHeading.innerText = '✎ Edit Video';
@@ -230,7 +264,7 @@
       titleInput.value = video.title || '';
       videoUrlInput.value = video.video_url || '';
       thumbUrlInput.value = video.thumbnail_url || '';
-      categorySelect.value = video.category || 'Shorts / Reels';
+      categorySelect.value = (video.is_restricted || video.category === RESTRICTED_CAT) ? RESTRICTED_CAT : (video.category || 'Shorts / Reels');
       updateThumbPreview();
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -251,7 +285,6 @@
       statusDiv.innerText = '';
     });
 
-    // Strict Admin Verification
     async function checkAuth() {
       isVerifiedAdmin = false;
       const { data: { session } } = await db.auth.getSession();
@@ -307,7 +340,6 @@
     document.getElementById('logoutBtn').addEventListener('click', handleLogout);
     document.getElementById('deniedLogoutBtn').addEventListener('click', handleLogout);
 
-    // Post OR Update Video
     videoForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!isVerifiedAdmin) {
@@ -318,16 +350,17 @@
       submitBtn.disabled = true;
       const rawVideoUrl = videoUrlInput.value.trim();
       const finalThumbUrl = thumbUrlInput.value.trim() || getAutoThumbnail(rawVideoUrl) || '';
+      const chosenCat = categorySelect.value;
 
       const payload = {
         title: titleInput.value.trim(),
         video_url: rawVideoUrl,
         thumbnail_url: finalThumbUrl,
-        category: categorySelect.value
+        category: chosenCat,
+        is_restricted: chosenCat === RESTRICTED_CAT
       };
 
       if (editingVideoId) {
-        // UPDATE EXISTING VIDEO
         submitBtn.innerText = 'Updating...';
         const { data, error } = await db
           .from('videos')
@@ -340,7 +373,7 @@
           statusDiv.innerText = 'Update Error: ' + error.message;
         } else if (!data || data.length === 0) {
           statusDiv.style.color = '#ff6b81';
-          statusDiv.innerText = 'Update blocked! Supabase SQL mein "Only admin can update" policy run karein.';
+          statusDiv.innerText = 'Update blocked! Supabase SQL mein admin update policy check karein.';
         } else {
           statusDiv.style.color = '#2ed573';
           statusDiv.innerText = 'Video successfully update ho gaya!';
@@ -349,7 +382,6 @@
           loadAdminVideos();
         }
       } else {
-        // INSERT NEW VIDEO
         submitBtn.innerText = 'Posting...';
         const { error } = await db.from('videos').insert([payload]);
 
@@ -369,24 +401,80 @@
       submitBtn.innerText = editingVideoId ? 'Update Video' : 'Post Video';
     });
 
+    async function quickChangeCategory(videoId, newCategory) {
+      if (!isVerifiedAdmin) return;
+      const { error } = await db
+        .from('videos')
+        .update({
+          category: newCategory,
+          is_restricted: newCategory === RESTRICTED_CAT
+        })
+        .eq('id', videoId);
+      if (error) alert('Category update error: ' + error.message);
+      else loadAdminVideos();
+    }
+
     async function loadAdminVideos() {
       const { data, error } = await db.from('videos').select('*').order('created_at', { ascending: false });
       if (error) {
         adminVideoList.innerHTML = `<p style="color:#ff6b81; font-size:13px;">Load Error: ${error.message}</p>`;
         return;
       }
+      cachedVideos = data || [];
+      renderFilteredAdminLists();
+    }
 
-      videoCount.innerText = data.length;
-      adminVideoList.innerHTML = data.length === 0 ? '<p style="color:#888; font-size:13px;">Koi video nahi hai.</p>' : '';
-      data.forEach(v => {
+    function renderFilteredAdminLists() {
+      const normSearch = document.getElementById('adminNormalSearch').value.trim().toLowerCase();
+      const normCat = document.getElementById('adminNormalCatFilter').value;
+      const resSearch = document.getElementById('adminRestrictedSearch').value.trim().toLowerCase();
+
+      const normalAll = cachedVideos.filter(v => !v.is_restricted && v.category !== RESTRICTED_CAT);
+      const restrictedAll = cachedVideos.filter(v => Boolean(v.is_restricted) || v.category === RESTRICTED_CAT);
+
+      const normalFiltered = normalAll.filter(v => {
+        const matchCat = normCat === 'ALL' || v.category === normCat;
+        const matchQuery = !normSearch || (v.title || '').toLowerCase().includes(normSearch) || (v.video_url || '').toLowerCase().includes(normSearch);
+        return matchCat && matchQuery;
+      });
+
+      const restrictedFiltered = restrictedAll.filter(v => {
+        return !resSearch || (v.title || '').toLowerCase().includes(resSearch) || (v.video_url || '').toLowerCase().includes(resSearch);
+      });
+
+      videoCount.innerText = normalFiltered.length;
+      restrictedCount.innerText = restrictedFiltered.length;
+
+      renderAdminVideoRows(adminVideoList, normalFiltered, 'Koi normal video nahi mila.');
+      renderAdminVideoRows(adminRestrictedList, restrictedFiltered, 'Restricted category mein koi video nahi mila.');
+    }
+
+    function renderAdminVideoRows(container, list, emptyMsg) {
+      container.innerHTML = list.length === 0 ? `<p style="color:#888; font-size:13px;">${emptyMsg}</p>` : '';
+      const cats = ['Shorts / Reels', 'Music', 'Anime', 'Movies', 'Gaming', RESTRICTED_CAT];
+
+      list.forEach(v => {
         const div = document.createElement('div');
         div.className = 'video-item';
 
         const titleSpan = document.createElement('span');
-        titleSpan.textContent = `[${v.category}] ${v.title}`;
+        titleSpan.textContent = v.title;
+        titleSpan.title = v.title;
 
         const btnGroup = document.createElement('div');
         btnGroup.className = 'item-btns';
+
+        const catDropdown = document.createElement('select');
+        catDropdown.className = 'quick-cat-select';
+        const activeCat = (v.is_restricted || v.category === RESTRICTED_CAT) ? RESTRICTED_CAT : v.category;
+        cats.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c === RESTRICTED_CAT ? `🔒 ${c}` : c;
+          if (c === activeCat) opt.selected = true;
+          catDropdown.appendChild(opt);
+        });
+        catDropdown.onchange = () => quickChangeCategory(v.id, catDropdown.value);
 
         const editBtn = document.createElement('button');
         editBtn.className = 'edit-btn';
@@ -398,14 +486,19 @@
         delBtn.textContent = 'Delete';
         delBtn.onclick = () => deleteVideo(v.id, delBtn);
 
+        btnGroup.appendChild(catDropdown);
         btnGroup.appendChild(editBtn);
         btnGroup.appendChild(delBtn);
 
         div.appendChild(titleSpan);
         div.appendChild(btnGroup);
-        adminVideoList.appendChild(div);
+        container.appendChild(div);
       });
     }
+
+    document.getElementById('adminNormalSearch').addEventListener('input', renderFilteredAdminLists);
+    document.getElementById('adminNormalCatFilter').addEventListener('change', renderFilteredAdminLists);
+    document.getElementById('adminRestrictedSearch').addEventListener('input', renderFilteredAdminLists);
 
     async function deleteVideo(id, btnElement) {
       if (!isVerifiedAdmin) return;
