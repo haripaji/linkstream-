@@ -31,18 +31,20 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
+html {
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg-main);
-  color: var(--text-main);
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
+  overflow-x: clip;
 }
 
 body {
-  padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  margin: 0;
+  padding: 0 0 calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-main);
+  overflow-x: clip;
+  touch-action: pan-y;
 }
 
 [hidden] {
@@ -514,6 +516,7 @@ body {
   padding-bottom: 4px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
 }
 
 .category-tabs::-webkit-scrollbar {
@@ -586,6 +589,7 @@ body {
   scroll-snap-type: x proximity;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
 }
 
 .yt-shorts-row::-webkit-scrollbar {
@@ -705,8 +709,6 @@ body {
   overflow: hidden;
   cursor: pointer;
   border: 1px solid var(--border-color);
-  content-visibility: auto;
-  contain-intrinsic-size: 265px;
 }
 
 .card-thumb-wrap {
