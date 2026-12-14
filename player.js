@@ -1,8 +1,8 @@
 // =========================================================
 // Link_Stream Universal Player & Infinite Shorts Engine (player.js)
-// Clean unified module: youtube-nocookie.com, Infinite Shorts Loop,
-// Instagram, Facebook, Drive, Direct MP4, HLS (.m3u8), AI Embeds,
-// & External Launch Cards (Gemini / ChatGPT)
+// Clean unified module: youtube-nocookie.com, Zero-Early-Repeat
+// Infinite Shorts Loop, Instagram, Facebook, Drive, Direct MP4,
+// HLS (.m3u8), AI Embeds, & External Launch Cards (Gemini / ChatGPT)
 // =========================================================
 
 window.LinkStreamPlayer = (function () {
@@ -10,6 +10,7 @@ window.LinkStreamPlayer = (function () {
   let activeVideo = null;
   let reelsObserver = null;
   let infinitePool = [];
+  let seenIds = new Set();
   let isAppendingReels = false;
 
   let hooks = {
@@ -18,6 +19,7 @@ window.LinkStreamPlayer = (function () {
     onShareClick: null,
     onCommentOpen: null,
     onViewRecord: null,
+    onNeedMoreShorts: null,
     isLiked: () => false
   };
 
@@ -28,6 +30,19 @@ window.LinkStreamPlayer = (function () {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function shuffleNoImmediateRepeat(list, avoidFirstId = null) {
+    const arr = [...list];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    if (avoidFirstId && arr.length > 1 && String(arr[0].id) === String(avoidFirstId)) {
+      const swapIdx = Math.min(arr.length - 1, Math.max(1, Math.floor(arr.length / 2)));
+      [arr[0], arr[swapIdx]] = [arr[swapIdx], arr[0]];
+    }
+    return arr;
   }
 
   function buildCleanYouTubeUrl(videoId, { autoplay = true, loop = false } = {}) {
@@ -52,7 +67,6 @@ window.LinkStreamPlayer = (function () {
   function parseVideoSource(url) {
     const cleanUrl = (url || '').trim();
 
-    // A. Sites that strictly block iframe embedding (Gemini, g.co/gemini, AI Studio, ChatGPT)
     if (/gemini\.google|g\.co\/gemini|aistudio\.google|chatgpt\.com\/share|chat\.openai\.com\/share|openai\.com/i.test(cleanUrl)) {
       const isGemini = /gemini|aistudio/i.test(cleanUrl);
       return {
@@ -63,7 +77,6 @@ window.LinkStreamPlayer = (function () {
       };
     }
 
-    // B. YouTube & YouTube Shorts (youtube-nocookie.com)
     const ytMatch = cleanUrl.match(/(?:youtube(?:-nocookie)?\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
     if (ytMatch) {
       const vidId = ytMatch[1];
@@ -78,7 +91,6 @@ window.LinkStreamPlayer = (function () {
       };
     }
 
-    // C. Instagram Reels / Posts
     const igMatch = cleanUrl.match(/instagram\.com\/(reel|p|tv)\/([a-zA-Z0-9_-]+)/i);
     if (igMatch) {
       return {
@@ -89,7 +101,6 @@ window.LinkStreamPlayer = (function () {
       };
     }
 
-    // D. Facebook Videos & Reels
     if (/facebook\.com\/|fb\.watch\//i.test(cleanUrl)) {
       const isFbReel = /\/reel\//i.test(cleanUrl);
       return {
@@ -100,7 +111,6 @@ window.LinkStreamPlayer = (function () {
       };
     }
 
-    // E. Embed-Friendly AI Video Platforms
     if (/runwayml\.com|pika\.art|klingai\.com|lumalabs\.ai|hailuoai\.video|heygen\.com|synthesia\.io/i.test(cleanUrl)) {
       if (/\.(mp4|webm|mov)(\?.*)?$/i.test(cleanUrl)) {
         return { type: 'native', label: 'AI Video', streamUrl: cleanUrl };
@@ -112,7 +122,6 @@ window.LinkStreamPlayer = (function () {
       return { type: 'iframe', label: 'AI Video', embedUrl: cleanUrl };
     }
 
-    // F. Pinterest, Google Drive, Vimeo, Dailymotion
     const pinMatch = cleanUrl.match(/pinterest\.[a-z.]+\/pin\/(\d+)/i);
     if (pinMatch) return { type: 'iframe', label: 'Pinterest', isVertical: true, embedUrl: `https://assets.pinterest.com/ext/embed.html?id=${pinMatch[1]}` };
     const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
@@ -122,7 +131,6 @@ window.LinkStreamPlayer = (function () {
     const dmMatch = cleanUrl.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-zA-Z0-9]+)/);
     if (dmMatch) return { type: 'iframe', label: 'Dailymotion', embedUrl: `https://www.dailymotion.com/embed/video/${dmMatch[1]}?autoplay=1` };
 
-    // G. HLS & Direct Video Files
     if (cleanUrl.includes('.m3u8')) return { type: 'hls', label: 'HLS', streamUrl: cleanUrl };
     if (/\.(mp4|webm|ogg|mov|mkv)(\?.*)?$/i.test(cleanUrl)) return { type: 'native', label: 'MP4', streamUrl: cleanUrl };
 
@@ -226,7 +234,7 @@ window.LinkStreamPlayer = (function () {
     window.history.replaceState({}, '', window.location.pathname);
   }
 
-  // 3. FULL-SCREEN INFINITE SHORTS PLAYER
+  // 3. FULL-SCREEN INFINITE SHORTS PLAYER (NO EARLY REPEATS)
   function createShortSlideElement(video, uniqueDomId) {
     const source = parseVideoSource(video.video_url);
     const alreadyLiked = hooks.isLiked(video.id);
@@ -281,9 +289,9 @@ window.LinkStreamPlayer = (function () {
     return slide;
   }
 
-  function appendInfiniteReelsBatch(videosBatch) {
+  function appendReelsSlides(videosBatch) {
     const reelsFeed = document.getElementById('reelsFeed');
-    if (!reelsFeed || videosBatch.length === 0) return;
+    if (!reelsFeed || !videosBatch.length) return;
     videosBatch.forEach((video, idx) => {
       const uid = `${video.id}_${Date.now()}_${idx}`;
       const slide = createShortSlideElement(video, uid);
@@ -292,11 +300,62 @@ window.LinkStreamPlayer = (function () {
     });
   }
 
-  function openReels(allVideos, startVideoId = null) {
+  function deduplicateShorts(list) {
+    const map = new Map();
+    list.forEach((v) => {
+      if (v && !map.has(String(v.id))) map.set(String(v.id), v);
+    });
+    return Array.from(map.values());
+  }
+
+  async function handleEndOfShortsFeed(lastVideoId) {
+    if (isAppendingReels) return;
+    isAppendingReels = true;
+
+    try {
+      // 1. Pehle Supabase se naye unseen Shorts laane ki koshish karein
+      if (typeof hooks.onNeedMoreShorts === 'function') {
+        const moreVideos = await hooks.onNeedMoreShorts();
+        if (Array.isArray(moreVideos) && moreVideos.length > 0) {
+          const freshShorts = moreVideos.filter(
+            (v) => isShortForm(v) && !seenIds.has(String(v.id))
+          );
+          if (freshShorts.length > 0) {
+            freshShorts.forEach((v) => {
+              seenIds.add(String(v.id));
+              infinitePool.push(v);
+            });
+            appendReelsSlides(freshShorts);
+            return;
+          }
+        }
+      }
+
+      // 2. Jab poore unique Shorts khatam ho jayein, tabhi naya cycle shuru karein
+      if (infinitePool.length > 0) {
+        const nextCycle = shuffleNoImmediateRepeat(infinitePool, lastVideoId);
+        appendReelsSlides(nextCycle);
+      }
+    } finally {
+      setTimeout(() => { isAppendingReels = false; }, 300);
+    }
+  }
+
+  async function openReels(allVideos, startVideoId = null) {
     closeHorizontal();
 
-    let shortVideos = allVideos.filter(v => isShortForm(v));
-    if (shortVideos.length === 0) shortVideos = [...allVideos];
+    // Ensure kam se kam 23 unique Shorts load hon agar DB mein uplabdh hon
+    let sourcePool = Array.isArray(allVideos) ? [...allVideos] : [];
+    let shortVideos = deduplicateShorts(sourcePool.filter(v => isShortForm(v)));
+
+    if (shortVideos.length < 23 && typeof hooks.onNeedMoreShorts === 'function') {
+      const extra = await hooks.onNeedMoreShorts(23);
+      if (Array.isArray(extra) && extra.length) {
+        shortVideos = deduplicateShorts([...shortVideos, ...extra.filter(v => isShortForm(v))]);
+      }
+    }
+
+    if (shortVideos.length === 0) shortVideos = deduplicateShorts(sourcePool);
     if (shortVideos.length === 0) return;
 
     if (startVideoId) {
@@ -308,6 +367,8 @@ window.LinkStreamPlayer = (function () {
     }
 
     infinitePool = [...shortVideos];
+    seenIds = new Set(infinitePool.map(v => String(v.id)));
+
     const reelsOverlay = document.getElementById('reelsOverlay');
     const reelsFeed = document.getElementById('reelsFeed');
     reelsFeed.innerHTML = '';
@@ -328,13 +389,11 @@ window.LinkStreamPlayer = (function () {
           mountMediaInto(slot, videoObj, { loop: true });
           if (typeof hooks.onViewRecord === 'function') hooks.onViewRecord(videoObj);
 
+          // Sirf aakhiri slide par pahunchne par hi agla batch / repeat cycle load karein
           const allSlides = Array.from(reelsFeed.querySelectorAll('.reel-slide'));
           const currentIndex = allSlides.indexOf(slide);
-          if (currentIndex >= allSlides.length - 2 && !isAppendingReels) {
-            isAppendingReels = true;
-            const nextBatch = [...infinitePool].sort(() => Math.random() - 0.5);
-            appendInfiniteReelsBatch(nextBatch);
-            setTimeout(() => { isAppendingReels = false; }, 400);
+          if (currentIndex >= allSlides.length - 1) {
+            handleEndOfShortsFeed(videoObj.id);
           }
         } else {
           destroyPlayer(slot);
@@ -342,7 +401,7 @@ window.LinkStreamPlayer = (function () {
       });
     }, { root: reelsFeed, threshold: 0.65 });
 
-    appendInfiniteReelsBatch(infinitePool);
+    appendReelsSlides(infinitePool);
 
     reelsOverlay.style.display = 'flex';
     document.body.style.overflow = 'hidden';
