@@ -174,7 +174,7 @@ body {
   font-weight: 800;
 }
 
-/* Expandable Search Bar */
+/* Smart Expandable Search Bar */
 .search-bar-panel {
   padding: 0 14px 10px;
 }
@@ -186,7 +186,7 @@ body {
   background: var(--bg-input);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-pill);
-  padding: 6px 12px;
+  padding: 5px 8px 5px 14px;
 }
 
 .search-box input {
@@ -199,10 +199,17 @@ body {
 }
 
 .search-clear-btn {
-  background: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
   border: none;
-  color: var(--text-muted);
+  color: var(--text-main);
   font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   cursor: pointer;
   line-height: 1;
 }
