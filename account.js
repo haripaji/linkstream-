@@ -4,9 +4,8 @@
 // =========================================================
 
 window.LinkStreamAccount = (function () {
-  // Agar config.js mein authDb define hai toh use karein, warna default db
   const authClient = (typeof authDb !== 'undefined') ? authDb : db;
-  const profileClient = db; // Profiles hamesha main app ke saath synced rahenge
+  const profileClient = db;
 
   let currentUser = null;
   let currentProfile = null;
@@ -14,40 +13,14 @@ window.LinkStreamAccount = (function () {
   let onAuthUpdateCallback = null;
 
   function injectAccountUI() {
-    const style = document.createElement('style');
-    style.textContent = `
-      .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 450; display: none; }
-      .side-drawer { position: fixed; top: 0; right: -400px; width: 100%; max-width: 360px; height: 100dvh; background: #16161a; border-left: 1px solid #2a2a30; z-index: 500; transition: right 0.28s ease; display: flex; flex-direction: column; box-sizing: border-box; overflow-y: auto; }
-      .side-drawer.open { right: 0; }
-      .drawer-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #26262c; }
-      .drawer-header h3 { margin: 0; font-size: 17px; color: #fff; }
-      .drawer-close-btn { background: #24242a; border: none; color: #ccc; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
-      .drawer-body { padding: 20px; flex: 1; }
-      .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; background: #1f1f24; padding: 4px; border-radius: 10px; }
-      .auth-tab { flex: 1; background: none; border: none; color: #999; font-size: 13px; font-weight: bold; cursor: pointer; padding: 8px; border-radius: 8px; }
-      .auth-tab.active { background: #ff4757; color: #fff; }
-      .drawer-input { width: 100%; padding: 11px 13px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #2f2f37; background: #202026; color: #fff; font-size: 14px; box-sizing: border-box; outline: none; }
-      .drawer-input:focus { border-color: #ff4757; }
-      .drawer-input:disabled { opacity: 0.6; cursor: not-allowed; }
-      .drawer-label { display: block; font-size: 12px; color: #999; margin-bottom: 5px; }
-      .drawer-primary-btn { width: 100%; padding: 11px; background: #ff4757; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 4px; }
-      .drawer-primary-btn:hover { background: #ff6b81; }
-      .drawer-secondary-btn { width: 100%; padding: 10px; background: #24242b; color: #fff; border: 1px solid #35353f; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; margin-top: 10px; text-decoration: none; display: block; text-align: center; box-sizing: border-box; }
-      .drawer-secondary-btn:hover { border-color: #ff4757; }
-      .drawer-msg { font-size: 13px; text-align: center; margin-top: 10px; min-height: 18px; line-height: 1.4; }
-      .ac-profile-top { display: flex; align-items: center; gap: 14px; background: #1e1e24; padding: 14px; border-radius: 12px; border: 1px solid #2c2c34; margin-bottom: 18px; }
-      .ac-avatar-lg { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: #ff4757; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; flex-shrink: 0; }
-      .ac-name-row { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: bold; }
-      .ac-handle { font-size: 12px; color: #888; margin-top: 2px; }
-    `;
-    document.head.appendChild(style);
+    if (document.getElementById('sideDrawer')) return;
 
     const drawerHTML = `
       <div class="drawer-backdrop" id="drawerBackdrop"></div>
       <aside class="side-drawer" id="sideDrawer">
         <div class="drawer-header">
           <h3 id="drawerTitle">Link_Stream Account</h3>
-          <button class="drawer-close-btn" id="closeDrawerBtn">✕</button>
+          <button type="button" class="drawer-close-btn" id="closeDrawerBtn">✕</button>
         </div>
 
         <div class="drawer-body">
@@ -57,6 +30,18 @@ window.LinkStreamAccount = (function () {
               <button type="button" class="auth-tab" id="tabSignUp">Sign Up</button>
             </div>
 
+            <button type="button" class="btn-google-oauth" id="drawerGoogleBtn">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <div class="divider-line">— OR —</div>
+
             <form id="authForm">
               <div id="signUpUsernameGroup" style="display:none;">
                 <label class="drawer-label">Choose Username *</label>
@@ -65,10 +50,10 @@ window.LinkStreamAccount = (function () {
 
               <label class="drawer-label" id="authIdentifierLabel">Email or Username *</label>
               <input type="text" class="drawer-input" id="authIdentifier" placeholder="Email ya Username dalein" required>
-              
+
               <label class="drawer-label">Password *</label>
               <input type="password" class="drawer-input" id="authPassword" placeholder="Min 6 characters" minlength="6" autocomplete="current-password" required>
-              
+
               <button type="submit" class="drawer-primary-btn" id="authSubmitBtn">Log In</button>
             </form>
             <div class="drawer-msg" id="authMsg"></div>
@@ -80,7 +65,7 @@ window.LinkStreamAccount = (function () {
               <div>
                 <div class="ac-name-row">
                   <span id="acDisplayName">User</span>
-                  <span class="verified-tick" id="acAdminTick" style="display:none;">Official</span>
+                  <span class="verified-tick" id="acAdminTick" style="display:none;">Admin ✓</span>
                 </div>
                 <div class="ac-handle" id="acHandleText">@user</div>
               </div>
@@ -106,7 +91,7 @@ window.LinkStreamAccount = (function () {
 
             <div class="drawer-msg" id="profileSaveMsg"></div>
 
-            <hr style="border-color:#26262e; margin:20px 0 14px;">
+            <div class="drawer-divider"></div>
             <button type="button" class="drawer-secondary-btn" id="signOutBtn" style="color:#ff6b81;">Log Out</button>
           </div>
         </div>
@@ -118,7 +103,7 @@ window.LinkStreamAccount = (function () {
   function renderAvatar(container, avatarUrl, fallbackLetter) {
     if (!container) return;
     if (avatarUrl && avatarUrl.trim() !== '') {
-      container.innerHTML = `<img src="${avatarUrl}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.parentElement.textContent='${fallbackLetter}'">`;
+      container.innerHTML = `<img src="${avatarUrl}" alt="" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.parentElement.textContent='${fallbackLetter}'">`;
     } else {
       container.textContent = fallbackLetter;
     }
@@ -127,6 +112,7 @@ window.LinkStreamAccount = (function () {
   function openDrawer(mode = 'signin') {
     const backdrop = document.getElementById('drawerBackdrop');
     const drawer = document.getElementById('sideDrawer');
+    if (!backdrop || !drawer) return;
     backdrop.style.display = 'block';
     drawer.classList.add('open');
 
@@ -169,8 +155,33 @@ window.LinkStreamAccount = (function () {
   }
 
   function closeDrawer() {
-    document.getElementById('sideDrawer').classList.remove('open');
-    document.getElementById('drawerBackdrop').style.display = 'none';
+    document.getElementById('sideDrawer')?.classList.remove('open');
+    const backdrop = document.getElementById('drawerBackdrop');
+    if (backdrop) backdrop.style.display = 'none';
+  }
+
+  async function signInWithGoogle() {
+    try {
+      const redirectUrl = window.location.origin + window.location.pathname;
+      const { error } = await authClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: redirectUrl,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'select_account'
+          }
+        }
+      });
+      if (error) throw error;
+    } catch (err) {
+      console.error('Google Sign-In Error:', err.message);
+      const authMsg = document.getElementById('authMsg');
+      if (authMsg) {
+        authMsg.style.color = '#ff6b81';
+        authMsg.innerText = 'Google sign-in failed: ' + err.message;
+      }
+    }
   }
 
   async function syncSession(session) {
@@ -181,21 +192,30 @@ window.LinkStreamAccount = (function () {
     const profilePill = document.getElementById('headerProfilePill');
 
     if (currentUser) {
+      // Clean OAuth hash/code from URL bar
+      if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
       let { data: prof } = await profileClient
         .from('profiles')
         .select('id, username, display_name, avatar_url, bio, social_handle, is_admin')
         .eq('id', currentUser.id)
         .maybeSingle();
 
-      // Agar user alag Auth Server se aaya hai aur main server par profile nahi bani hai toh auto-create karein
       if (!prof) {
         const { data: isAdm } = await profileClient.from('admins').select('email').eq('email', currentUser.email).maybeSingle();
-        const fallbackUser = (currentUser.user_metadata?.full_name || 'user_' + currentUser.id.slice(0, 6)).toLowerCase().replace(/[^a-z0-9_]/g, '');
+        const meta = currentUser.user_metadata || {};
+        const rawName = (meta.full_name || meta.name || 'user_' + currentUser.id.slice(0, 5)).trim();
+        const isBlockedAdmin = !isAdm && /^admin/i.test(rawName);
+        const safeBase = rawName.toLowerCase().replace(/[^a-z0-9_]/g, '').replace(/^admin.*/i, 'user') || 'user';
+        const uniqueUsername = isAdm ? 'admin' : `${safeBase.slice(0, 14)}_${currentUser.id.slice(0, 5)}`;
+
         const newProf = {
           id: currentUser.id,
-          username: isAdm ? 'admin' : fallbackUser,
-          display_name: isAdm ? 'Admin' : (currentUser.user_metadata?.full_name || fallbackUser),
-          avatar_url: currentUser.user_metadata?.avatar_url || '',
+          username: uniqueUsername,
+          display_name: isAdm ? 'Admin' : (isBlockedAdmin ? 'StreamUser' : rawName.slice(0, 30)),
+          avatar_url: meta.avatar_url || meta.picture || '',
           bio: isAdm ? 'Official Link_Stream Admin' : '',
           social_handle: '',
           is_admin: Boolean(isAdm)
@@ -204,6 +224,7 @@ window.LinkStreamAccount = (function () {
         prof = newProf;
       }
 
+      // Strict Admin Identity Masking
       if (prof.is_admin) {
         prof.display_name = 'Admin';
         prof.username = 'admin';
@@ -213,28 +234,30 @@ window.LinkStreamAccount = (function () {
 
       if (signInBtn) signInBtn.style.display = 'none';
       if (profilePill) {
-        profilePill.style.display = 'flex';
-        profilePill.classList.toggle('admin-pill', prof.is_admin);
-        document.getElementById('headerDisplayName').textContent = prof.display_name;
-        document.getElementById('headerAdminTick').style.display = prof.is_admin ? 'inline-block' : 'none';
+        profilePill.style.display = 'inline-flex';
+        profilePill.classList.toggle('admin-pill', Boolean(prof.is_admin));
+        const nameEl = document.getElementById('headerDisplayName');
+        if (nameEl) nameEl.textContent = prof.display_name;
+        const tickEl = document.getElementById('headerAdminTick');
+        if (tickEl) tickEl.style.display = prof.is_admin ? 'inline-block' : 'none';
         renderAvatar(document.getElementById('headerAvatarBox'), prof.avatar_url, prof.display_name.charAt(0).toUpperCase());
       }
 
       document.getElementById('acDisplayName').textContent = prof.display_name;
-      document.getElementById('acHandleText').textContent = prof.is_admin ? '@admin • Official Account' : `@${prof.username}`;
+      document.getElementById('acHandleText').textContent = prof.is_admin ? 'Admin ✓ • Official Account' : `@${prof.username}`;
       document.getElementById('acAdminTick').style.display = prof.is_admin ? 'inline-block' : 'none';
       document.getElementById('acAdminStudioBtn').style.display = prof.is_admin ? 'block' : 'none';
       renderAvatar(document.getElementById('acAvatarBox'), prof.avatar_url, prof.display_name.charAt(0).toUpperCase());
 
       const nameInput = document.getElementById('acInputName');
       nameInput.value = prof.display_name;
-      nameInput.disabled = prof.is_admin;
+      nameInput.disabled = Boolean(prof.is_admin);
       document.getElementById('adminNameLockNote').style.display = prof.is_admin ? 'inline' : 'none';
       document.getElementById('acInputAvatar').value = prof.avatar_url || '';
       document.getElementById('acInputSocial').value = prof.social_handle || '';
       document.getElementById('acInputBio').value = prof.bio || '';
     } else {
-      if (signInBtn) signInBtn.style.display = 'inline-block';
+      if (signInBtn) signInBtn.style.display = 'inline-flex';
       if (profilePill) profilePill.style.display = 'none';
     }
 
@@ -246,12 +269,13 @@ window.LinkStreamAccount = (function () {
   function bindEvents(notifyToast) {
     document.getElementById('openDrawerSignInBtn')?.addEventListener('click', () => openDrawer('signin'));
     document.getElementById('headerProfilePill')?.addEventListener('click', () => openDrawer('profile'));
-    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
-    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
-    document.getElementById('tabSignIn').addEventListener('click', () => openDrawer('signin'));
-    document.getElementById('tabSignUp').addEventListener('click', () => openDrawer('signup'));
+    document.getElementById('closeDrawerBtn')?.addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop')?.addEventListener('click', closeDrawer);
+    document.getElementById('tabSignIn')?.addEventListener('click', () => openDrawer('signin'));
+    document.getElementById('tabSignUp')?.addEventListener('click', () => openDrawer('signup'));
+    document.getElementById('drawerGoogleBtn')?.addEventListener('click', signInWithGoogle);
 
-    document.getElementById('authForm').addEventListener('submit', async (e) => {
+    document.getElementById('authForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const identifier = document.getElementById('authIdentifier').value.trim();
       const password = document.getElementById('authPassword').value;
@@ -271,7 +295,7 @@ window.LinkStreamAccount = (function () {
           authMsg.innerText = 'Username kam se kam 3 letters (a-z, 0-9, _) ka rakhein.';
           return;
         }
-        if (rawUsername.startsWith('admin')) {
+        if (/^admin/i.test(rawUsername)) {
           submitBtn.disabled = false;
           authMsg.style.color = '#ff6b81';
           authMsg.innerText = '"Admin" naam reserved hai, koi aur username chunein.';
@@ -310,7 +334,7 @@ window.LinkStreamAccount = (function () {
           }
           closeDrawer();
           e.target.reset();
-          if (notifyToast) notifyToast(`Welcome @${rawUsername}! 🎉`);
+          if (notifyToast) notifyToast(`Welcome @${rawUsername}!`);
         }
       } else {
         let loginEmail = identifier;
@@ -341,7 +365,7 @@ window.LinkStreamAccount = (function () {
       }
     });
 
-    document.getElementById('profileUpdateForm').addEventListener('submit', async (e) => {
+    document.getElementById('profileUpdateForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser || !currentProfile) return;
 
@@ -349,7 +373,7 @@ window.LinkStreamAccount = (function () {
       const saveBtn = document.getElementById('saveProfileBtn');
       const newName = currentProfile.is_admin ? 'Admin' : document.getElementById('acInputName').value.trim();
 
-      if (!currentProfile.is_admin && ['admin', 'administrator', 'link_stream admin', 'linkstream admin'].includes(newName.toLowerCase())) {
+      if (!currentProfile.is_admin && /^admin/i.test(newName)) {
         msgEl.style.color = '#ff6b81';
         msgEl.innerText = '"Admin" naam reserved hai, koi aur naam rakhein.';
         return;
@@ -380,7 +404,7 @@ window.LinkStreamAccount = (function () {
       }
     });
 
-    document.getElementById('signOutBtn').addEventListener('click', async () => {
+    document.getElementById('signOutBtn')?.addEventListener('click', async () => {
       await authClient.auth.signOut();
       closeDrawer();
       if (notifyToast) notifyToast('Logged out');
@@ -395,88 +419,11 @@ window.LinkStreamAccount = (function () {
       authClient.auth.onAuthStateChange((_event, session) => syncSession(session));
     },
     openDrawer,
+    closeDrawer,
+    signInWithGoogle,
     getState: () => ({ user: currentUser, profile: currentProfile })
   };
 })();
-// ==========================================
-// Google OAuth Sign-In & Auto-Profile Setup
-// ==========================================
 
-async function signInWithGoogle() {
-  try {
-    const redirectUrl = window.location.origin + window.location.pathname;
-    const { error } = await authDb.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: redirectUrl,
-        queryParams: {
-          access_type: 'offline',
-          prompt: 'select_account'
-        }
-      }
-    });
-    if (error) throw error;
-  } catch (err) {
-    console.error('Google Sign-In Error:', err.message);
-    alert('Google sign-in failed: ' + err.message);
-  }
-}
-
-async function ensureUserProfile(authUser) {
-  if (!authUser) return null;
-
-  const { data: existing } = await db
-    .from('profiles')
-    .select('*')
-    .eq('id', authUser.id)
-    .maybeSingle();
-
-  if (existing) return existing;
-
-  const meta = authUser.user_metadata || {};
-  const rawName = (meta.full_name || meta.name || authUser.email.split('@')[0] || 'user').trim();
-  const isBlockedAdmin = /^admin/i.test(rawName);
-
-  const safeDisplayName = isBlockedAdmin ? 'StreamUser' : rawName.slice(0, 30);
-  const baseHandle = rawName
-    .toLowerCase()
-    .replace(/[^a-z0-9_]/g, '')
-    .replace(/^admin.*/i, 'user') || 'user';
-  const uniqueUsername = `${baseHandle.slice(0, 14)}_${authUser.id.slice(0, 5)}`;
-
-  const newProfile = {
-    id: authUser.id,
-    username: uniqueUsername,
-    display_name: safeDisplayName,
-    avatar_url: meta.avatar_url || meta.picture || '',
-    is_admin: false
-  };
-
-  const { data: created, error: insertErr } = await db
-    .from('profiles')
-    .insert([newProfile])
-    .select()
-    .single();
-
-  if (insertErr) {
-    console.error('Profile auto-create failed:', insertErr.message);
-    return newProfile;
-  }
-  return created;
-}
-
-authDb.auth.onAuthStateChange(async (event, session) => {
-  if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-    const profile = await ensureUserProfile(session.user);
-    if (window.LinkStreamAccount && typeof window.LinkStreamAccount.setState === 'function') {
-      window.LinkStreamAccount.setState({ user: session.user, profile });
-    }
-    if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-  } else if (event === 'SIGNED_OUT') {
-    if (window.LinkStreamAccount && typeof window.LinkStreamAccount.setState === 'function') {
-      window.LinkStreamAccount.setState({ user: null, profile: null });
-    }
-  }
-});
+// Global helper for any inline onclick="signInWithGoogle()"
+window.signInWithGoogle = () => window.LinkStreamAccount.signInWithGoogle();
