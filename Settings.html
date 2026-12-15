@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Link_Stream — Personal Dashboard</title>
+  <title>Link_Stream — Settings</title>
   <link rel="icon" type="image/png" href="Logo.png" />
   <link rel="stylesheet" href="style.css?v=6" />
 </head>
@@ -14,7 +14,7 @@
     <div class="header-main">
       <a href="index.html" class="brand-logo">
         <img src="Logo.png" alt="Link_Stream" />
-        <span class="brand-title">Dashboard</span>
+        <span class="brand-title">Settings</span>
       </a>
       <div class="header-right">
         <a href="search.html" class="header-icon-btn" aria-label="Search">
@@ -31,29 +31,149 @@
   </header>
 
   <main class="page-shell">
-    <div class="panel-card" id="dashboardMainCard">
-      <p style="color:var(--text-muted); text-align:center;">Loading dashboard...</p>
+    <!-- Fixed Themes Switcher (Works Logged In & Logged Out) -->
+    <div class="panel-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <strong>🎨 Themes</strong>
+      <div class="theme-pill-group">
+        <button type="button" class="theme-choice-btn" data-theme-mode="light" onclick="applyAppTheme('light')">Light</button>
+        <button type="button" class="theme-choice-btn" data-theme-mode="dark" onclick="applyAppTheme('dark')">Dark</button>
+        <button type="button" class="theme-choice-btn" data-theme-mode="auto" onclick="applyAppTheme('auto')">Auto</button>
+      </div>
+    </div>
+
+    <!-- Profile Index Card -->
+    <div class="panel-card" id="settingsProfileIndex">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div class="profile-photo-circle" id="setAvatarCircle">U</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:15px; font-weight:800; display:flex; align-items:center; gap:6px;" id="setHandleRow">@guest</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="setEmailRow">Not signed in</div>
+          <div style="font-size:12px; margin-top:4px;" id="setBioRow">Log In karke apni profile, watchlist aur personal dashboard manage karein.</div>
+        </div>
+      </div>
+
+      <div id="setGuestActions" style="margin-top:12px;">
+        <button type="button" class="signin-btn" style="width:100%; justify-content:center;" onclick="LinkStreamAccount.openDrawer('signin')">Log In / Sign Up</button>
+      </div>
+
+      <div id="setUserActions" style="display:none;">
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button type="button" class="action-pill" style="flex:1; justify-content:center;" onclick="LinkStreamAccount.openDrawer('profile')">✏️ Edit Profile</button>
+          <button type="button" class="action-pill" style="flex:1; justify-content:center;" onclick="shareMyProfile()">📤 Share Profile</button>
+        </div>
+
+        <div class="follow-stats-bar">
+          <a href="profile.html" class="follow-stat-box" style="text-decoration:none; color:inherit;">
+            <strong id="setFollowersCount">0</strong>
+            <span>Followers</span>
+          </a>
+          <a href="profile.html" class="follow-stat-box" style="text-decoration:none; color:inherit;">
+            <strong id="setFollowingCount">0</strong>
+            <span>Followings</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Section (Watchlist, Liked Videos, Comments) -->
+    <div class="panel-card" id="setHistoryCard" style="display:none;">
+      <h2 style="font-size:15px;">🕒 History</h2>
+      <div class="history-list-item" onclick="openSavedItemsModal('watchlist')">
+        <span>🔖 Watchlist</span>
+        <span class="history-count-badge" id="setWatchlistCnt">0</span>
+      </div>
+      <div class="history-list-item" onclick="openSavedItemsModal('liked')">
+        <span>♥ Liked videos</span>
+        <span class="history-count-badge" id="setLikedCnt">0</span>
+      </div>
+      <div class="history-list-item" onclick="openSavedItemsModal('comments')">
+        <span>💬 Comments</span>
+        <span class="history-count-badge" id="setCommentsCnt">0</span>
+      </div>
+    </div>
+
+    <!-- Dashboard Link (+ Accounts) -->
+    <div class="panel-card" id="setDashboardCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong>📊 Personal Dashboard</strong>
+          <p style="margin:3px 0 0; font-size:12px; color:var(--text-muted);">Social media accounts & growth goals track karein</p>
+        </div>
+        <a href="dashboard.html" class="signin-btn" style="text-decoration:none;">+ Accounts</a>
+      </div>
+    </div>
+
+    <!-- Settings & Management Menu -->
+    <div class="panel-card">
+      <a href="admin.html" class="history-list-item" id="setAdminLink" style="display:none;">
+        <span>🛡️ Admin Studio <span class="verified-tick red-tick">Admin ✓</span></span>
+        <span>→</span>
+      </a>
+      <a href="index.html" class="history-list-item">
+        <span>🎛️ Manage feed</span>
+        <span>→</span>
+      </a>
+      <a href="profile.html" class="history-list-item" id="setProfilePageLink" style="display:none;">
+        <span>👤 Profile</span>
+        <span>→</span>
+      </a>
+      <div class="history-list-item" id="setPasswordRow" style="display:none;" onclick="LinkStreamAccount.openDrawer('profile')">
+        <span>🔑 Password</span>
+        <span>→</span>
+      </div>
+      <div class="history-list-item" id="setBlockListRow" style="display:none;" onclick="openBlockedUsersModal()">
+        <span>🚫 Block list</span>
+        <span>→</span>
+      </div>
+      <div class="history-list-item" onclick="document.getElementById('privacyModal').classList.add('open')">
+        <span>📜 Privacy Policy</span>
+        <span>→</span>
+      </div>
+      <div class="history-list-item" onclick="document.getElementById('aboutModal').classList.add('open')">
+        <span>ℹ️ About</span>
+        <span>→</span>
+      </div>
+      <div class="history-list-item" id="setLogoutRow" style="display:none; color:#ff6b81;" onclick="logoutFromSettings()">
+        <span>🚪 Log Out</span>
+        <span>↗</span>
+      </div>
     </div>
   </main>
 
-  <!-- Add Social Media Account / Goal Modal -->
-  <div class="ls-overlay-modal" id="addAccountGoalModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <!-- Modals: Saved Videos, Block List, Privacy Policy, About -->
+  <div class="ls-overlay-modal" id="savedListModal" onclick="if(event.target===this) this.classList.remove('open')">
     <div class="ls-modal-box">
       <div class="drawer-top">
-        <span>+ Add Social Media Account</span>
-        <button type="button" class="drawer-close" onclick="document.getElementById('addAccountGoalModal').classList.remove('open')">✕</button>
+        <span id="savedListTitle">History</span>
+        <button type="button" class="drawer-close" onclick="document.getElementById('savedListModal').classList.remove('open')">✕</button>
       </div>
-      <form id="addGoalForm">
-        <label class="drawer-label">Platform (YouTube, Instagram, X, Facebook)</label>
-        <input type="text" class="drawer-input" id="goalPlatformInput" placeholder="e.g. YouTube" required />
-        <label class="drawer-label">Channel / Profile @handle</label>
-        <input type="text" class="drawer-input" id="goalHandleInput" placeholder="e.g. @haripaji" required />
-        <label class="drawer-label">Current Subscribers / Followers</label>
-        <input type="number" class="drawer-input" id="goalCurrentInput" min="0" value="0" required />
-        <label class="drawer-label">Next Target Goal</label>
-        <input type="number" class="drawer-input" id="goalTargetInput" min="1" value="1000" required />
-        <button type="submit" class="drawer-primary-btn">Save Account Goal</button>
-      </form>
+      <div id="savedListBody">Loading...</div>
+    </div>
+  </div>
+
+  <div class="ls-overlay-modal" id="privacyModal" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="ls-modal-box">
+      <div class="drawer-top">
+        <span>📜 Privacy Policy</span>
+        <button type="button" class="drawer-close" onclick="document.getElementById('privacyModal').classList.remove('open')">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
+        1. Link_Stream aapke account ka upyog profile, likes, watchlist, comments aur personal dashboard sync karne ke liye karta hai.<br><br>
+        2. Admin ka asli email public mein kabhi nahi dikhaya jata. Verified Red Tick keval Admin ke liye aur Blue Tick keval Premium members ke liye reserved hai.<br><br>
+        3. Multi-server migration ke dauran aapka profile passport aapki identity safe rakhta hai.
+      </p>
+    </div>
+  </div>
+
+  <div class="ls-overlay-modal" id="aboutModal" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="ls-modal-box">
+      <div class="drawer-top">
+        <span>ℹ️ About Link_Stream</span>
+        <button type="button" class="drawer-close" onclick="document.getElementById('aboutModal').classList.remove('open')">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
+        Link_Stream ek fast, mobile-first video aur Shorts hub hai jahan aap multi-platform links, creators aur apne personal social goals ko manage kar sakte hain.
+      </p>
     </div>
   </div>
 
@@ -83,129 +203,147 @@
   <script src="config.js"></script>
   <script src="account.js?v=5"></script>
   <script>
-    const savedTheme = localStorage.getItem('ls_theme_mode') || 'dark';
-    document.documentElement.setAttribute('data-theme', savedTheme === 'auto'
-      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-      : savedTheme);
+    function applyAppTheme(mode) {
+      const chosen = mode || localStorage.getItem('ls_theme_mode') || 'dark';
+      localStorage.setItem('ls_theme_mode', chosen);
+      document.documentElement.setAttribute('data-theme', chosen === 'auto'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : chosen);
+      document.querySelectorAll('.theme-choice-btn').forEach(b => b.classList.toggle('active', b.dataset.themeMode === chosen));
+    }
+    applyAppTheme();
 
     function escapeHtml(str) {
       return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function showToast(msg) {
+      const t = document.getElementById('copyToast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2300);
+    }
+
     LinkStreamAccount.init({
-      onAuthChange: () => renderDashboardPage()
+      toast: showToast,
+      onAuthChange: async ({ user, profile }) => {
+        const loggedIn = Boolean(user && profile);
+        document.getElementById('setGuestActions').style.display = loggedIn ? 'none' : 'block';
+        document.getElementById('setUserActions').style.display = loggedIn ? 'block' : 'none';
+        document.getElementById('setHistoryCard').style.display = loggedIn ? 'block' : 'none';
+        document.getElementById('setDashboardCard').style.display = loggedIn ? 'block' : 'none';
+        document.getElementById('setProfilePageLink').style.display = loggedIn ? 'flex' : 'none';
+        document.getElementById('setPasswordRow').style.display = loggedIn ? 'flex' : 'none';
+        document.getElementById('setBlockListRow').style.display = loggedIn ? 'flex' : 'none';
+        document.getElementById('setLogoutRow').style.display = loggedIn ? 'flex' : 'none';
+        document.getElementById('setAdminLink').style.display = (loggedIn && profile.is_admin) ? 'flex' : 'none';
+
+        if (!loggedIn) {
+          document.getElementById('setAvatarCircle').textContent = 'U';
+          document.getElementById('setHandleRow').textContent = '@guest';
+          document.getElementById('setEmailRow').textContent = 'Not signed in';
+          document.getElementById('setBioRow').textContent = 'Log In karke apni profile, watchlist aur personal dashboard manage karein.';
+          return;
+        }
+
+        const tick = profile.is_admin
+          ? `<span class="verified-tick red-tick">✓</span>`
+          : (profile.is_premium ? `<span class="verified-tick blue-tick">✓</span>` : '');
+
+        document.getElementById('setHandleRow').innerHTML = `@${escapeHtml(profile.username)} ${tick}`;
+        document.getElementById('setEmailRow').textContent = profile.is_admin ? 'admin@linkstream.app (Protected)' : (user.email || '');
+        document.getElementById('setBioRow').textContent = profile.bio || 'No bio added yet.';
+        const av = document.getElementById('setAvatarCircle');
+        if (profile.avatar_url) av.innerHTML = `<img src="${escapeHtml(profile.avatar_url)}" alt="">`;
+        else av.textContent = (profile.username || 'U')[0].toUpperCase();
+
+        const [wRes, lRes, cRes, ferRes, fingRes] = await Promise.all([
+          db.from('user_watchlist').select('video_id', { count: 'exact', head: true }).eq('user_id', user.id),
+          db.from('video_likes').select('video_id', { count: 'exact', head: true }).eq('user_id', user.id),
+          db.from('comments').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+          db.from('user_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', user.id),
+          db.from('user_follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', user.id)
+        ]);
+
+        document.getElementById('setWatchlistCnt').textContent = wRes.count || 0;
+        document.getElementById('setLikedCnt').textContent = lRes.count || 0;
+        document.getElementById('setCommentsCnt').textContent = cRes.count || 0;
+        document.getElementById('setFollowersCount').textContent = ferRes.count || 0;
+        document.getElementById('setFollowingCount').textContent = fingRes.count || 0;
+      }
     });
 
-    async function renderDashboardPage() {
-      const card = document.getElementById('dashboardMainCard');
-      const { user, profile } = LinkStreamAccount.getState();
+    function shareMyProfile() {
+      const { profile } = LinkStreamAccount.getState();
+      if (!profile) return;
+      const base = window.location.href.replace(/settings\.html.*$/, 'profile.html');
+      const link = `${base}?u=${encodeURIComponent(profile.username)}`;
+      if (navigator.share) navigator.share({ title: `@${profile.username} on Link_Stream`, url: link }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => showToast('Profile link copied 🔗'));
+    }
 
-      if (!user || !profile) {
-        card.innerHTML = `
-          <div style="text-align:center; padding:18px 0;">
-            <h2>Personal Creator Dashboard</h2>
-            <p style="color:var(--text-muted); font-size:13px;">Apne YouTube, Instagram aur social media accounts ka progress track karne ke liye Log In karein.</p>
-            <button type="button" class="signin-btn" onclick="LinkStreamAccount.openDrawer('signin')">Log In</button>
-          </div>
-        `;
+    async function openSavedItemsModal(type) {
+      const { user } = LinkStreamAccount.getState();
+      if (!user) return;
+      const modal = document.getElementById('savedListModal');
+      const body = document.getElementById('savedListBody');
+      document.getElementById('savedListTitle').textContent = type === 'watchlist' ? '🔖 Watchlist' : (type === 'liked' ? '♥ Liked Videos' : '💬 Comments');
+      modal.classList.add('open');
+      body.innerHTML = 'Loading...';
+
+      if (type === 'comments') {
+        const { data } = await db.from('comments').select('comment_text, created_at, video_id').eq('user_id', user.id).order('created_at', { ascending: false }).limit(25);
+        body.innerHTML = (data && data.length)
+          ? data.map(c => `<a href="index.html?v=${c.video_id}" class="history-list-item"><span>${escapeHtml(c.comment_text)}</span><span>↗</span></a>`).join('')
+          : `<p style="color:var(--text-muted); font-size:13px;">Koi comment nahi mila.</p>`;
         return;
       }
 
-      const [{ count: likesCnt }, { count: watchCnt }, { count: comCnt }] = await Promise.all([
-        db.from('video_likes').select('video_id', { count: 'exact', head: true }).eq('user_id', user.id),
-        db.from('user_watchlist').select('video_id', { count: 'exact', head: true }).eq('user_id', user.id),
-        db.from('comments').select('id', { count: 'exact', head: true }).eq('user_id', user.id)
-      ]);
-
-      const tick = profile.is_admin
-        ? `<span class="verified-tick red-tick">✓</span>`
-        : (profile.is_premium ? `<span class="verified-tick blue-tick">✓</span>` : '');
-
-      const goals = Array.isArray(profile.social_goals) ? profile.social_goals : [];
-
-      card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-          <div>
-            <h2 style="margin:0;">@${escapeHtml(profile.username)} ${tick}</h2>
-            <span style="font-size:12px; color:var(--text-muted);">
-              ${profile.is_admin ? 'Verified Admin Account' : (profile.is_premium ? 'Premium Verified Account' : 'Standard Account • Tick: Premium Only')}
-            </span>
-          </div>
-          <button type="button" class="signin-btn" onclick="document.getElementById('addAccountGoalModal').classList.add('open')">+ Accounts</button>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;">
-          <div class="follow-stat-box" style="cursor:default;"><strong>${watchCnt || 0}</strong><span>Watchlist</span></div>
-          <div class="follow-stat-box" style="cursor:default;"><strong>${likesCnt || 0}</strong><span>Liked</span></div>
-          <div class="follow-stat-box" style="cursor:default;"><strong>${comCnt || 0}</strong><span>Comments</span></div>
-        </div>
-
-        <h3 style="font-size:14px; margin:0 0 8px;">Connected Social Media Goals (${goals.length})</h3>
-        ${goals.length ? goals.map((g, idx) => {
-          const pct = Math.min(100, Math.round(((Number(g.current) || 0) / Math.max(1, Number(g.target) || 1)) * 100));
-          return `
-            <div style="background:var(--bg-card); padding:12px; border-radius:12px; margin-bottom:10px;">
-              <div style="display:flex; justify-content:space-between; font-size:13px;">
-                <strong>${escapeHtml(g.platform)} (${escapeHtml(g.handle)})</strong>
-                <span>${g.current} / ${g.target} (${pct}%)</span>
-              </div>
-              <div class="social-dash-bar"><div class="social-dash-fill" style="width:${pct}%"></div></div>
-              <div style="display:flex; gap:8px; margin-top:6px;">
-                <button type="button" class="action-pill" onclick="updateGoalCount(${idx})">Update Count</button>
-                <button type="button" class="action-pill" style="color:#ff6b81;" onclick="deleteGoalItem(${idx})">Remove</button>
-              </div>
-            </div>
-          `;
-        }).join('') : `<p style="color:var(--text-muted); font-size:13px;">Abhi koi social media account add nahi hai. Upar "+ Accounts" button par tap karein.</p>`}
-      `;
+      const table = type === 'watchlist' ? 'user_watchlist' : 'video_likes';
+      const { data: rows } = await db.from(table).select('video_id').eq('user_id', user.id);
+      const ids = (rows || []).map(r => r.video_id);
+      if (!ids.length) {
+        body.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">Abhi koi video saved nahi hai.</p>`;
+        return;
+      }
+      const { data: vids } = await db.from('videos').select('id, title').in('id', ids);
+      body.innerHTML = (vids || []).map(v => `<a href="index.html?v=${v.id}" class="history-list-item"><span>${escapeHtml(v.title)}</span><span>▶</span></a>`).join('');
     }
 
-    document.getElementById('addGoalForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const { user, profile } = LinkStreamAccount.getState();
-      if (!user || !profile) return;
+    async function openBlockedUsersModal() {
+      const { user } = LinkStreamAccount.getState();
+      if (!user) return;
+      const modal = document.getElementById('savedListModal');
+      const body = document.getElementById('savedListBody');
+      document.getElementById('savedListTitle').textContent = '🚫 Blocked Users';
+      modal.classList.add('open');
+      body.innerHTML = 'Loading...';
 
-      const goals = [...(profile.social_goals || []), {
-        platform: document.getElementById('goalPlatformInput').value.trim(),
-        handle: document.getElementById('goalHandleInput').value.trim(),
-        current: Number(document.getElementById('goalCurrentInput').value) || 0,
-        target: Number(document.getElementById('goalTargetInput').value) || 1000
-      }];
-
-      const { data, error } = await db.from('profiles').update({ social_goals: goals }).eq('id', user.id).select().single();
-      if (error) return alert(error.message);
-      profile.social_goals = data.social_goals;
-      window.LinkStreamPassport?.saveSnapshot?.(profile);
-      document.getElementById('addAccountGoalModal').classList.remove('open');
-      e.target.reset();
-      renderDashboardPage();
-    });
-
-    async function updateGoalCount(idx) {
-      const { user, profile } = LinkStreamAccount.getState();
-      const goals = [...(profile?.social_goals || [])];
-      if (!goals[idx]) return;
-      const val = Number(prompt(`${goals[idx].platform} ka naya count:`, goals[idx].current));
-      if (Number.isNaN(val)) return;
-      goals[idx].current = val;
-      const { data } = await db.from('profiles').update({ social_goals: goals }).eq('id', user.id).select().single();
-      if (data) {
-        profile.social_goals = data.social_goals;
-        window.LinkStreamPassport?.saveSnapshot?.(profile);
-        renderDashboardPage();
+      const { data } = await db.from('user_blocks').select('blocked_id').eq('blocker_id', user.id);
+      const ids = (data || []).map(r => r.blocked_id);
+      if (!ids.length) {
+        body.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">Aapki block list khali hai.</p>`;
+        return;
       }
+      const { data: users } = await db.from('profiles').select('id, username').in('id', ids);
+      body.innerHTML = (users || []).map(u => `
+        <div class="history-list-item">
+          <span>@${escapeHtml(u.username)}</span>
+          <button type="button" class="action-pill" onclick="unblockUserFromList('${u.id}')">Unblock</button>
+        </div>
+      `).join('');
     }
 
-    async function deleteGoalItem(idx) {
-      const { user, profile } = LinkStreamAccount.getState();
-      const goals = [...(profile?.social_goals || [])];
-      goals.splice(idx, 1);
-      const { data } = await db.from('profiles').update({ social_goals: goals }).eq('id', user.id).select().single();
-      if (data) {
-        profile.social_goals = data.social_goals;
-        window.LinkStreamPassport?.saveSnapshot?.(profile);
-        renderDashboardPage();
-      }
+    async function unblockUserFromList(blockedId) {
+      const { user } = LinkStreamAccount.getState();
+      await db.from('user_blocks').delete().eq('blocker_id', user.id).eq('blocked_id', blockedId);
+      openBlockedUsersModal();
+    }
+
+    async function logoutFromSettings() {
+      const client = window.authDb || window.db;
+      await client.auth.signOut();
+      window.location.href = 'index.html';
     }
   </script>
 </body>
