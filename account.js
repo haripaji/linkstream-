@@ -1,16 +1,17 @@
 // =========================================================
 // Link_Stream Server-Independent Account Module (account.js)
-// Instagram @username, Red Tick (Admin), Blue Tick (Premium)
+// Instagram @username, Red/Blue Ticks & Multi-Server Passport
 // =========================================================
 
 window.LinkStreamAccount = (function () {
   const authClient = (typeof authDb !== 'undefined') ? authDb : db;
-  const profileClient = db;
+  const profileClient = (typeof socialDb !== 'undefined') ? socialDb : db;
+  const SITE_URL = (window.LS_CONFIG && window.LS_CONFIG.SITE_URL) || (window.location.origin + window.location.pathname);
 
   let currentUser = null;
   let currentProfile = null;
   let authMode = 'signin';
-  let onAuthUpdateCallback = null;
+  const authListeners = new Set();
 
   function validateIgHandle(raw, isAdmin = false) {
     const clean = String(raw || '').trim().toLowerCase().replace(/^@+/, '');
@@ -23,7 +24,7 @@ window.LinkStreamAccount = (function () {
     if (!isAdmin && /^admin/i.test(clean)) {
       return { valid: false, clean, message: '"Admin" naam reserved hai, koi aur username chunein.' };
     }
-    return { valid: true, clean, message: 'Valid username' };
+    return { valid: true, clean, message: `@${clean} available hai!` };
   }
 
   function injectAccountUI() {
@@ -85,20 +86,24 @@ window.LinkStreamAccount = (function () {
               </div>
             </div>
 
-            <a href="admin.html" class="drawer-primary-btn" id="acAdminStudioBtn" style="display:none; text-align:center; text-decoration:none; margin-bottom:16px;">+ Open Admin Studio</a>
+            <a href="admin.html" class="drawer-primary-btn" id="acAdminStudioBtn" style="display:none; text-align:center; text-decoration:none; margin-bottom:10px;">+ Open Admin Studio</a>
+            <a href="profile.html" class="drawer-secondary-btn" style="display:block; text-align:center; text-decoration:none; margin-bottom:14px;">View Full Profile</a>
 
             <form id="profileUpdateForm">
               <label class="drawer-label">Display Name <span id="adminNameLockNote" style="color:#ff6b81; display:none;">(Locked for Admin)</span></label>
               <input type="text" class="drawer-input" id="acInputName" maxlength="30" required>
 
+              <label class="drawer-label">Instagram-Style @username</label>
+              <input type="text" class="drawer-input" id="acInputUsername" maxlength="30" required>
+
               <label class="drawer-label">Profile Photo URL (Optional)</label>
               <input type="url" class="drawer-input" id="acInputAvatar" placeholder="https://...">
 
-              <label class="drawer-label">Instagram / Facebook / YouTube Handle</label>
+              <label class="drawer-label">Social Link / Handle</label>
               <input type="text" class="drawer-input" id="acInputSocial" placeholder="@your_handle" maxlength="40">
 
               <label class="drawer-label">Bio</label>
-              <input type="text" class="drawer-input" id="acInputBio" placeholder="Apne baare mein kuch likhein..." maxlength="100">
+              <input type="text" class="drawer-input" id="acInputBio" placeholder="Apne baare mein kuch likhein..." maxlength="140">
 
               <button type="submit" class="drawer-primary-btn" id="saveProfileBtn">Save Profile</button>
             </form>
@@ -176,11 +181,10 @@ window.LinkStreamAccount = (function () {
 
   async function signInWithGoogle() {
     try {
-      const redirectUrl = window.location.origin + window.location.pathname;
       const { error } = await authClient.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: redirectUrl,
+          redirectTo: SITE_URL,
           queryParams: {
             access_type: 'offline',
             prompt: 'select_account'
@@ -216,30 +220,32 @@ window.LinkStreamAccount = (function () {
         .eq('id', currentUser.id)
         .maybeSingle();
 
+      // Multi-Server Failover / Migration: Agar naye server par profile nahi hai toh Passport snapshot se restore karein
       if (!prof) {
+        const passport = window.LinkStreamPassport?.getSnapshot?.(currentUser.id);
         const { data: isAdm } = await profileClient.from('admins').select('email').eq('email', currentUser.email).maybeSingle();
         const meta = currentUser.user_metadata || {};
-        const rawName = (meta.full_name || meta.name || 'user_' + currentUser.id.slice(0, 5)).trim();
+        const rawName = (passport?.display_name || meta.full_name || meta.name || 'user_' + currentUser.id.slice(0, 5)).trim();
         const isBlockedAdmin = !isAdm && /^admin/i.test(rawName);
-        const safeBase = rawName
+        const safeBase = (passport?.username || rawName)
           .toLowerCase()
           .replace(/[^a-z0-9._]/g, '')
           .replace(/\.{2,}/g, '.')
           .replace(/^\.+|\.+$/g, '')
           .replace(/^admin.*/i, 'user') || 'user';
-        const uniqueUsername = isAdm ? 'admin' : `${safeBase.slice(0, 14)}_${currentUser.id.slice(0, 5)}`;
+        const uniqueUsername = isAdm ? 'admin' : (passport?.username || `${safeBase.slice(0, 14)}_${currentUser.id.slice(0, 5)}`);
 
         const newProf = {
           id: currentUser.id,
           username: uniqueUsername,
           display_name: isAdm ? 'Admin' : (isBlockedAdmin ? 'StreamUser' : rawName.slice(0, 30)),
-          avatar_url: meta.avatar_url || meta.picture || '',
-          bio: isAdm ? 'Official Link_Stream Admin' : '',
-          social_handle: '',
+          avatar_url: passport?.avatar_url || meta.avatar_url || meta.picture || '',
+          bio: passport?.bio || (isAdm ? 'Official Link_Stream Admin' : ''),
+          social_handle: passport?.social_handle || '',
           is_admin: Boolean(isAdm),
-          is_premium: false,
-          badge_type: isAdm ? 'red' : 'none',
-          social_goals: []
+          is_premium: Boolean(passport?.is_premium),
+          badge_type: isAdm ? 'red' : (passport?.is_premium ? 'blue' : 'none'),
+          social_goals: Array.isArray(passport?.social_goals) ? passport.social_goals : []
         };
         await profileClient.from('profiles').upsert(newProf);
         prof = newProf;
@@ -251,6 +257,7 @@ window.LinkStreamAccount = (function () {
       }
 
       currentProfile = prof;
+      window.LinkStreamPassport?.saveSnapshot?.(prof);
 
       if (signInBtn) signInBtn.style.display = 'none';
       if (profilePill) {
@@ -273,31 +280,37 @@ window.LinkStreamAccount = (function () {
         renderAvatar(document.getElementById('headerAvatarBox'), prof.avatar_url, prof.display_name.charAt(0).toUpperCase());
       }
 
-      document.getElementById('acDisplayName').textContent = prof.display_name;
-      document.getElementById('acHandleText').textContent = prof.is_admin ? `@${prof.username} • Admin Verified` : `@${prof.username}`;
-      const acTick = document.getElementById('acAdminTick');
-      if (acTick) {
-        acTick.style.display = (prof.is_admin || prof.is_premium) ? 'inline-block' : 'none';
-        acTick.className = prof.is_admin ? 'verified-tick red-tick' : 'verified-tick blue-tick';
-      }
-      document.getElementById('acAdminStudioBtn').style.display = prof.is_admin ? 'block' : 'none';
-      renderAvatar(document.getElementById('acAvatarBox'), prof.avatar_url, prof.display_name.charAt(0).toUpperCase());
+      const acName = document.getElementById('acDisplayName');
+      if (acName) {
+        acName.textContent = prof.display_name;
+        document.getElementById('acHandleText').textContent = prof.is_admin ? `@${prof.username} • Admin Verified` : `@${prof.username}`;
+        const acTick = document.getElementById('acAdminTick');
+        if (acTick) {
+          acTick.style.display = (prof.is_admin || prof.is_premium) ? 'inline-block' : 'none';
+          acTick.className = prof.is_admin ? 'verified-tick red-tick' : 'verified-tick blue-tick';
+        }
+        document.getElementById('acAdminStudioBtn').style.display = prof.is_admin ? 'block' : 'none';
+        renderAvatar(document.getElementById('acAvatarBox'), prof.avatar_url, prof.display_name.charAt(0).toUpperCase());
 
-      const nameInput = document.getElementById('acInputName');
-      nameInput.value = prof.display_name;
-      nameInput.disabled = Boolean(prof.is_admin);
-      document.getElementById('adminNameLockNote').style.display = prof.is_admin ? 'inline' : 'none';
-      document.getElementById('acInputAvatar').value = prof.avatar_url || '';
-      document.getElementById('acInputSocial').value = prof.social_handle || '';
-      document.getElementById('acInputBio').value = prof.bio || '';
+        const nameInput = document.getElementById('acInputName');
+        nameInput.value = prof.display_name;
+        nameInput.disabled = Boolean(prof.is_admin);
+        document.getElementById('adminNameLockNote').style.display = prof.is_admin ? 'inline' : 'none';
+        document.getElementById('acInputUsername').value = prof.username || '';
+        document.getElementById('acInputAvatar').value = prof.avatar_url || '';
+        document.getElementById('acInputSocial').value = prof.social_handle || '';
+        document.getElementById('acInputBio').value = prof.bio || '';
+      }
     } else {
       if (signInBtn) signInBtn.style.display = 'inline-flex';
       if (profilePill) profilePill.style.display = 'none';
     }
 
-    if (typeof onAuthUpdateCallback === 'function') {
-      onAuthUpdateCallback({ user: currentUser, profile: currentProfile });
-    }
+    const payload = { user: currentUser, profile: currentProfile };
+    if (typeof onAuthUpdateCallback === 'function') onAuthUpdateCallback(payload);
+    authListeners.forEach((fn) => {
+      try { fn(payload); } catch (_) {}
+    });
   }
 
   function bindEvents(notifyToast) {
@@ -353,7 +366,7 @@ window.LinkStreamAccount = (function () {
           authMsg.innerText = 'Account ban gaya hai! Apna email verify karein, phir Log In karein.';
         } else {
           if (signUpData.user) {
-            await profileClient.from('profiles').upsert({
+            const createdProf = {
               id: signUpData.user.id,
               username: rawUsername,
               display_name: rawUsername,
@@ -361,7 +374,9 @@ window.LinkStreamAccount = (function () {
               is_premium: false,
               badge_type: 'none',
               social_goals: []
-            });
+            };
+            await profileClient.from('profiles').upsert(createdProf);
+            window.LinkStreamPassport?.saveSnapshot?.(createdProf);
           }
           closeDrawer();
           e.target.reset();
@@ -404,7 +419,13 @@ window.LinkStreamAccount = (function () {
       const msgEl = document.getElementById('profileSaveMsg');
       const saveBtn = document.getElementById('saveProfileBtn');
       const newName = currentProfile.is_admin ? 'Admin' : document.getElementById('acInputName').value.trim();
+      const handleCheck = validateIgHandle(document.getElementById('acInputUsername').value, Boolean(currentProfile.is_admin));
 
+      if (!handleCheck.valid) {
+        msgEl.style.color = '#ff6b81';
+        msgEl.innerText = handleCheck.message;
+        return;
+      }
       if (!currentProfile.is_admin && /^admin/i.test(newName)) {
         msgEl.style.color = '#ff6b81';
         msgEl.innerText = '"Admin" naam reserved hai, koi aur naam rakhein.';
@@ -415,6 +436,7 @@ window.LinkStreamAccount = (function () {
       saveBtn.innerText = 'Saving...';
 
       const { error } = await profileClient.from('profiles').update({
+        username: handleCheck.clean,
         display_name: newName,
         avatar_url: document.getElementById('acInputAvatar').value.trim(),
         social_handle: document.getElementById('acInputSocial').value.trim(),
@@ -450,9 +472,15 @@ window.LinkStreamAccount = (function () {
       bindEvents(toast);
       authClient.auth.onAuthStateChange((_event, session) => syncSession(session));
     },
+    subscribe(fn) {
+      authListeners.add(fn);
+      if (currentUser || currentProfile) fn({ user: currentUser, profile: currentProfile });
+      return () => authListeners.delete(fn);
+    },
     openDrawer,
     closeDrawer,
     signInWithGoogle,
+    validateIgHandle,
     getState: () => ({ user: currentUser, profile: currentProfile })
   };
 })();
