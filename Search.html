@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Link_Stream — Explore & Search</title>
+  <link rel="icon" type="image/png" href="Logo.png" />
+  <link rel="stylesheet" href="style.css?v=6" />
+</head>
+<body>
+
+  <!-- Top Fixed Identity Bar -->
+  <header class="top-header">
+    <div class="header-main">
+      <a href="index.html" class="brand-logo" title="Back to Home">
+        <img src="Logo.png" alt="Link_Stream" />
+        <span class="brand-title">Explore</span>
+      </a>
+
+      <div class="header-right">
+        <button type="button" class="signin-btn" id="openDrawerSignInBtn">Log In</button>
+        <div class="profile-pill" id="headerProfilePill" title="Open Account Center">
+          <div class="pill-avatar" id="headerAvatarBox">U</div>
+          <span id="headerDisplayName">User</span>
+          <span class="verified-tick red-tick" id="headerAdminTick" style="display:none;">✓</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-bar-panel" style="display:block;">
+      <div class="search-box">
+        <input type="text" inputmode="search" enterkeyhint="search" id="exploreInput" placeholder="Search videos, @users, groups, community lives..." autocomplete="off" autofocus />
+        <button type="button" class="search-clear-btn" id="exploreClearBtn" aria-label="Clear or back">&times;</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Explore Filter Tabs -->
+    <div class="category-tabs" id="exploreFilterTabs" style="margin-bottom:12px;">
+      <button type="button" class="tab-btn active" data-filter="all">Top</button>
+      <button type="button" class="tab-btn" data-filter="videos">Videos</button>
+      <button type="button" class="tab-btn" data-filter="users">Users / People</button>
+      <button type="button" class="tab-btn" data-filter="groups">Groups</button>
+      <button type="button" class="tab-btn" data-filter="lives">Community (Lives)</button>
+    </div>
+
+    <div id="exploreUsersBox"></div>
+    <div id="exploreCommunityBox"></div>
+    <div class="grid" id="exploreVideosGrid" style="margin-top:12px;"></div>
+  </main>
+
+  <!-- Bottom Fixed Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Bottom Navigation">
+    <a href="index.html" class="bottom-nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5"></path>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+      </svg>
+      <span>Home</span>
+    </a>
+    <a href="index.html?shorts=1" class="bottom-nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+      </svg>
+      <span>Shorts</span>
+    </a>
+    <a href="index.html?tab=chat" class="bottom-nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+      </svg>
+      <span>DMs</span>
+    </a>
+    <a href="settings.html" class="bottom-nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="toast" id="copyToast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="account.js?v=5"></script>
+  <script src="player.js"></script>
+  <script>
+    const savedTheme = localStorage.getItem('ls_theme_mode') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme === 'auto'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : savedTheme);
+
+    const RESTRICTED_CAT = (window.LS_CONFIG && window.LS_CONFIG.RESTRICTED_CATEGORY) || 'Category';
+    let activeFilter = 'all';
+    let followingSet = new Set();
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    LinkStreamAccount.init({
+      onAuthChange: async ({ user }) => {
+        followingSet.clear();
+        if (user) {
+          const { data } = await db.from('user_follows').select('following_id').eq('follower_id', user.id);
+          if (data) data.forEach(r => followingSet.add(String(r.following_id)));
+        }
+        runExploreSearch();
+      }
+    });
+
+    document.getElementById('exploreFilterTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      document.querySelectorAll('#exploreFilterTabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      runExploreSearch();
+    });
+
+    const inputEl = document.getElementById('exploreInput');
+    document.getElementById('exploreClearBtn').addEventListener('click', () => {
+      if (inputEl.value.trim().length > 0) {
+        inputEl.value = '';
+        runExploreSearch();
+        inputEl.focus();
+      } else {
+        window.location.href = 'index.html';
+      }
+    });
+
+    let debounceTimer = null;
+    inputEl.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(runExploreSearch, 250);
+    });
+
+    async function runExploreSearch() {
+      const q = inputEl.value.trim();
+      const usersBox = document.getElementById('exploreUsersBox');
+      const commBox = document.getElementById('exploreCommunityBox');
+      const vidGrid = document.getElementById('exploreVideosGrid');
+
+      usersBox.innerHTML = '';
+      commBox.innerHTML = '';
+      vidGrid.innerHTML = '';
+
+      // 1. Search Users (@username)
+      if (activeFilter === 'all' || activeFilter === 'users') {
+        let uQuery = db.from('profiles').select('id, username, display_name, avatar_url, is_admin, is_premium').limit(15);
+        if (q) {
+          const clean = q.replace(/^@+/, '');
+          uQuery = uQuery.or(`username.ilike.%${clean}%,display_name.ilike.%${clean}%`);
+        }
+        const { data: users } = await uQuery;
+        const { user: me } = LinkStreamAccount.getState();
+
+        if (users && users.length) {
+          usersBox.innerHTML = `<h3 style="font-size:14px; margin:4px 0 8px;">Users & Creators</h3>` + users.map(u => {
+            const tick = u.is_admin
+              ? `<span class="verified-tick red-tick">✓</span>`
+              : (u.is_premium ? `<span class="verified-tick blue-tick">✓</span>` : '');
+            const isMe = me && me.id === u.id;
+            const isFol = followingSet.has(String(u.id));
+            return `
+              <div class="history-list-item" style="margin-bottom:8px;">
+                <a href="profile.html?u=${encodeURIComponent(u.username)}" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit; flex:1; min-width:0;">
+                  <div class="pill-avatar" style="width:38px; height:38px;">
+                    ${u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}" style="width:100%;height:100%;object-fit:cover;">` : escapeHtml((u.username || 'U')[0].toUpperCase())}
+                  </div>
+                  <div style="min-width:0;">
+                    <div style="font-weight:700; font-size:13px;">@${escapeHtml(u.username)} ${tick}</div>
+                    <div style="font-size:11px; color:var(--text-muted);">${u.is_admin ? 'Official Admin' : escapeHtml(u.display_name || '')}</div>
+                  </div>
+                </a>
+                ${isMe ? '' : `<button type="button" class="action-pill" onclick="toggleFollowExplore('${u.id}')">${isFol ? 'Following ✓' : 'Follow'}</button>`}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 2. Groups & Community Lives
+      if (activeFilter === 'groups' || activeFilter === 'lives') {
+        commBox.innerHTML = `
+          <div class="panel-card" style="text-align:center;">
+            <strong>${activeFilter === 'groups' ? '👥 Community Groups' : '🔴 Community Lives'}</strong>
+            <p style="margin-top:6px;">Abhi koi active ${activeFilter === 'groups' ? 'group' : 'live room'} nahi hai. Naye live streams jald hi yahan dikhenge!</p>
+          </div>
+        `;
+      }
+
+      // 3. Videos (Excluding Restricted Category)
+      if (activeFilter === 'all' || activeFilter === 'videos') {
+        let vQuery = db
+          .from('videos')
+          .select('id, title, video_url, thumbnail_url, category, views, likes')
+          .eq('is_restricted', false)
+          .neq('category', RESTRICTED_CAT)
+          .order('created_at', { ascending: false })
+          .limit(30);
+
+        if (q) vQuery = vQuery.or(`title.ilike.%${q}%,category.ilike.%${q}%`);
+        const { data: vids } = await vQuery;
+
+        (vids || []).forEach(v => {
+          const parsed = window.LinkStreamPlayer ? LinkStreamPlayer.parseVideoSource(v.video_url) : { label: v.category, autoThumb: '' };
+          const thumb = v.thumbnail_url || parsed.autoThumb || 'Logo.png';
+          const card = document.createElement('article');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-thumb-wrap">
+              <span class="card-user-tag">Admin ✓</span>
+              <img src="${escapeHtml(thumb)}" alt="" loading="lazy" onerror="this.src='Logo.png'">
+              <span class="card-source-tag">${escapeHtml(parsed.label || v.category)}</span>
+            </div>
+            <div class="card-body">
+              <h3>${escapeHtml(v.title)}</h3>
+              <div class="card-stats"><span>👁 ${v.views || 0}</span><span>♥ ${v.likes || 0}</span></div>
+            </div>
+          `;
+          card.onclick = () => { window.location.href = `index.html?v=${v.id}`; };
+          vidGrid.appendChild(card);
+        });
+      }
+    }
+
+    async function toggleFollowExplore(targetId) {
+      const { user } = LinkStreamAccount.getState();
+      if (!user) return LinkStreamAccount.openDrawer('signin');
+      const key = String(targetId);
+      if (followingSet.has(key)) {
+        followingSet.delete(key);
+        await db.from('user_follows').delete().eq('follower_id', user.id).eq('following_id', targetId);
+      } else {
+        followingSet.add(key);
+        await db.from('user_follows').insert([{ follower_id: user.id, following_id: targetId }]);
+      }
+      runExploreSearch();
+    }
+
+    runExploreSearch();
+  </script>
+</body>
+</html>
