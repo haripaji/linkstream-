@@ -1,717 +1,1533 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Link_Stream — Mobile Admin Studio</title>
-  <link rel="icon" type="image/png" href="Logo.png">
-  <link rel="stylesheet" href="style.css?v=6">
-  <style>
-    body { padding-bottom: 28px; }
-    .adm-shell { max-width: 620px; margin: 12px auto; padding: 0 12px; }
-    .adm-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .adm-cat-trigger {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      color: var(--text-main);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-    .adm-post-bar {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      align-items: center;
-      margin-top: 6px;
-    }
-    .adm-code-pill {
-      padding: 9px 12px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-muted);
-      text-align: center;
-    }
-    .adm-nav-strip {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .adm-upload-hold-btn {
-      user-select: none;
-      -webkit-user-select: none;
-      position: relative;
-      overflow: hidden;
-    }
-    .adm-panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .adm-panel-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .adm-count-chip {
-      background: var(--accent);
-      color: #fff;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-    }
-    .adm-tool-icons {
-      display: inline-flex;
-      gap: 6px;
-    }
-    .adm-video-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      margin-bottom: 8px;
-    }
-    .adm-thumb-btn {
-      width: 64px;
-      height: 44px;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #000;
-      flex-shrink: 0;
-      cursor: pointer;
-      position: relative;
-      border: 1px solid var(--border-color);
-    }
-    .adm-thumb-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .adm-row-mid {
-      flex: 1;
-      min-width: 0;
-    }
-    .adm-row-title {
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .adm-row-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 2px;
-    }
-    .adm-row-actions {
-      display: inline-flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .adm-mini-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    .adm-scroll-area {
-      max-height: 290px;
-      overflow-y: auto;
-    }
-    .adm-scroll-area.full-page {
-      max-height: none;
-    }
-    .adm-comment-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 9px 10px;
-      background: var(--bg-card);
-      border-radius: var(--radius-sm);
-      margin-bottom: 8px;
-    }
-  </style>
-</head>
-<body>
+/* =========================================================
+   Link_Stream Mobile-First UI/UX Stylesheet (style.css)
+   Matches hand-drawn phone browser wireframe + Dark Theme
+   ========================================================= */
 
-  <!-- Top Fixed Identity Bar -->
-  <header class="top-header">
-    <div class="header-main">
-      <a href="index.html" class="brand-logo">
-        <img src="Logo.png" alt="Link_Stream">
-        <span class="brand-title">Link_Stream <span class="verified-tick red-tick">Admin ✓</span></span>
-      </a>
-      <button type="button" class="action-pill" id="admLogoutBtn" style="display:none;" onclick="adminLogout()">Log Out</button>
-    </div>
-  </header>
+:root {
+  --bg-main: #0c0d12;
+  --bg-surface: #14161e;
+  --bg-card: #1b1e28;
+  --bg-input: #222634;
+  --bg-glass: rgba(12, 13, 18, 0.9);
+  --border-color: rgba(255, 255, 255, 0.09);
 
-  <!-- Checking / Login Gate -->
-  <div class="adm-shell" id="admGateBox">
-    <div class="adm-card" style="text-align:center;">
-      <p id="admGateStatus" style="color:var(--text-muted); margin:10px 0;">Checking Admin access...</p>
-      <form id="admLoginForm" style="display:none; text-align:left; margin-top:12px;">
-        <label class="drawer-label">Admin Email</label>
-        <input type="email" class="drawer-input" id="admEmail" required>
-        <label class="drawer-label">Password</label>
-        <input type="password" class="drawer-input" id="admPassword" required>
-        <button type="submit" class="drawer-primary-btn">Log In to Admin</button>
-      </form>
-      <a href="index.html" class="action-pill" style="margin-top:12px;">← Back to Home</a>
-    </div>
-  </div>
+  --accent: #ff4757;
+  --accent-hover: #ff6b81;
+  --text-main: #f5f6fa;
+  --text-muted: #98a0b3;
+  --success: #2ed573;
+  --badge-dark: rgba(12, 13, 18, 0.78);
 
-  <!-- Main Mobile Admin Interface (Sketch Layout) -->
-  <main class="adm-shell" id="admDashboard" style="display:none;">
+  --header-h: 56px;
+  --bottom-nav-h: 58px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+}
 
-    <!-- 1. Make Post Bar -->
-    <section class="adm-card" id="makePostCard">
-      <button type="button" class="adm-cat-trigger" onclick="openPopup('catPickerModal')">
-        <span>Select Category: <strong id="selectedCatLabel" style="color:var(--accent);">Shorts / Reels</strong></span>
-        <span>▼</span>
-      </button>
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
-      <input type="text" class="drawer-input" id="postTitleInput" placeholder="Title........" required>
-      <input type="url" class="drawer-input" id="postVideoUrlInput" placeholder="Video link (YouTube, Shorts, Reels, MP4, Drive)...">
-      <input type="url" class="drawer-input" id="postThumbUrlInput" placeholder="Thumbnail link (Optional — auto-detect supported)...">
+html {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
 
-      <div class="adm-post-bar">
-        <button type="button" class="drawer-secondary-btn" onclick="resetPostForm()">Cancel</button>
-        <div class="adm-code-pill" id="editModeIndicator">&lt; &gt;</div>
-        <button type="button" class="drawer-primary-btn" onclick="openPostConfirmModal()">Post</button>
-      </div>
-    </section>
+body {
+  margin: 0;
+  padding: 0 0 calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-main);
+  overflow-x: clip;
+  touch-action: pan-y;
+}
 
-    <!-- 2. Navigation Bar (Back + Long-Click Sensitive Upload) -->
-    <div class="adm-nav-strip">
-      <a href="index.html" class="drawer-secondary-btn" style="text-align:center; text-decoration:none;">← Back</a>
-      <button type="button" class="drawer-primary-btn adm-upload-hold-btn" id="longPressUploadBtn" title="Long press (hold) to open Upload panel">
-        ⬆ Upload (Hold)
-      </button>
-    </div>
+[hidden] {
+  display: none !important;
+}
 
-    <!-- 3. Manage Videos Panel -->
-    <section class="adm-card" id="manageVideosCard">
-      <div class="adm-panel-head">
-        <div class="adm-panel-title" onclick="toggleFullPageSection('videos')" title="Tap for full page">
-          <span>Manage videos</span>
-          <span class="adm-count-chip" id="admVideoCount">0</span>
-          <span style="font-size:11px; color:var(--text-muted);" id="vidExpandHint">⤢</span>
-        </div>
-        <div class="adm-tool-icons">
-          <button type="button" class="header-icon-btn" onclick="toggleInlineBar('admVidSearchBox')" aria-label="Search videos">🔍</button>
-          <button type="button" class="header-icon-btn" onclick="openPopup('vidFilterModal')" aria-label="Filter categories">⏳</button>
-        </div>
-      </div>
+/* ================= 1. TOP FIXED HEADER ================= */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-color);
+}
 
-      <div id="admVidSearchBox" style="display:none; margin-bottom:10px;">
-        <input type="search" class="drawer-input" id="admVidSearchInput" placeholder="Search videos by title or @user..." style="margin-bottom:0;" oninput="renderAdminVideos()">
-      </div>
+.header-main {
+  height: var(--header-h);
+  padding: 0 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
 
-      <div class="adm-scroll-area" id="admVideosList">Loading videos...</div>
-    </section>
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  height: 36px;
+  text-decoration: none;
+}
 
-    <!-- 4. Manage Comments Panel -->
-    <section class="adm-card" id="manageCommentsCard">
-      <div class="adm-panel-head">
-        <div class="adm-panel-title" onclick="toggleFullPageSection('comments')" title="Tap for full page">
-          <span>Manage comment</span>
-          <span class="adm-count-chip" id="admCommentCount">0</span>
-          <span style="font-size:11px; color:var(--text-muted);" id="comExpandHint">⤢</span>
-        </div>
-        <div class="adm-tool-icons">
-          <button type="button" class="header-icon-btn" onclick="toggleInlineBar('admComSearchBox')" aria-label="Search comments">🔍</button>
-          <button type="button" class="header-icon-btn" onclick="loadAdminComments()" aria-label="Refresh comments">↻</button>
-        </div>
-      </div>
+.brand-logo img {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
 
-      <div id="admComSearchBox" style="display:none; margin-bottom:10px;">
-        <input type="search" class="drawer-input" id="admComSearchInput" placeholder="Search comments or @username..." style="margin-bottom:0;" oninput="renderAdminComments()">
-      </div>
+.brand-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
 
-      <div class="adm-scroll-area" id="admCommentsList">Loading comments...</div>
-    </section>
-  </main>
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
-  <!-- POPUP 1: Select Category Popup (Close outside or X) -->
-  <div class="ls-overlay-modal" id="catPickerModal" onclick="if(event.target===this) closePopup('catPickerModal')">
-    <div class="ls-modal-box">
-      <div class="drawer-top">
-        <span>Select Category</span>
-        <button type="button" class="drawer-close" onclick="closePopup('catPickerModal')">✕</button>
-      </div>
-      <div id="catOptionsList"></div>
-    </div>
-  </div>
+.header-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
 
-  <!-- POPUP 2: Filter Videos by Category Popup -->
-  <div class="ls-overlay-modal" id="vidFilterModal" onclick="if(event.target===this) closePopup('vidFilterModal')">
-    <div class="ls-modal-box">
-      <div class="drawer-top">
-        <span>Filter by Category</span>
-        <button type="button" class="drawer-close" onclick="closePopup('vidFilterModal')">✕</button>
-      </div>
-      <div id="filterOptionsList"></div>
-    </div>
-  </div>
+.header-icon-btn svg {
+  width: 19px;
+  height: 19px;
+}
 
-  <!-- POPUP 3: Post Video Confirmation & Extra Details Modal -->
-  <div class="ls-overlay-modal" id="postConfirmModal" onclick="if(event.target===this) closePopup('postConfirmModal')">
-    <div class="ls-modal-box">
-      <div class="drawer-top">
-        <span id="confirmModalTitle">Confirm & Fill Extra Details</span>
-        <button type="button" class="drawer-close" onclick="closePopup('postConfirmModal')">✕</button>
-      </div>
-      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-        Category: <strong id="confCatText" style="color:var(--accent);"></strong>
-      </p>
-      <label class="drawer-label">Uploader Tag (@who-posts)</label>
-      <input type="text" class="drawer-input" id="confAuthorInput" value="Admin" readonly>
-      <label class="drawer-label">Extra Note / Description (Optional)</label>
-      <input type="text" class="drawer-input" id="confNoteInput" placeholder="Episode info ya extra note...">
-      <div class="ls-confirm-row">
-        <button type="button" style="background:var(--bg-card); color:var(--text-main);" onclick="closePopup('postConfirmModal')">Cancel</button>
-        <button type="button" id="finalConfirmPostBtn" style="background:var(--accent); color:#fff;" onclick="submitFinalPost()">Confirm Post ✓</button>
-      </div>
-    </div>
-  </div>
+.signin-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 
-  <!-- POPUP 4: Video Thumbnail Touch Preview & Full Details Modal -->
-  <div class="ls-overlay-modal" id="videoInspectModal" onclick="if(event.target===this) closeVideoInspect()">
-    <div class="ls-modal-box" style="max-width:520px;">
-      <div class="drawer-top">
-        <span id="inspectTitle">Video Preview</span>
-        <button type="button" class="drawer-close" onclick="closeVideoInspect()">✕</button>
-      </div>
-      <div class="video-wrapper" id="inspectPlayerSlot" style="border-radius:10px; margin-bottom:10px;"></div>
-      <div id="inspectMetaDetails" style="font-size:12px; color:var(--text-muted); line-height:1.5;"></div>
-    </div>
-  </div>
+.profile-pill {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 3px 10px 3px 4px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
 
-  <!-- POPUP 5: Sensitive Upload Double-Confirmation & Media Panel -->
-  <div class="ls-overlay-modal" id="sensitiveUploadModal" onclick="if(event.target===this) closePopup('sensitiveUploadModal')">
-    <div class="ls-modal-box">
-      <div class="drawer-top">
-        <span>⚠️ Sensitive Upload Gate</span>
-        <button type="button" class="drawer-close" onclick="closePopup('sensitiveUploadModal')">✕</button>
-      </div>
-      <div id="uploadStep1">
-        <p style="font-size:13px;">Kya aap sach mein direct Video / Photo Upload panel kholna chahte hain? (Step 1 of 2)</p>
-        <div class="ls-confirm-row">
-          <button type="button" style="background:var(--bg-card); color:var(--text-main);" onclick="closePopup('sensitiveUploadModal')">Cancel</button>
-          <button type="button" style="background:var(--accent); color:#fff;" onclick="advanceUploadConfirm()">Continue (1/2)</button>
-        </div>
-      </div>
-      <div id="uploadStep2" style="display:none;">
-        <p style="font-size:13px; color:#ff6b81;">Final Confirmation (2/2): Direct media upload ke liye confirm karein.</p>
-        <div class="ls-confirm-row">
-          <button type="button" style="background:var(--bg-card); color:var(--text-main);" onclick="closePopup('sensitiveUploadModal')">Cancel</button>
-          <button type="button" style="background:#2ed573; color:#000;" onclick="unlockDirectUploader()">Confirm Upload Panel</button>
-        </div>
-      </div>
-      <div id="uploadPanelBody" style="display:none; margin-top:10px;">
-        <label class="drawer-label">Select Video or Photo File (Device)</label>
-        <input type="file" id="deviceMediaPicker" accept="video/*,image/*" class="drawer-input">
-        <p style="font-size:11px; color:var(--text-muted);">File select karne ke baad uska cloud/CDN link upar Video ya Thumbnail link mein paste karke Post karein.</p>
-      </div>
-    </div>
-  </div>
+.profile-pill.admin-pill {
+  border-color: rgba(255, 71, 87, 0.55);
+  background: linear-gradient(135deg, #2b161b, var(--bg-card));
+}
 
-  <div class="toast" id="admToast"></div>
+.pill-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+  overflow: hidden;
+}
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <script src="config.js"></script>
-  <script src="player.js"></script>
-  <script>
-    const RESTRICTED_CAT = (window.LS_CONFIG && window.LS_CONFIG.RESTRICTED_CATEGORY) || 'Category';
-    const ALL_CATEGORIES = ['Shorts / Reels', 'Music', 'Anime', 'Movies', 'Gaming', RESTRICTED_CAT];
+.verified-tick {
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+}
 
-    let selectedPostCategory = 'Shorts / Reels';
-    let filterVideoCategory = 'ALL';
-    let editingId = null;
-    let allAdminVideos = [];
-    let allAdminComments = [];
-    let isVerifiedAdmin = false;
+/* Smart Expandable Search Bar */
+.search-bar-panel {
+  padding: 0 14px 10px;
+}
 
-    // Apply saved theme
-    const savedTheme = localStorage.getItem('ls_theme_mode') || 'dark';
-    document.documentElement.setAttribute('data-theme', savedTheme === 'auto'
-      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-      : savedTheme);
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  padding: 5px 8px 5px 14px;
+}
 
-    function showAdmToast(msg) {
-      const t = document.getElementById('admToast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 2300);
-    }
+.search-box input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-size: 14px;
+  outline: none;
+}
 
-    function openPopup(id) { document.getElementById(id)?.classList.add('open'); }
-    function closePopup(id) { document.getElementById(id)?.classList.remove('open'); }
-    function toggleInlineBar(id) {
-      const el = document.getElementById(id);
-      if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
-    }
+.search-clear-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: var(--text-main);
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  line-height: 1;
+}
 
-    // Build Category Picker & Filter Options
-    function initCategoryPopups() {
-      const pickList = document.getElementById('catOptionsList');
-      pickList.innerHTML = ALL_CATEGORIES.map(c => `
-        <div class="history-list-item" onclick="selectPostCategory('${c}')">
-          <span>${c === RESTRICTED_CAT ? '🔒 18+ / Restricted (' + c + ')' : c}</span>
-          <span>✓</span>
-        </div>
-      `).join('');
+/* ================= 2. STICKY HORIZONTAL VIDEO PLAYER ================= */
+.sticky-player-bar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 150;
+  background: #000;
+  border-bottom: 1px solid var(--border-color);
+  display: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+}
 
-      const filtList = document.getElementById('filterOptionsList');
-      filtList.innerHTML = [`<div class="history-list-item" onclick="setVideoFilter('ALL')"><span>All Categories</span><span>•</span></div>`]
-        .concat(ALL_CATEGORIES.map(c => `
-          <div class="history-list-item" onclick="setVideoFilter('${c}')">
-            <span>${c === RESTRICTED_CAT ? '🔒 ' + c : c}</span>
-            <span>→</span>
-          </div>
-        `)).join('');
-    }
+.player-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  position: relative;
+}
 
-    function selectPostCategory(cat) {
-      selectedPostCategory = cat;
-      document.getElementById('selectedCatLabel').textContent = cat === RESTRICTED_CAT ? `🔒 ${cat} (Restricted)` : cat;
-      closePopup('catPickerModal');
-    }
+.video-wrapper {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  background: #000;
+  overflow: hidden;
+}
 
-    function setVideoFilter(cat) {
-      filterVideoCategory = cat;
-      closePopup('vidFilterModal');
-      renderAdminVideos();
-    }
+.video-wrapper iframe,
+.video-wrapper video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
 
-    // Long-Click (Hold) Sensitive Upload Button
-    (function setupLongPressUpload() {
-      const btn = document.getElementById('longPressUploadBtn');
-      let holdTimer = null;
-      const startHold = () => {
-        holdTimer = setTimeout(() => {
-          document.getElementById('uploadStep1').style.display = 'block';
-          document.getElementById('uploadStep2').style.display = 'none';
-          document.getElementById('uploadPanelBody').style.display = 'none';
-          openPopup('sensitiveUploadModal');
-        }, 650);
-      };
-      const cancelHold = () => clearTimeout(holdTimer);
-      btn.addEventListener('pointerdown', startHold);
-      btn.addEventListener('pointerup', cancelHold);
-      btn.addEventListener('pointerleave', cancelHold);
-      btn.addEventListener('click', () => showAdmToast('Upload panel kholne ke liye button ko 1 second dabaye rakhein'));
-    })();
+.close-player-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 160;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-    function advanceUploadConfirm() {
-      document.getElementById('uploadStep1').style.display = 'none';
-      document.getElementById('uploadStep2').style.display = 'block';
-    }
+/* ================= 3. VIDEO DETAILS & COMMENTS ================= */
+.player-details-section {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 12px 14px 6px;
+  display: none;
+}
 
-    function unlockDirectUploader() {
-      document.getElementById('uploadStep2').style.display = 'none';
-      document.getElementById('uploadPanelBody').style.display = 'block';
-    }
+.player-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 10px;
+}
 
-    // Auth Check
-    async function verifyAdmin() {
-      const { data: { session } } = await db.auth.getSession();
-      if (!session?.user) {
-        document.getElementById('admGateStatus').textContent = 'Admin Studio kholne ke liye Log In karein:';
-        document.getElementById('admLoginForm').style.display = 'block';
-        return;
-      }
-      const { data: adm } = await db.from('admins').select('email').eq('email', session.user.email).maybeSingle();
-      if (!adm) {
-        document.getElementById('admGateStatus').textContent = '⛔ Access Denied: Yeh account Admin list mein nahi hai.';
-        document.getElementById('admLogoutBtn').style.display = 'inline-flex';
-        return;
-      }
-      isVerifiedAdmin = true;
-      document.getElementById('admGateBox').style.display = 'none';
-      document.getElementById('admDashboard').style.display = 'block';
-      document.getElementById('admLogoutBtn').style.display = 'inline-flex';
-      loadAdminVideos();
-      loadAdminComments();
-    }
+#now-playing {
+  margin: 0 0 5px;
+  font-size: 16px;
+  line-height: 1.3;
+}
 
-    document.getElementById('admLoginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const { error } = await db.auth.signInWithPassword({
-        email: document.getElementById('admEmail').value.trim(),
-        password: document.getElementById('admPassword').value
-      });
-      if (error) return alert(error.message);
-      verifyAdmin();
-    });
+.meta-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
 
-    async function adminLogout() {
-      await db.auth.signOut();
-      window.location.reload();
-    }
+.source-badge {
+  background: var(--bg-card);
+  color: #cbd5e1;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
 
-    // Post Confirmation Modal & Submit
-    function openPostConfirmModal() {
-      const title = document.getElementById('postTitleInput').value.trim();
-      const url = document.getElementById('postVideoUrlInput').value.trim();
-      if (!title || !url) return alert('Title aur Video Link dono bharein.');
-      document.getElementById('confirmModalTitle').textContent = editingId ? 'Confirm Video Update' : 'Confirm New Post';
-      document.getElementById('confCatText').textContent = selectedPostCategory;
-      openPopup('postConfirmModal');
-    }
+.player-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 
-    function resetPostForm() {
-      editingId = null;
-      document.getElementById('postTitleInput').value = '';
-      document.getElementById('postVideoUrlInput').value = '';
-      document.getElementById('postThumbUrlInput').value = '';
-      document.getElementById('editModeIndicator').textContent = '< >';
-      selectPostCategory('Shorts / Reels');
-    }
+.action-pill {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
 
-    async function submitFinalPost() {
-      if (!isVerifiedAdmin) return;
-      const title = document.getElementById('postTitleInput').value.trim();
-      const videoUrl = document.getElementById('postVideoUrlInput').value.trim();
-      let thumbUrl = document.getElementById('postThumbUrlInput').value.trim();
+.action-pill.liked {
+  background: rgba(255, 71, 87, 0.18);
+  border-color: var(--accent);
+  color: var(--accent);
+}
 
-      if (!thumbUrl && window.LinkStreamPlayer) {
-        const parsed = LinkStreamPlayer.parseVideoSource(videoUrl);
-        if (parsed && parsed.autoThumb) thumbUrl = parsed.autoThumb;
-      }
+.fallback-link {
+  color: #70a1ff;
+}
 
-      const payload = {
-        title,
-        video_url: videoUrl,
-        thumbnail_url: thumbUrl,
-        category: selectedPostCategory,
-        is_restricted: selectedPostCategory === RESTRICTED_CAT
-      };
+.yt-comment-trigger {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
 
-      const btn = document.getElementById('finalConfirmPostBtn');
-      btn.disabled = true;
+.yt-comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
 
-      const { error } = editingId
-        ? await db.from('videos').update(payload).eq('id', editingId)
-        : await db.from('videos').insert([payload]);
+.yt-comment-title {
+  font-size: 13px;
+  font-weight: 700;
+}
 
-      btn.disabled = false;
-      if (error) return alert(error.message);
+.yt-comment-toggle-icon {
+  font-size: 11px;
+  color: var(--text-muted);
+}
 
-      closePopup('postConfirmModal');
-      showAdmToast(editingId ? 'Video Updated ✓' : 'Video Posted ✓');
-      resetPostForm();
-      loadAdminVideos();
-    }
+.yt-comment-preview {
+  font-size: 12px;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-    // Manage Videos + Thumbnail Touch Video Preview Popup
-    async function loadAdminVideos() {
-      const { data, error } = await db.from('videos').select('*').order('created_at', { ascending: false });
-      if (error) return;
-      allAdminVideos = data || [];
-      renderAdminVideos();
-    }
+.comments-drawer {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 12px;
+  display: none;
+}
 
-    function renderAdminVideos() {
-      const q = (document.getElementById('admVidSearchInput')?.value || '').trim().toLowerCase();
-      const filtered = allAdminVideos.filter(v => {
-        const isRes = Boolean(v.is_restricted) || v.category === RESTRICTED_CAT;
-        const effectiveCat = isRes ? RESTRICTED_CAT : v.category;
-        const matchCat = filterVideoCategory === 'ALL' || effectiveCat === filterVideoCategory;
-        const matchQ = !q || (v.title || '').toLowerCase().includes(q) || (v.category || '').toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
+.comments-drawer.reels-modal {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 460px;
+  z-index: 400;
+  margin: 0;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.9);
+}
 
-      document.getElementById('admVideoCount').textContent = filtered.length;
-      const listEl = document.getElementById('admVideosList');
-      if (!filtered.length) {
-        listEl.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">Koi video nahi mila.</p>`;
-        return;
-      }
+.drawer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
 
-      listEl.innerHTML = filtered.map(v => {
-        const thumb = v.thumbnail_url || (window.LinkStreamPlayer?.parseVideoSource?.(v.video_url)?.autoThumb) || 'Logo.png';
-        const isRes = Boolean(v.is_restricted) || v.category === RESTRICTED_CAT;
-        return `
-          <div class="adm-video-row">
-            <div class="adm-thumb-btn" onclick="openVideoInspect('${v.id}')" title="Touch to preview video & details">
-              <img src="${escapeHtml(thumb)}" alt="" onerror="this.src='Logo.png'">
-            </div>
-            <div class="adm-row-mid">
-              <div class="adm-row-title">${escapeHtml(v.title)}</div>
-              <div class="adm-row-sub">
-                <span>@Admin <span class="verified-tick red-tick">✓</span></span>
-                <span>• ${isRes ? '🔒 ' + RESTRICTED_CAT : escapeHtml(v.category)}</span>
-              </div>
-            </div>
-            <div class="adm-row-actions">
-              <button type="button" class="adm-mini-icon" onclick="startEditRow('${v.id}')" title="Edit">✏️</button>
-              <button type="button" class="adm-mini-icon" style="color:#ff6b81;" onclick="deleteVideoRow('${v.id}')" title="Delete">🗑️</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
+.drawer-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+}
 
-    function openVideoInspect(videoId) {
-      const v = allAdminVideos.find(x => String(x.id) === String(videoId));
-      if (!v) return;
-      document.getElementById('inspectTitle').textContent = v.title;
-      const slot = document.getElementById('inspectPlayerSlot');
-      slot.innerHTML = '';
+.comment-signin-prompt {
+  background: var(--bg-card);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  text-align: center;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
 
-      if (window.LinkStreamPlayer && typeof LinkStreamPlayer.parseVideoSource === 'function') {
-        const parsed = LinkStreamPlayer.parseVideoSource(v.video_url);
-        if (parsed.embedUrl) {
-          slot.innerHTML = `<iframe src="${parsed.embedUrl}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-        } else {
-          slot.innerHTML = `<video src="${escapeHtml(v.video_url)}" controls autoplay playsinline></video>`;
-        }
-      }
+.comment-signin-prompt button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 8px;
+}
 
-      document.getElementById('inspectMetaDetails').innerHTML = `
-        <strong>Category:</strong> ${escapeHtml(v.category)} ${v.is_restricted ? '(Restricted)' : ''}<br>
-        <strong>Views:</strong> ${v.views || 0} • <strong>Likes:</strong> ${v.likes || 0}<br>
-        <strong>URL:</strong> <a href="${escapeHtml(v.video_url)}" target="_blank" style="color:#70a1ff; word-break:break-all;">${escapeHtml(v.video_url)}</a>
-      `;
-      openPopup('videoInspectModal');
-    }
+.comment-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
 
-    function closeVideoInspect() {
-      document.getElementById('inspectPlayerSlot').innerHTML = '';
-      closePopup('videoInspectModal');
-    }
+.comment-form input {
+  flex: 1;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  color: #fff;
+  font-size: 13px;
+  outline: none;
+}
 
-    function startEditRow(videoId) {
-      const v = allAdminVideos.find(x => String(x.id) === String(videoId));
-      if (!v) return;
-      editingId = v.id;
-      document.getElementById('postTitleInput').value = v.title || '';
-      document.getElementById('postVideoUrlInput').value = v.video_url || '';
-      document.getElementById('postThumbUrlInput').value = v.thumbnail_url || '';
-      document.getElementById('editModeIndicator').textContent = 'EDITING';
-      selectPostCategory((v.is_restricted || v.category === RESTRICTED_CAT) ? RESTRICTED_CAT : (v.category || 'Shorts / Reels'));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+.comment-form button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
 
-    async function deleteVideoRow(id) {
-      if (!confirm('Kya aap is video ko delete karna chahte hain?')) return;
-      const { error } = await db.from('videos').delete().eq('id', id);
-      if (error) return alert(error.message);
-      showAdmToast('Deleted');
-      loadAdminVideos();
-    }
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
 
-    // Manage Comments Panel
-    async function loadAdminComments() {
-      const { data, error } = await db
-        .from('comments')
-        .select('id, author_name, comment_text, created_at, videos(title)')
-        .order('created_at', { ascending: false });
-      if (error) return;
-      allAdminComments = data || [];
-      renderAdminComments();
-    }
+.comment-item {
+  background: var(--bg-card);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+}
 
-    function renderAdminComments() {
-      const q = (document.getElementById('admComSearchInput')?.value || '').trim().toLowerCase();
-      const filtered = allAdminComments.filter(c =>
-        !q || (c.comment_text || '').toLowerCase().includes(q) || (c.author_name || '').toLowerCase().includes(q)
-      );
-      document.getElementById('admCommentCount').textContent = filtered.length;
-      const listEl = document.getElementById('admCommentsList');
-      if (!filtered.length) {
-        listEl.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">Koi comment nahi mila.</p>`;
-        return;
-      }
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
 
-      listEl.innerHTML = filtered.map(c => {
-        const dateStr = new Date(c.created_at).toLocaleDateString('en-GB');
-        return `
-          <div class="adm-comment-row">
-            <div style="flex:1; min-width:0;">
-              <div style="font-size:11px; color:var(--text-muted);">
-                <strong style="color:var(--accent-hover);">@${escapeHtml(c.author_name)}</strong> • ${dateStr}
-              </div>
-              <div style="font-size:13px; margin-top:3px; word-break:break-word;">${escapeHtml(c.comment_text)}</div>
-            </div>
-            <button type="button" class="adm-mini-icon" style="color:#ff6b81;" onclick="deleteCommentRow('${c.id}')">🗑️</button>
-          </div>
-        `;
-      }).join('');
-    }
+.comment-author {
+  font-weight: 700;
+  color: var(--accent-hover);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
 
-    async function deleteCommentRow(id) {
-      if (!confirm('Comment delete karein?')) return;
-      const { error } = await db.from('comments').delete().eq('id', id);
-      if (!error) loadAdminComments();
-    }
+.comment-del-btn {
+  background: none;
+  border: none;
+  color: var(--accent-hover);
+  font-size: 11px;
+  cursor: pointer;
+}
 
-    // Tap to Expand Manage Videos / Comments for Full Page
-    function toggleFullPageSection(which) {
-      const vidCard = document.getElementById('manageVideosCard');
-      const comCard = document.getElementById('manageCommentsCard');
-      const postCard = document.getElementById('makePostCard');
-      const vidList = document.getElementById('admVideosList');
-      const comList = document.getElementById('admCommentsList');
+.comment-body {
+  margin: 0;
+  font-size: 13px;
+  color: #e6e6eb;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
 
-      if (which === 'videos') {
-        const expanding = !vidList.classList.contains('full-page');
-        vidList.classList.toggle('full-page', expanding);
-        comCard.style.display = expanding ? 'none' : 'block';
-        postCard.style.display = expanding ? 'none' : 'block';
-      } else {
-        const expanding = !comList.classList.contains('full-page');
-        comList.classList.toggle('full-page', expanding);
-        vidCard.style.display = expanding ? 'none' : 'block';
-        postCard.style.display = expanding ? 'none' : 'block';
-      }
-    }
+/* ================= 4. CATEGORY SELECTION AREA ================= */
+.filter-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 10px 14px 4px;
+}
 
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+.category-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
 
-    initCategoryPopups();
-    verifyAdmin();
-  </script>
-</body>
-</html>
+.category-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-btn {
+  flex: 0 0 auto;
+  background: var(--bg-card);
+  color: #d1d5db;
+  border: 1px solid var(--border-color);
+  padding: 7px 15px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab-btn.active {
+  background: var(--text-main);
+  color: var(--bg-main);
+  border-color: var(--text-main);
+}
+
+/* ================= 5. SHORTS SHELF (9:16, NOT FIXED) ================= */
+.yt-shorts-shelf {
+  max-width: 1100px;
+  margin: 10px auto 6px;
+  padding: 0 14px;
+}
+
+.yt-shelf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.yt-shelf-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.yt-shorts-icon {
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.yt-shelf-viewall {
+  background: transparent;
+  color: var(--accent-hover);
+  border: none;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.yt-shorts-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+.yt-shorts-row::-webkit-scrollbar {
+  display: none;
+}
+
+.yt-short-card {
+  flex: 0 0 136px;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.yt-short-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.yt-short-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.45) 0%,
+    rgba(0, 0, 0, 0) 32%,
+    rgba(0, 0, 0, 0.25) 55%,
+    rgba(0, 0, 0, 0.9) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px;
+}
+
+.card-source-tag {
+  align-self: flex-start;
+  background: var(--badge-dark);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+}
+
+.card-user-tag {
+  align-self: flex-start;
+  background: var(--badge-dark);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f1f5f9;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yt-short-card-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.yt-short-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.yt-short-card-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #d1d5db;
+}
+
+/* ================= 6. OTHER CATEGORIES VIDEO FEED ================= */
+.container {
+  max-width: 1100px;
+  margin: 10px auto 20px;
+  padding: 0 12px;
+}
+
+#loading {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 24px 0;
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+}
+
+.card-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0a0b0f;
+  overflow: hidden;
+}
+
+.card-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-thumb-wrap .card-user-tag {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 2;
+}
+
+.card-thumb-wrap .card-source-tag {
+  position: absolute;
+  bottom: 9px;
+  left: 9px;
+  z-index: 2;
+}
+
+.card-body {
+  padding: 11px 12px 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-stats {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.load-more-wrap {
+  text-align: center;
+  margin-top: 18px;
+}
+
+.load-more-btn {
+  background: var(--bg-card);
+  color: #fff;
+  border: 1px solid var(--border-color);
+  padding: 10px 22px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: none;
+}
+
+/* ================= 7. DMs & SETTINGS VIEWS ================= */
+.panel-card {
+  max-width: 720px;
+  margin: 14px auto;
+  padding: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.panel-card h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  margin-bottom: 10px;
+}
+
+.settings-row p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ================= 8. FULL-SCREEN VERTICAL REELS ================= */
+.reels-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 300;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+}
+
+.reels-top-bar {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 460px;
+  z-index: 320;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+}
+
+.reels-exit-btn {
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reels-feed {
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  background: #0a0a0a;
+}
+
+.reels-feed::-webkit-scrollbar {
+  display: none;
+}
+
+.reel-slide {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.reel-media-slot {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ls-player-frame,
+.ls-player-video {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+  display: block;
+}
+
+.yt-shorts-rail {
+  position: absolute;
+  right: 12px;
+  bottom: 28px;
+  z-index: 315;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.yt-short-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.yt-short-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(24, 24, 30, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.yt-short-btn.liked {
+  background: rgba(255, 71, 87, 0.34);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.yt-shorts-bottom {
+  position: absolute;
+  left: 0;
+  right: 72px;
+  bottom: 0;
+  z-index: 312;
+  padding: 38px 16px 24px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+  pointer-events: none;
+}
+
+.yt-short-channel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.yt-short-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.yt-short-tag {
+  background: rgba(255, 255, 255, 0.18);
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+
+.yt-short-title {
+  font-size: 14px;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+
+.yt-short-views {
+  font-size: 11px;
+  color: #bbb;
+}
+
+.ls-external-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 10px;
+  background: radial-gradient(circle at top, #1f2235, #0f0f13);
+}
+
+.ls-external-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 71, 87, 0.2);
+  color: var(--accent-hover);
+}
+
+.ls-external-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+/* ================= 9. ACCOUNT SIDE DRAWER (account.js) ================= */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 450;
+  display: none;
+}
+
+.side-drawer {
+  position: fixed;
+  top: 0;
+  right: -420px;
+  width: 100%;
+  max-width: 380px;
+  height: 100dvh;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-color);
+  z-index: 500;
+  transition: right 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.side-drawer.open {
+  right: 0;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.drawer-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.drawer-close-btn {
+  background: var(--bg-card);
+  border: none;
+  color: #ccc;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.drawer-body {
+  padding: 18px;
+  flex: 1;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  background: var(--bg-card);
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.auth-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+}
+
+.auth-tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-google-oauth {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: #ffffff;
+  color: #111827;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.divider-line {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 12px 0;
+}
+
+.drawer-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.drawer-input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  color: #fff;
+  font-size: 13px;
+  outline: none;
+}
+
+.drawer-primary-btn {
+  width: 100%;
+  padding: 10px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.drawer-secondary-btn {
+  width: 100%;
+  padding: 9px;
+  background: var(--bg-card);
+  color: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.drawer-msg {
+  font-size: 12px;
+  text-align: center;
+  margin-top: 10px;
+  min-height: 16px;
+}
+
+.drawer-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 18px 0 14px;
+}
+
+.ac-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-card);
+  padding: 12px;
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+}
+
+.ac-avatar-lg {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.ac-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ac-handle {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ================= 10. BOTTOM FIXED NAVIGATION BAR ================= */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 220;
+  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border-color);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.bottom-nav-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.bottom-nav-btn svg {
+  width: 21px;
+  height: 21px;
+}
+
+.bottom-nav-btn.active {
+  color: var(--text-main);
+}
+
+.bottom-nav-btn.active svg {
+  stroke: var(--accent);
+}
+
+/* ================= 11. TOAST & RESPONSIVE GRID ================= */
+.toast {
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--success);
+  color: #000;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 600;
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .yt-short-card {
+    flex: 0 0 160px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* =========================================================
+   12. UPGRADES: LIGHT/AUTO THEME, RED/BLUE TICKS, EXPLORE,
+       SKETCH SETTINGS, PROFILE, DASHBOARD & ADMIN POPUPS
+   ========================================================= */
+:root[data-theme="light"] {
+  --bg-main: #f4f6fb;
+  --bg-surface: #ffffff;
+  --bg-card: #eef2f8;
+  --bg-input: #e5eaf3;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --border-color: rgba(15, 23, 42, 0.12);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --badge-dark: rgba(15, 23, 42, 0.82);
+}
+
+[data-theme="light"] .comment-form input,
+[data-theme="light"] .drawer-input,
+[data-theme="light"] .load-more-btn,
+[data-theme="light"] .drawer-secondary-btn {
+  color: var(--text-main);
+}
+
+[data-theme="light"] .comment-body,
+[data-theme="light"] .yt-comment-preview,
+[data-theme="light"] .tab-btn {
+  color: #1e293b;
+}
+
+[data-theme="light"] .tab-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.verified-tick.red-tick {
+  background: #ff2a55;
+  color: #ffffff;
+}
+
+.verified-tick.blue-tick {
+  background: #1d9bf0;
+  color: #ffffff;
+}
+
+.tab-btn.restricted-tab {
+  border-color: rgba(255, 42, 85, 0.45);
+  color: #ff6b81;
+}
+
+.tab-btn.restricted-tab.active {
+  background: #ff2a55;
+  color: #fff;
+  border-color: #ff2a55;
+}
+
+/* Shared Modals */
+.ls-overlay-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 550;
+  background: rgba(0, 0, 0, 0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ls-overlay-modal.open {
+  display: flex;
+}
+
+.ls-modal-box {
+  width: 100%;
+  max-width: 440px;
+  max-height: 86dvh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  color: var(--text-main);
+}
+
+.ls-confirm-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ls-confirm-row button {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--radius-pill);
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Sketch Settings, Profile, Dashboard & Explore Shared Cards */
+.page-shell {
+  max-width: 760px;
+  margin: 12px auto 24px;
+  padding: 0 12px;
+}
+
+.theme-pill-group {
+  display: inline-flex;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 3px;
+}
+
+.theme-choice-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.theme-choice-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.profile-photo-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 2px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 800;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.profile-photo-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.follow-stats-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.follow-stat-box {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.follow-stat-box strong {
+  display: block;
+  font-size: 16px;
+}
+
+.follow-stat-box span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.history-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--text-main);
+}
+
+.history-count-badge {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.social-dash-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-color);
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.social-dash-fill {
+  height: 100%;
+  background: var(--accent);
+}
