@@ -1,618 +1,717 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Link_Stream - Admin Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title> 🔗 </title>
+  <link rel="icon" type="image/png" href="Logo.png">
+  <link rel="stylesheet" href="style.css?v=6">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f0f0f; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 30px 15px; margin: 0; }
-    .box { background: #18181b; border: 1px solid #26262a; padding: 25px; border-radius: 12px; width: 100%; max-width: 580px; margin-bottom: 20px; box-sizing: border-box; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; }
-    h2 { margin: 0; color: #ff4757; font-size: 20px; }
-    h3 { margin: 0 0 12px; font-size: 16px; color: #eee; }
-    label { display: block; margin: 12px 0 5px; font-size: 14px; color: #ccc; }
-    .hint { font-size: 12px; color: #888; font-weight: normal; }
-    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #333; background: #222226; color: #fff; box-sizing: border-box; outline: none; }
-    input:focus, select:focus { border-color: #ff4757; }
-    
-    .form-actions { display: flex; gap: 10px; margin-top: 18px; }
-    button { width: 100%; padding: 12px; background: #ff4757; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
-    button:hover { background: #ff6b81; }
-    button:disabled { background: #555; cursor: not-allowed; }
-    .cancel-edit-btn { background: #2c2c32; color: #ddd; width: auto; padding: 12px 18px; display: none; }
-    .cancel-edit-btn:hover { background: #3e3e46; }
-
-    .logout-btn { width: auto; margin: 0; padding: 6px 12px; background: #2c2c32; font-size: 13px; }
-    .logout-btn:hover { background: #3e3e46; }
-    .nav-link { display: block; text-align: center; margin-top: 15px; color: #70a1ff; text-decoration: none; font-size: 14px; }
-    .msg { margin-top: 12px; text-align: center; font-size: 14px; }
-    .hidden { display: none; }
-
-    .denied-box { text-align: center; border-color: #ff475755; }
-    .denied-box h2 { color: #ff6b81; margin-bottom: 10px; }
-    .denied-box p { color: #bbb; font-size: 14px; line-height: 1.5; }
-    
-    .preview-box { margin-top: 10px; display: none; text-align: center; background: #121215; padding: 10px; border-radius: 8px; border: 1px dashed #333; }
-    .preview-box img { max-width: 100%; max-height: 160px; border-radius: 6px; display: block; margin: 0 auto; }
-    .preview-box span { display: block; font-size: 12px; color: #2ed573; margin-top: 6px; }
-
-    /* Search & Category Filter Toolbar */
-    .filter-toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .filter-toolbar input { flex: 1; min-width: 180px; }
-    .filter-toolbar select { width: auto; min-width: 150px; }
-
-    /* Videos & Comments Lists */
-    .scroll-list { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .video-item { display: flex; justify-content: space-between; align-items: center; background: #222226; padding: 10px 12px; border-radius: 8px; gap: 8px; flex-wrap: wrap; }
-    .video-item span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 160px; }
-    .item-btns { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
-    .quick-cat-select { width: auto; padding: 5px 8px; font-size: 12px; border-radius: 6px; }
-    .edit-btn { width: auto; margin: 0; padding: 6px 11px; background: #2980b9; font-size: 12px; }
-    .edit-btn:hover { background: #3498db; }
-    .del-btn { width: auto; margin: 0; padding: 6px 11px; background: #c0392b; font-size: 12px; }
-    .del-btn:hover { background: #e74c3c; }
-
-    .comment-mod-item { background: #222226; padding: 12px; border-radius: 8px; border-left: 3px solid #ff4757; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .comment-mod-info { flex: 1; min-width: 0; }
-    .comment-mod-meta { font-size: 12px; color: #aaa; margin-bottom: 4px; }
-    .comment-mod-author { color: #ff6b81; font-weight: bold; }
-    .comment-mod-video { color: #70a1ff; font-style: italic; }
-    .comment-mod-text { margin: 0; font-size: 13px; color: #e5e5e5; word-break: break-word; white-space: pre-wrap; }
-    .refresh-btn { width: auto; margin: 0; padding: 5px 10px; background: #2c2c32; font-size: 12px; }
+    body { padding-bottom: 28px; }
+    .adm-shell { max-width: 620px; margin: 12px auto; padding: 0 12px; }
+    .adm-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .adm-cat-trigger {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .adm-post-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .adm-code-pill {
+      padding: 9px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .adm-nav-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .adm-upload-hold-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .adm-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .adm-panel-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .adm-count-chip {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+    .adm-tool-icons {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .adm-video-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+    }
+    .adm-thumb-btn {
+      width: 64px;
+      height: 44px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+      flex-shrink: 0;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid var(--border-color);
+    }
+    .adm-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .adm-row-mid {
+      flex: 1;
+      min-width: 0;
+    }
+    .adm-row-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .adm-row-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .adm-row-actions {
+      display: inline-flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .adm-mini-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .adm-scroll-area {
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .adm-scroll-area.full-page {
+      max-height: none;
+    }
+    .adm-comment-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
 
-  <!-- 0. VERIFYING STATE -->
-  <div class="box" id="checkingSection" style="text-align:center;">
-    <p style="color:#aaa; margin:10px 0;">Checking admin access...</p>
+  <!-- Top Fixed Identity Bar -->
+  <header class="top-header">
+    <div class="header-main">
+      <a href="index.html" class="brand-logo">
+        <img src="Logo.png" alt="Link_Stream">
+        <span class="brand-title">Link_Stream <span class="verified-tick red-tick">Admin ✓</span></span>
+      </a>
+      <button type="button" class="action-pill" id="admLogoutBtn" style="display:none;" onclick="adminLogout()">Log Out</button>
+    </div>
+  </header>
+
+  <!-- Checking / Login Gate -->
+  <div class="adm-shell" id="admGateBox">
+    <div class="adm-card" style="text-align:center;">
+      <p id="admGateStatus" style="color:var(--text-muted); margin:10px 0;">Checking Admin access...</p>
+      <form id="admLoginForm" style="display:none; text-align:left; margin-top:12px;">
+        <label class="drawer-label">Admin Email</label>
+        <input type="email" class="drawer-input" id="admEmail" required>
+        <label class="drawer-label">Password</label>
+        <input type="password" class="drawer-input" id="admPassword" required>
+        <button type="submit" class="drawer-primary-btn">Log In to Admin</button>
+      </form>
+      <a href="index.html" class="action-pill" style="margin-top:12px;">← Back to Home</a>
+    </div>
   </div>
 
-  <!-- 1. LOGIN BOX -->
-  <div class="box hidden" id="loginSection">
-    <h2>Link_Stream Admin Login</h2>
-    <form id="loginForm">
-      <label>Admin Email</label>
-      <input type="email" id="email" placeholder="admin@example.com" required>
+  <!-- Main Mobile Admin Interface (Sketch Layout) -->
+  <main class="adm-shell" id="admDashboard" style="display:none;">
 
-      <label>Password</label>
-      <input type="password" id="password" placeholder="••••••••" required>
+    <!-- 1. Make Post Bar -->
+    <section class="adm-card" id="makePostCard">
+      <button type="button" class="adm-cat-trigger" onclick="openPopup('catPickerModal')">
+        <span>Select Category: <strong id="selectedCatLabel" style="color:var(--accent);">Shorts / Reels</strong></span>
+        <span>▼</span>
+      </button>
 
-      <button type="submit" id="loginBtn" style="margin-top:18px;">Login</button>
-    </form>
-    <div id="loginMsg" class="msg"></div>
-    <a href="index.html" class="nav-link">← Link_Stream Home</a>
-  </div>
+      <input type="text" class="drawer-input" id="postTitleInput" placeholder="Title........" required>
+      <input type="url" class="drawer-input" id="postVideoUrlInput" placeholder="Video link (YouTube, Shorts, Reels, MP4, Drive)...">
+      <input type="url" class="drawer-input" id="postThumbUrlInput" placeholder="Thumbnail link (Optional — auto-detect supported)...">
 
-  <!-- 2. ACCESS DENIED BOX -->
-  <div class="box denied-box hidden" id="deniedSection">
-    <h2>Access Denied</h2>
-    <p>Aapka account (<strong id="deniedUserEmail" style="color:#fff;"></strong>) admin list mein nahi hai. Sirf authorized admin hi videos post, edit ya delete kar sakte hain.</p>
-    <button type="button" id="deniedLogoutBtn" style="background:#2c2c32; margin-top:15px;">Logout & Switch Account</button>
-    <a href="index.html" class="nav-link">← Link_Stream Home Par Wapas Jayein</a>
-  </div>
+      <div class="adm-post-bar">
+        <button type="button" class="drawer-secondary-btn" onclick="resetPostForm()">Cancel</button>
+        <div class="adm-code-pill" id="editModeIndicator">&lt; &gt;</div>
+        <button type="button" class="drawer-primary-btn" onclick="openPostConfirmModal()">Post</button>
+      </div>
+    </section>
 
-  <!-- 3. ADMIN DASHBOARD -->
-  <div class="box hidden" id="adminSection">
-    <div class="top-bar">
-      <h2 id="formHeading">+ Post New Video</h2>
-      <button class="logout-btn" id="logoutBtn">Logout</button>
+    <!-- 2. Navigation Bar (Back + Long-Click Sensitive Upload) -->
+    <div class="adm-nav-strip">
+      <a href="index.html" class="drawer-secondary-btn" style="text-align:center; text-decoration:none;">← Back</a>
+      <button type="button" class="drawer-primary-btn adm-upload-hold-btn" id="longPressUploadBtn" title="Long press (hold) to open Upload panel">
+        ⬆ Upload (Hold)
+      </button>
     </div>
 
-    <form id="videoForm">
-      <label>Video Title</label>
-      <input type="text" id="title" placeholder="Jaise: Episode 1 ya Cool Reel" required>
-
-      <label>Video URL <span class="hint">(YouTube, Instagram Reel, Facebook, Pinterest, Drive, .mp4)</span></label>
-      <input type="url" id="video_url" placeholder="https://..." required>
-
-      <label>Thumbnail Image URL <span class="hint">(Optional - khali chhodne par auto-thumbnail lagega)</span></label>
-      <input type="url" id="thumbnail_url" placeholder="https://...">
-
-      <div class="preview-box" id="thumbPreviewBox">
-        <img id="thumbPreviewImg" src="" alt="Thumbnail Preview">
-        <span id="thumbPreviewLabel">Auto-Thumbnail Detected</span>
+    <!-- 3. Manage Videos Panel -->
+    <section class="adm-card" id="manageVideosCard">
+      <div class="adm-panel-head">
+        <div class="adm-panel-title" onclick="toggleFullPageSection('videos')" title="Tap for full page">
+          <span>Manage videos</span>
+          <span class="adm-count-chip" id="admVideoCount">0</span>
+          <span style="font-size:11px; color:var(--text-muted);" id="vidExpandHint">⤢</span>
+        </div>
+        <div class="adm-tool-icons">
+          <button type="button" class="header-icon-btn" onclick="toggleInlineBar('admVidSearchBox')" aria-label="Search videos">🔍</button>
+          <button type="button" class="header-icon-btn" onclick="openPopup('vidFilterModal')" aria-label="Filter categories">⏳</button>
+        </div>
       </div>
 
-      <label>Category <span class="hint">("Category" chunnay par video All se alag Restricted tab mein jayega)</span></label>
-      <select id="category">
-        <option value="Shorts / Reels">Shorts / Reels</option>
-        <option value="Music">Music</option>
-        <option value="Anime">Anime</option>
-        <option value="Movies">Movies</option>
-        <option value="Gaming">Gaming</option>
-        <option value="Category">🔒 Category (Restricted / All se Alag)</option>
-      </select>
-
-      <div class="form-actions">
-        <button type="submit" id="submitBtn">Post Video</button>
-        <button type="button" class="cancel-edit-btn" id="cancelEditBtn">Cancel</button>
+      <div id="admVidSearchBox" style="display:none; margin-bottom:10px;">
+        <input type="search" class="drawer-input" id="admVidSearchInput" placeholder="Search videos by title or @user..." style="margin-bottom:0;" oninput="renderAdminVideos()">
       </div>
-    </form>
 
-    <div id="status" class="msg"></div>
-    <a href="index.html" class="nav-link">← Link_Stream Home</a>
+      <div class="adm-scroll-area" id="admVideosList">Loading videos...</div>
+    </section>
 
-    <hr style="border-color: #2c2c32; margin: 25px 0 18px;">
+    <!-- 4. Manage Comments Panel -->
+    <section class="adm-card" id="manageCommentsCard">
+      <div class="adm-panel-head">
+        <div class="adm-panel-title" onclick="toggleFullPageSection('comments')" title="Tap for full page">
+          <span>Manage comment</span>
+          <span class="adm-count-chip" id="admCommentCount">0</span>
+          <span style="font-size:11px; color:var(--text-muted);" id="comExpandHint">⤢</span>
+        </div>
+        <div class="adm-tool-icons">
+          <button type="button" class="header-icon-btn" onclick="toggleInlineBar('admComSearchBox')" aria-label="Search comments">🔍</button>
+          <button type="button" class="header-icon-btn" onclick="loadAdminComments()" aria-label="Refresh comments">↻</button>
+        </div>
+      </div>
 
-    <!-- Normal Videos Search & Category Filter System -->
-    <div class="top-bar" style="margin-bottom: 10px;">
-      <h3 style="margin: 0;">Normal Videos (<span id="videoCount">0</span>)</h3>
-      <button class="refresh-btn" type="button" onclick="loadAdminVideos()">↻ Refresh</button>
+      <div id="admComSearchBox" style="display:none; margin-bottom:10px;">
+        <input type="search" class="drawer-input" id="admComSearchInput" placeholder="Search comments or @username..." style="margin-bottom:0;" oninput="renderAdminComments()">
+      </div>
+
+      <div class="adm-scroll-area" id="admCommentsList">Loading comments...</div>
+    </section>
+  </main>
+
+  <!-- POPUP 1: Select Category Popup (Close outside or X) -->
+  <div class="ls-overlay-modal" id="catPickerModal" onclick="if(event.target===this) closePopup('catPickerModal')">
+    <div class="ls-modal-box">
+      <div class="drawer-top">
+        <span>Select Category</span>
+        <button type="button" class="drawer-close" onclick="closePopup('catPickerModal')">✕</button>
+      </div>
+      <div id="catOptionsList"></div>
     </div>
-    <div class="filter-toolbar">
-      <input type="search" id="adminNormalSearch" placeholder="Title ya URL se normal video dhoondhein...">
-      <select id="adminNormalCatFilter">
-        <option value="ALL">All Normal Categories</option>
-        <option value="Shorts / Reels">Shorts / Reels</option>
-        <option value="Music">Music</option>
-        <option value="Anime">Anime</option>
-        <option value="Movies">Movies</option>
-        <option value="Gaming">Gaming</option>
-      </select>
-    </div>
-    <div class="scroll-list" id="adminVideoList">Loading...</div>
-
-    <hr style="border-color: #ff2a5555; margin: 25px 0 18px;">
-
-    <!-- Separate Restricted Category Videos System -->
-    <div class="top-bar" style="margin-bottom: 10px;">
-      <h3 style="margin: 0; color:#ff6b81;">🔒 Restricted Category Videos (<span id="restrictedCount">0</span>)</h3>
-      <button class="refresh-btn" type="button" onclick="loadAdminVideos()">↻ Refresh</button>
-    </div>
-    <p class="hint" style="margin-bottom:10px;">Yeh videos Home ke "All" tab mein nahi aate aur keval confirmation popup ("हाँ") ke baad khulte hain.</p>
-    <div class="filter-toolbar">
-      <input type="search" id="adminRestrictedSearch" placeholder="Restricted category ke videos mein dhoondhein...">
-    </div>
-    <div class="scroll-list" id="adminRestrictedList">Loading...</div>
-
-    <hr style="border-color: #2c2c32; margin: 25px 0 18px;">
-
-    <!-- Comments Moderation Section -->
-    <div class="top-bar" style="margin-bottom: 10px;">
-      <h3 style="margin: 0;">Manage Comments (<span id="adminCommentCount">0</span>)</h3>
-      <button class="refresh-btn" id="refreshCommentsBtn" type="button">↻ Refresh</button>
-    </div>
-    <div class="scroll-list" id="adminCommentList">Loading comments...</div>
   </div>
+
+  <!-- POPUP 2: Filter Videos by Category Popup -->
+  <div class="ls-overlay-modal" id="vidFilterModal" onclick="if(event.target===this) closePopup('vidFilterModal')">
+    <div class="ls-modal-box">
+      <div class="drawer-top">
+        <span>Filter by Category</span>
+        <button type="button" class="drawer-close" onclick="closePopup('vidFilterModal')">✕</button>
+      </div>
+      <div id="filterOptionsList"></div>
+    </div>
+  </div>
+
+  <!-- POPUP 3: Post Video Confirmation & Extra Details Modal -->
+  <div class="ls-overlay-modal" id="postConfirmModal" onclick="if(event.target===this) closePopup('postConfirmModal')">
+    <div class="ls-modal-box">
+      <div class="drawer-top">
+        <span id="confirmModalTitle">Confirm & Fill Extra Details</span>
+        <button type="button" class="drawer-close" onclick="closePopup('postConfirmModal')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+        Category: <strong id="confCatText" style="color:var(--accent);"></strong>
+      </p>
+      <label class="drawer-label">Uploader Tag (@who-posts)</label>
+      <input type="text" class="drawer-input" id="confAuthorInput" value="Admin" readonly>
+      <label class="drawer-label">Extra Note / Description (Optional)</label>
+      <input type="text" class="drawer-input" id="confNoteInput" placeholder="Episode info ya extra note...">
+      <div class="ls-confirm-row">
+        <button type="button" style="background:var(--bg-card); color:var(--text-main);" onclick="closePopup('postConfirmModal')">Cancel</button>
+        <button type="button" id="finalConfirmPostBtn" style="background:var(--accent); color:#fff;" onclick="submitFinalPost()">Confirm Post ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP 4: Video Thumbnail Touch Preview & Full Details Modal -->
+  <div class="ls-overlay-modal" id="videoInspectModal" onclick="if(event.target===this) closeVideoInspect()">
+    <div class="ls-modal-box" style="max-width:520px;">
+      <div class="drawer-top">
+        <span id="inspectTitle">Video Preview</span>
+        <button type="button" class="drawer-close" onclick="closeVideoInspect()">✕</button>
+      </div>
+      <div class="video-wrapper" id="inspectPlayerSlot" style="border-radius:10px; margin-bottom:10px;"></div>
+      <div id="inspectMetaDetails" style="font-size:12px; color:var(--text-muted); line-height:1.5;"></div>
+    </div>
+  </div>
+
+  <!-- POPUP 5: Sensitive Upload Double-Confirmation & Media Panel -->
+  <div class="ls-overlay-modal" id="sensitiveUploadModal" onclick="if(event.target===this) closePopup('sensitiveUploadModal')">
+    <div class="ls-modal-box">
+      <div class="drawer-top">
+        <span>⚠️ Sensitive Upload Gate</span>
+        <button type="button" class="drawer-close" onclick="closePopup('sensitiveUploadModal')">✕</button>
+      </div>
+      <div id="uploadStep1">
+        <p style="font-size:13px;">Kya aap sach mein direct Video / Photo Upload panel kholna chahte hain? (Step 1 of 2)</p>
+        <div class="ls-confirm-row">
+          <button type="button" style="background:var(--bg-card); color:var(--text-main);" onclick="closePopup('sensitiveUploadModal')">Cancel</button>
+          <button type="button" style="background:var(--accent); color:#fff;" onclick="advanceUploadConfirm()">Continue (1/2)</button>
+        </div>
+      </div>
+      <div id="uploadStep2" style="display:none;">
+        <p style="font-size:13px; color:#ff6b81;">Final Confirmation (2/2): Direct media upload ke liye confirm karein.</p>
+        <div class="ls-confirm-row">
+          <button type="button" style="background:var(--bg-card); color:var(--text-main);" onclick="closePopup('sensitiveUploadModal')">Cancel</button>
+          <button type="button" style="background:#2ed573; color:#000;" onclick="unlockDirectUploader()">Confirm Upload Panel</button>
+        </div>
+      </div>
+      <div id="uploadPanelBody" style="display:none; margin-top:10px;">
+        <label class="drawer-label">Select Video or Photo File (Device)</label>
+        <input type="file" id="deviceMediaPicker" accept="video/*,image/*" class="drawer-input">
+        <p style="font-size:11px; color:var(--text-muted);">File select karne ke baad uska cloud/CDN link upar Video ya Thumbnail link mein paste karke Post karein.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="admToast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="config.js"></script>
-
+  <script src="player.js"></script>
   <script>
-    const RESTRICTED_CAT = 'Category';
-    const checkingSection = document.getElementById('checkingSection');
-    const loginSection = document.getElementById('loginSection');
-    const deniedSection = document.getElementById('deniedSection');
-    const deniedUserEmail = document.getElementById('deniedUserEmail');
-    const adminSection = document.getElementById('adminSection');
+    const RESTRICTED_CAT = (window.LS_CONFIG && window.LS_CONFIG.RESTRICTED_CATEGORY) || 'Category';
+    const ALL_CATEGORIES = ['Shorts / Reels', 'Music', 'Anime', 'Movies', 'Gaming', RESTRICTED_CAT];
 
-    const loginForm = document.getElementById('loginForm');
-    const loginMsg = document.getElementById('loginMsg');
-    const videoForm = document.getElementById('videoForm');
-    const formHeading = document.getElementById('formHeading');
-    const submitBtn = document.getElementById('submitBtn');
-    const cancelEditBtn = document.getElementById('cancelEditBtn');
-    const statusDiv = document.getElementById('status');
-    const adminVideoList = document.getElementById('adminVideoList');
-    const videoCount = document.getElementById('videoCount');
-    const adminRestrictedList = document.getElementById('adminRestrictedList');
-    const restrictedCount = document.getElementById('restrictedCount');
-    const adminCommentList = document.getElementById('adminCommentList');
-    const adminCommentCount = document.getElementById('adminCommentCount');
-
-    const titleInput = document.getElementById('title');
-    const videoUrlInput = document.getElementById('video_url');
-    const thumbUrlInput = document.getElementById('thumbnail_url');
-    const categorySelect = document.getElementById('category');
-    const thumbPreviewBox = document.getElementById('thumbPreviewBox');
-    const thumbPreviewImg = document.getElementById('thumbPreviewImg');
-    const thumbPreviewLabel = document.getElementById('thumbPreviewLabel');
-
+    let selectedPostCategory = 'Shorts / Reels';
+    let filterVideoCategory = 'ALL';
+    let editingId = null;
+    let allAdminVideos = [];
+    let allAdminComments = [];
     let isVerifiedAdmin = false;
-    let editingVideoId = null;
-    let cachedVideos = [];
 
-    function showOnlySection(targetSection) {
-      [checkingSection, loginSection, deniedSection, adminSection].forEach(sec => {
-        sec.classList.toggle('hidden', sec !== targetSection);
+    // Apply saved theme
+    const savedTheme = localStorage.getItem('ls_theme_mode') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme === 'auto'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : savedTheme);
+
+    function showAdmToast(msg) {
+      const t = document.getElementById('admToast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2300);
+    }
+
+    function openPopup(id) { document.getElementById(id)?.classList.add('open'); }
+    function closePopup(id) { document.getElementById(id)?.classList.remove('open'); }
+    function toggleInlineBar(id) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Build Category Picker & Filter Options
+    function initCategoryPopups() {
+      const pickList = document.getElementById('catOptionsList');
+      pickList.innerHTML = ALL_CATEGORIES.map(c => `
+        <div class="history-list-item" onclick="selectPostCategory('${c}')">
+          <span>${c === RESTRICTED_CAT ? '🔒 18+ / Restricted (' + c + ')' : c}</span>
+          <span>✓</span>
+        </div>
+      `).join('');
+
+      const filtList = document.getElementById('filterOptionsList');
+      filtList.innerHTML = [`<div class="history-list-item" onclick="setVideoFilter('ALL')"><span>All Categories</span><span>•</span></div>`]
+        .concat(ALL_CATEGORIES.map(c => `
+          <div class="history-list-item" onclick="setVideoFilter('${c}')">
+            <span>${c === RESTRICTED_CAT ? '🔒 ' + c : c}</span>
+            <span>→</span>
+          </div>
+        `)).join('');
+    }
+
+    function selectPostCategory(cat) {
+      selectedPostCategory = cat;
+      document.getElementById('selectedCatLabel').textContent = cat === RESTRICTED_CAT ? `🔒 ${cat} (Restricted)` : cat;
+      closePopup('catPickerModal');
+    }
+
+    function setVideoFilter(cat) {
+      filterVideoCategory = cat;
+      closePopup('vidFilterModal');
+      renderAdminVideos();
+    }
+
+    // Long-Click (Hold) Sensitive Upload Button
+    (function setupLongPressUpload() {
+      const btn = document.getElementById('longPressUploadBtn');
+      let holdTimer = null;
+      const startHold = () => {
+        holdTimer = setTimeout(() => {
+          document.getElementById('uploadStep1').style.display = 'block';
+          document.getElementById('uploadStep2').style.display = 'none';
+          document.getElementById('uploadPanelBody').style.display = 'none';
+          openPopup('sensitiveUploadModal');
+        }, 650);
+      };
+      const cancelHold = () => clearTimeout(holdTimer);
+      btn.addEventListener('pointerdown', startHold);
+      btn.addEventListener('pointerup', cancelHold);
+      btn.addEventListener('pointerleave', cancelHold);
+      btn.addEventListener('click', () => showAdmToast('Upload panel kholne ke liye button ko 1 second dabaye rakhein'));
+    })();
+
+    function advanceUploadConfirm() {
+      document.getElementById('uploadStep1').style.display = 'none';
+      document.getElementById('uploadStep2').style.display = 'block';
+    }
+
+    function unlockDirectUploader() {
+      document.getElementById('uploadStep2').style.display = 'none';
+      document.getElementById('uploadPanelBody').style.display = 'block';
+    }
+
+    // Auth Check
+    async function verifyAdmin() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session?.user) {
+        document.getElementById('admGateStatus').textContent = 'Admin Studio kholne ke liye Log In karein:';
+        document.getElementById('admLoginForm').style.display = 'block';
+        return;
+      }
+      const { data: adm } = await db.from('admins').select('email').eq('email', session.user.email).maybeSingle();
+      if (!adm) {
+        document.getElementById('admGateStatus').textContent = '⛔ Access Denied: Yeh account Admin list mein nahi hai.';
+        document.getElementById('admLogoutBtn').style.display = 'inline-flex';
+        return;
+      }
+      isVerifiedAdmin = true;
+      document.getElementById('admGateBox').style.display = 'none';
+      document.getElementById('admDashboard').style.display = 'block';
+      document.getElementById('admLogoutBtn').style.display = 'inline-flex';
+      loadAdminVideos();
+      loadAdminComments();
+    }
+
+    document.getElementById('admLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById('admEmail').value.trim(),
+        password: document.getElementById('admPassword').value
       });
-    }
-
-    function getAutoThumbnail(url) {
-      const ytMatch = url.trim().match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
-      if (ytMatch) {
-        return `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`;
-      }
-      return '';
-    }
-
-    function updateThumbPreview() {
-      const customThumb = thumbUrlInput.value.trim();
-      const autoThumb = getAutoThumbnail(videoUrlInput.value);
-      if (customThumb) {
-        thumbPreviewImg.src = customThumb;
-        thumbPreviewLabel.innerText = 'Custom Thumbnail Preview';
-        thumbPreviewBox.style.display = 'block';
-      } else if (autoThumb) {
-        thumbPreviewImg.src = autoThumb;
-        thumbPreviewLabel.innerText = 'YouTube Auto-Thumbnail Ready';
-        thumbPreviewBox.style.display = 'block';
-      } else {
-        thumbPreviewBox.style.display = 'none';
-      }
-    }
-
-    videoUrlInput.addEventListener('input', () => {
-      const rawUrl = videoUrlInput.value.trim();
-      if (!editingVideoId && categorySelect.value !== RESTRICTED_CAT && /instagram\.com\/reel\/|youtube\.com\/shorts\/|facebook\.com\/reel\/|pinterest\.[a-z.]+\/pin\//i.test(rawUrl)) {
-        categorySelect.value = 'Shorts / Reels';
-      }
-      updateThumbPreview();
+      if (error) return alert(error.message);
+      verifyAdmin();
     });
 
-    thumbUrlInput.addEventListener('input', updateThumbPreview);
+    async function adminLogout() {
+      await db.auth.signOut();
+      window.location.reload();
+    }
 
-    function startEditVideo(video) {
-      editingVideoId = video.id;
-      formHeading.innerText = '✎ Edit Video';
-      submitBtn.innerText = 'Update Video';
-      submitBtn.style.background = '#2980b9';
-      cancelEditBtn.style.display = 'block';
-      statusDiv.innerText = '';
+    // Post Confirmation Modal & Submit
+    function openPostConfirmModal() {
+      const title = document.getElementById('postTitleInput').value.trim();
+      const url = document.getElementById('postVideoUrlInput').value.trim();
+      if (!title || !url) return alert('Title aur Video Link dono bharein.');
+      document.getElementById('confirmModalTitle').textContent = editingId ? 'Confirm Video Update' : 'Confirm New Post';
+      document.getElementById('confCatText').textContent = selectedPostCategory;
+      openPopup('postConfirmModal');
+    }
 
-      titleInput.value = video.title || '';
-      videoUrlInput.value = video.video_url || '';
-      thumbUrlInput.value = video.thumbnail_url || '';
-      categorySelect.value = (video.is_restricted || video.category === RESTRICTED_CAT) ? RESTRICTED_CAT : (video.category || 'Shorts / Reels');
-      updateThumbPreview();
+    function resetPostForm() {
+      editingId = null;
+      document.getElementById('postTitleInput').value = '';
+      document.getElementById('postVideoUrlInput').value = '';
+      document.getElementById('postThumbUrlInput').value = '';
+      document.getElementById('editModeIndicator').textContent = '< >';
+      selectPostCategory('Shorts / Reels');
+    }
 
+    async function submitFinalPost() {
+      if (!isVerifiedAdmin) return;
+      const title = document.getElementById('postTitleInput').value.trim();
+      const videoUrl = document.getElementById('postVideoUrlInput').value.trim();
+      let thumbUrl = document.getElementById('postThumbUrlInput').value.trim();
+
+      if (!thumbUrl && window.LinkStreamPlayer) {
+        const parsed = LinkStreamPlayer.parseVideoSource(videoUrl);
+        if (parsed && parsed.autoThumb) thumbUrl = parsed.autoThumb;
+      }
+
+      const payload = {
+        title,
+        video_url: videoUrl,
+        thumbnail_url: thumbUrl,
+        category: selectedPostCategory,
+        is_restricted: selectedPostCategory === RESTRICTED_CAT
+      };
+
+      const btn = document.getElementById('finalConfirmPostBtn');
+      btn.disabled = true;
+
+      const { error } = editingId
+        ? await db.from('videos').update(payload).eq('id', editingId)
+        : await db.from('videos').insert([payload]);
+
+      btn.disabled = false;
+      if (error) return alert(error.message);
+
+      closePopup('postConfirmModal');
+      showAdmToast(editingId ? 'Video Updated ✓' : 'Video Posted ✓');
+      resetPostForm();
+      loadAdminVideos();
+    }
+
+    // Manage Videos + Thumbnail Touch Video Preview Popup
+    async function loadAdminVideos() {
+      const { data, error } = await db.from('videos').select('*').order('created_at', { ascending: false });
+      if (error) return;
+      allAdminVideos = data || [];
+      renderAdminVideos();
+    }
+
+    function renderAdminVideos() {
+      const q = (document.getElementById('admVidSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = allAdminVideos.filter(v => {
+        const isRes = Boolean(v.is_restricted) || v.category === RESTRICTED_CAT;
+        const effectiveCat = isRes ? RESTRICTED_CAT : v.category;
+        const matchCat = filterVideoCategory === 'ALL' || effectiveCat === filterVideoCategory;
+        const matchQ = !q || (v.title || '').toLowerCase().includes(q) || (v.category || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('admVideoCount').textContent = filtered.length;
+      const listEl = document.getElementById('admVideosList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">Koi video nahi mila.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(v => {
+        const thumb = v.thumbnail_url || (window.LinkStreamPlayer?.parseVideoSource?.(v.video_url)?.autoThumb) || 'Logo.png';
+        const isRes = Boolean(v.is_restricted) || v.category === RESTRICTED_CAT;
+        return `
+          <div class="adm-video-row">
+            <div class="adm-thumb-btn" onclick="openVideoInspect('${v.id}')" title="Touch to preview video & details">
+              <img src="${escapeHtml(thumb)}" alt="" onerror="this.src='Logo.png'">
+            </div>
+            <div class="adm-row-mid">
+              <div class="adm-row-title">${escapeHtml(v.title)}</div>
+              <div class="adm-row-sub">
+                <span>@Admin <span class="verified-tick red-tick">✓</span></span>
+                <span>• ${isRes ? '🔒 ' + RESTRICTED_CAT : escapeHtml(v.category)}</span>
+              </div>
+            </div>
+            <div class="adm-row-actions">
+              <button type="button" class="adm-mini-icon" onclick="startEditRow('${v.id}')" title="Edit">✏️</button>
+              <button type="button" class="adm-mini-icon" style="color:#ff6b81;" onclick="deleteVideoRow('${v.id}')" title="Delete">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openVideoInspect(videoId) {
+      const v = allAdminVideos.find(x => String(x.id) === String(videoId));
+      if (!v) return;
+      document.getElementById('inspectTitle').textContent = v.title;
+      const slot = document.getElementById('inspectPlayerSlot');
+      slot.innerHTML = '';
+
+      if (window.LinkStreamPlayer && typeof LinkStreamPlayer.parseVideoSource === 'function') {
+        const parsed = LinkStreamPlayer.parseVideoSource(v.video_url);
+        if (parsed.embedUrl) {
+          slot.innerHTML = `<iframe src="${parsed.embedUrl}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        } else {
+          slot.innerHTML = `<video src="${escapeHtml(v.video_url)}" controls autoplay playsinline></video>`;
+        }
+      }
+
+      document.getElementById('inspectMetaDetails').innerHTML = `
+        <strong>Category:</strong> ${escapeHtml(v.category)} ${v.is_restricted ? '(Restricted)' : ''}<br>
+        <strong>Views:</strong> ${v.views || 0} • <strong>Likes:</strong> ${v.likes || 0}<br>
+        <strong>URL:</strong> <a href="${escapeHtml(v.video_url)}" target="_blank" style="color:#70a1ff; word-break:break-all;">${escapeHtml(v.video_url)}</a>
+      `;
+      openPopup('videoInspectModal');
+    }
+
+    function closeVideoInspect() {
+      document.getElementById('inspectPlayerSlot').innerHTML = '';
+      closePopup('videoInspectModal');
+    }
+
+    function startEditRow(videoId) {
+      const v = allAdminVideos.find(x => String(x.id) === String(videoId));
+      if (!v) return;
+      editingId = v.id;
+      document.getElementById('postTitleInput').value = v.title || '';
+      document.getElementById('postVideoUrlInput').value = v.video_url || '';
+      document.getElementById('postThumbUrlInput').value = v.thumbnail_url || '';
+      document.getElementById('editModeIndicator').textContent = 'EDITING';
+      selectPostCategory((v.is_restricted || v.category === RESTRICTED_CAT) ? RESTRICTED_CAT : (v.category || 'Shorts / Reels'));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function resetEditMode() {
-      editingVideoId = null;
-      formHeading.innerText = '+ Post New Video';
-      submitBtn.innerText = 'Post Video';
-      submitBtn.style.background = '#ff4757';
-      cancelEditBtn.style.display = 'none';
-      videoForm.reset();
-      thumbPreviewBox.style.display = 'none';
-    }
-
-    cancelEditBtn.addEventListener('click', () => {
-      resetEditMode();
-      statusDiv.innerText = '';
-    });
-
-    async function checkAuth() {
-      isVerifiedAdmin = false;
-      const { data: { session } } = await db.auth.getSession();
-
-      if (!session || !session.user) {
-        showOnlySection(loginSection);
-        return;
-      }
-
-      const { data: adminRow, error } = await db
-        .from('admins')
-        .select('email')
-        .eq('email', session.user.email)
-        .maybeSingle();
-
-      if (error || !adminRow) {
-        deniedUserEmail.textContent = session.user.email;
-        showOnlySection(deniedSection);
-        return;
-      }
-
-      isVerifiedAdmin = true;
-      showOnlySection(adminSection);
-      loadAdminVideos();
-      loadAdminComments();
-    }
-
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-      loginMsg.style.color = '#ccc';
-      loginMsg.innerText = 'Checking...';
-
-      const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) {
-        loginMsg.style.color = '#ff6b81';
-        loginMsg.innerText = 'Login Failed: ' + error.message;
-      } else {
-        loginMsg.innerText = '';
-        loginForm.reset();
-        checkAuth();
-      }
-    });
-
-    async function handleLogout() {
-      await db.auth.signOut();
-      isVerifiedAdmin = false;
-      resetEditMode();
-      checkAuth();
-    }
-
-    document.getElementById('logoutBtn').addEventListener('click', handleLogout);
-    document.getElementById('deniedLogoutBtn').addEventListener('click', handleLogout);
-
-    videoForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!isVerifiedAdmin) {
-        alert('Unauthorized action!');
-        return;
-      }
-
-      submitBtn.disabled = true;
-      const rawVideoUrl = videoUrlInput.value.trim();
-      const finalThumbUrl = thumbUrlInput.value.trim() || getAutoThumbnail(rawVideoUrl) || '';
-      const chosenCat = categorySelect.value;
-
-      const payload = {
-        title: titleInput.value.trim(),
-        video_url: rawVideoUrl,
-        thumbnail_url: finalThumbUrl,
-        category: chosenCat,
-        is_restricted: chosenCat === RESTRICTED_CAT
-      };
-
-      if (editingVideoId) {
-        submitBtn.innerText = 'Updating...';
-        const { data, error } = await db
-          .from('videos')
-          .update(payload)
-          .eq('id', editingVideoId)
-          .select();
-
-        if (error) {
-          statusDiv.style.color = '#ff6b81';
-          statusDiv.innerText = 'Update Error: ' + error.message;
-        } else if (!data || data.length === 0) {
-          statusDiv.style.color = '#ff6b81';
-          statusDiv.innerText = 'Update blocked! Supabase SQL mein admin update policy check karein.';
-        } else {
-          statusDiv.style.color = '#2ed573';
-          statusDiv.innerText = 'Video successfully update ho gaya!';
-          resetEditMode();
-          sessionStorage.removeItem('ls_videos_cache');
-          loadAdminVideos();
-        }
-      } else {
-        submitBtn.innerText = 'Posting...';
-        const { error } = await db.from('videos').insert([payload]);
-
-        if (error) {
-          statusDiv.style.color = '#ff6b81';
-          statusDiv.innerText = 'Error: ' + error.message;
-        } else {
-          statusDiv.style.color = '#2ed573';
-          statusDiv.innerText = 'Video successfully post ho gaya!';
-          resetEditMode();
-          sessionStorage.removeItem('ls_videos_cache');
-          loadAdminVideos();
-        }
-      }
-
-      submitBtn.disabled = false;
-      submitBtn.innerText = editingVideoId ? 'Update Video' : 'Post Video';
-    });
-
-    async function quickChangeCategory(videoId, newCategory) {
-      if (!isVerifiedAdmin) return;
-      const { error } = await db
-        .from('videos')
-        .update({
-          category: newCategory,
-          is_restricted: newCategory === RESTRICTED_CAT
-        })
-        .eq('id', videoId);
-      if (error) alert('Category update error: ' + error.message);
-      else loadAdminVideos();
-    }
-
-    async function loadAdminVideos() {
-      const { data, error } = await db.from('videos').select('*').order('created_at', { ascending: false });
-      if (error) {
-        adminVideoList.innerHTML = `<p style="color:#ff6b81; font-size:13px;">Load Error: ${error.message}</p>`;
-        return;
-      }
-      cachedVideos = data || [];
-      renderFilteredAdminLists();
-    }
-
-    function renderFilteredAdminLists() {
-      const normSearch = document.getElementById('adminNormalSearch').value.trim().toLowerCase();
-      const normCat = document.getElementById('adminNormalCatFilter').value;
-      const resSearch = document.getElementById('adminRestrictedSearch').value.trim().toLowerCase();
-
-      const normalAll = cachedVideos.filter(v => !v.is_restricted && v.category !== RESTRICTED_CAT);
-      const restrictedAll = cachedVideos.filter(v => Boolean(v.is_restricted) || v.category === RESTRICTED_CAT);
-
-      const normalFiltered = normalAll.filter(v => {
-        const matchCat = normCat === 'ALL' || v.category === normCat;
-        const matchQuery = !normSearch || (v.title || '').toLowerCase().includes(normSearch) || (v.video_url || '').toLowerCase().includes(normSearch);
-        return matchCat && matchQuery;
-      });
-
-      const restrictedFiltered = restrictedAll.filter(v => {
-        return !resSearch || (v.title || '').toLowerCase().includes(resSearch) || (v.video_url || '').toLowerCase().includes(resSearch);
-      });
-
-      videoCount.innerText = normalFiltered.length;
-      restrictedCount.innerText = restrictedFiltered.length;
-
-      renderAdminVideoRows(adminVideoList, normalFiltered, 'Koi normal video nahi mila.');
-      renderAdminVideoRows(adminRestrictedList, restrictedFiltered, 'Restricted category mein koi video nahi mila.');
-    }
-
-    function renderAdminVideoRows(container, list, emptyMsg) {
-      container.innerHTML = list.length === 0 ? `<p style="color:#888; font-size:13px;">${emptyMsg}</p>` : '';
-      const cats = ['Shorts / Reels', 'Music', 'Anime', 'Movies', 'Gaming', RESTRICTED_CAT];
-
-      list.forEach(v => {
-        const div = document.createElement('div');
-        div.className = 'video-item';
-
-        const titleSpan = document.createElement('span');
-        titleSpan.textContent = v.title;
-        titleSpan.title = v.title;
-
-        const btnGroup = document.createElement('div');
-        btnGroup.className = 'item-btns';
-
-        const catDropdown = document.createElement('select');
-        catDropdown.className = 'quick-cat-select';
-        const activeCat = (v.is_restricted || v.category === RESTRICTED_CAT) ? RESTRICTED_CAT : v.category;
-        cats.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c;
-          opt.textContent = c === RESTRICTED_CAT ? `🔒 ${c}` : c;
-          if (c === activeCat) opt.selected = true;
-          catDropdown.appendChild(opt);
-        });
-        catDropdown.onchange = () => quickChangeCategory(v.id, catDropdown.value);
-
-        const editBtn = document.createElement('button');
-        editBtn.className = 'edit-btn';
-        editBtn.textContent = 'Edit';
-        editBtn.onclick = () => startEditVideo(v);
-
-        const delBtn = document.createElement('button');
-        delBtn.className = 'del-btn';
-        delBtn.textContent = 'Delete';
-        delBtn.onclick = () => deleteVideo(v.id, delBtn);
-
-        btnGroup.appendChild(catDropdown);
-        btnGroup.appendChild(editBtn);
-        btnGroup.appendChild(delBtn);
-
-        div.appendChild(titleSpan);
-        div.appendChild(btnGroup);
-        container.appendChild(div);
-      });
-    }
-
-    document.getElementById('adminNormalSearch').addEventListener('input', renderFilteredAdminLists);
-    document.getElementById('adminNormalCatFilter').addEventListener('change', renderFilteredAdminLists);
-    document.getElementById('adminRestrictedSearch').addEventListener('input', renderFilteredAdminLists);
-
-    async function deleteVideo(id, btnElement) {
-      if (!isVerifiedAdmin) return;
+    async function deleteVideoRow(id) {
       if (!confirm('Kya aap is video ko delete karna chahte hain?')) return;
-
-      if (btnElement) {
-        btnElement.disabled = true;
-        btnElement.textContent = 'Deleting...';
-      }
-
-      const { data, error } = await db
-        .from('videos')
-        .delete()
-        .eq('id', id)
-        .select();
-
-      if (error) {
-        alert('Delete Error: ' + error.message);
-        if (btnElement) {
-          btnElement.disabled = false;
-          btnElement.textContent = 'Delete';
-        }
-        return;
-      }
-
-      if (!data || data.length === 0) {
-        alert('Video delete nahi ho paya. Apne admin email se login verify karein.');
-        if (btnElement) {
-          btnElement.disabled = false;
-          btnElement.textContent = 'Delete';
-        }
-        return;
-      }
-
-      if (editingVideoId === id) resetEditMode();
-      sessionStorage.removeItem('ls_videos_cache');
+      const { error } = await db.from('videos').delete().eq('id', id);
+      if (error) return alert(error.message);
+      showAdmToast('Deleted');
       loadAdminVideos();
-      loadAdminComments();
     }
 
+    // Manage Comments Panel
     async function loadAdminComments() {
-      adminCommentList.innerHTML = '<p style="color:#888; font-size:13px;">Comments load ho rahe hain...</p>';
-      
       const { data, error } = await db
         .from('comments')
         .select('id, author_name, comment_text, created_at, videos(title)')
         .order('created_at', { ascending: false });
-
-      if (error) {
-        adminCommentList.innerHTML = `<p style="color:#ff6b81; font-size:13px;">Error: ${error.message}</p>`;
-        return;
-      }
-
-      adminCommentCount.innerText = data.length;
-      if (data.length === 0) {
-        adminCommentList.innerHTML = '<p style="color:#888; font-size:13px;">Abhi kisi video par koi comment nahi hai.</p>';
-        return;
-      }
-
-      adminCommentList.innerHTML = '';
-      data.forEach(c => {
-        const card = document.createElement('div');
-        card.className = 'comment-mod-item';
-
-        const infoDiv = document.createElement('div');
-        infoDiv.className = 'comment-mod-info';
-
-        const metaDiv = document.createElement('div');
-        metaDiv.className = 'comment-mod-meta';
-
-        const authorSpan = document.createElement('span');
-        authorSpan.className = 'comment-mod-author';
-        authorSpan.textContent = c.author_name;
-
-        const videoTitle = c.videos && c.videos.title ? c.videos.title : 'Unknown Video';
-        const videoSpan = document.createElement('span');
-        videoSpan.className = 'comment-mod-video';
-        videoSpan.textContent = ` • on "${videoTitle}"`;
-
-        metaDiv.appendChild(authorSpan);
-        metaDiv.appendChild(videoSpan);
-
-        const textP = document.createElement('p');
-        textP.className = 'comment-mod-text';
-        textP.textContent = c.comment_text;
-
-        infoDiv.appendChild(metaDiv);
-        infoDiv.appendChild(textP);
-
-        const delBtn = document.createElement('button');
-        delBtn.className = 'del-btn';
-        delBtn.textContent = 'Delete';
-        delBtn.onclick = () => deleteComment(c.id);
-
-        card.appendChild(infoDiv);
-        card.appendChild(delBtn);
-        adminCommentList.appendChild(card);
-      });
+      if (error) return;
+      allAdminComments = data || [];
+      renderAdminComments();
     }
 
-    async function deleteComment(commentId) {
-      if (!isVerifiedAdmin) return;
-      if (!confirm('Kya aap is comment ko delete karna chahte hain?')) return;
-      const { error } = await db.from('comments').delete().eq('id', commentId);
-      if (error) {
-        alert('Delete nahi ho paya: ' + error.message);
+    function renderAdminComments() {
+      const q = (document.getElementById('admComSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = allAdminComments.filter(c =>
+        !q || (c.comment_text || '').toLowerCase().includes(q) || (c.author_name || '').toLowerCase().includes(q)
+      );
+      document.getElementById('admCommentCount').textContent = filtered.length;
+      const listEl = document.getElementById('admCommentsList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">Koi comment nahi mila.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const dateStr = new Date(c.created_at).toLocaleDateString('en-GB');
+        return `
+          <div class="adm-comment-row">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:11px; color:var(--text-muted);">
+                <strong style="color:var(--accent-hover);">@${escapeHtml(c.author_name)}</strong> • ${dateStr}
+              </div>
+              <div style="font-size:13px; margin-top:3px; word-break:break-word;">${escapeHtml(c.comment_text)}</div>
+            </div>
+            <button type="button" class="adm-mini-icon" style="color:#ff6b81;" onclick="deleteCommentRow('${c.id}')">🗑️</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteCommentRow(id) {
+      if (!confirm('Comment delete karein?')) return;
+      const { error } = await db.from('comments').delete().eq('id', id);
+      if (!error) loadAdminComments();
+    }
+
+    // Tap to Expand Manage Videos / Comments for Full Page
+    function toggleFullPageSection(which) {
+      const vidCard = document.getElementById('manageVideosCard');
+      const comCard = document.getElementById('manageCommentsCard');
+      const postCard = document.getElementById('makePostCard');
+      const vidList = document.getElementById('admVideosList');
+      const comList = document.getElementById('admCommentsList');
+
+      if (which === 'videos') {
+        const expanding = !vidList.classList.contains('full-page');
+        vidList.classList.toggle('full-page', expanding);
+        comCard.style.display = expanding ? 'none' : 'block';
+        postCard.style.display = expanding ? 'none' : 'block';
       } else {
-        loadAdminComments();
+        const expanding = !comList.classList.contains('full-page');
+        comList.classList.toggle('full-page', expanding);
+        vidCard.style.display = expanding ? 'none' : 'block';
+        postCard.style.display = expanding ? 'none' : 'block';
       }
     }
 
-    document.getElementById('refreshCommentsBtn').addEventListener('click', loadAdminComments);
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
-    checkAuth();
+    initCategoryPopups();
+    verifyAdmin();
   </script>
 </body>
 </html>
