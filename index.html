@@ -6,41 +6,33 @@
   <meta name="theme-color" content="#0c0d12" />
   <title>Link_Stream</title>
   <link rel="icon" type="image/png" href="Logo.png" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
 
-  <!-- ================= TOP FIXED IDENTITY BAR ================= -->
+  <!-- ================= TOP FIXED BAR ================= -->
   <header class="top-header">
     <div class="header-main">
       <div class="brand-logo" onclick="resetFilters()" title="Link_Stream Home">
         <img src="Logo.png" alt="Link_Stream" />
-        <span class="brand-title" id="topBrandTitle">Link_Stream</span>
+        <span class="brand-title">Link_Stream</span>
       </div>
 
       <div class="header-right">
-        <button type="button" class="header-icon-btn" id="searchToggleBtn" aria-label="Explore & Search">
+        <a href="search.html" class="header-icon-btn" aria-label="Search & Explore">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
           </svg>
-        </button>
+        </a>
 
         <button type="button" class="signin-btn" id="openDrawerSignInBtn">Log In</button>
 
-        <div class="profile-pill" id="headerProfilePill" title="Open Settings & Profile">
+        <div class="profile-pill" id="headerProfilePill" title="Open Account Center">
           <div class="pill-avatar" id="headerAvatarBox">U</div>
           <span id="headerDisplayName">User</span>
           <span class="verified-tick red-tick" id="headerAdminTick" style="display:none;">✓</span>
         </div>
-      </div>
-    </div>
-
-    <!-- Instagram-Style Explore Search Bar -->
-    <div class="search-bar-panel" id="searchBarPanel" hidden>
-      <div class="search-box">
-        <input type="text" inputmode="search" enterkeyhint="search" id="searchInput" placeholder="Search videos, @users, groups, community lives..." autocomplete="off" />
-        <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear or close search">&times;</button>
       </div>
     </div>
   </header>
@@ -113,8 +105,8 @@
         <button type="button" class="tab-btn" data-category="Anime">Anime</button>
         <button type="button" class="tab-btn" data-category="Movies">Movies</button>
         <button type="button" class="tab-btn" data-category="Gaming">Gaming</button>
-        <!-- Restricted Category Tab (All mein iske videos nahi aayenge, tap par confirmation popup aayega) -->
-        <button type="button" class="tab-btn restricted-tab" id="restrictedCategoryBtn" data-category="Category">🔒 Category</button>
+        <!-- Restricted Category Tab -->
+        <button type="button" class="tab-btn restricted-tab" data-category="Category">🔒 Category</button>
       </div>
     </div>
 
@@ -139,145 +131,19 @@
     </div>
   </main>
 
-  <!-- ================= VIEW 1B: INSTAGRAM-STYLE EXPLORE PAGE ================= -->
-  <section id="viewExplore" class="app-view explore-view" hidden>
-    <div class="explore-filter-pills" id="exploreTabs">
-      <button type="button" class="explore-pill active" data-exp="all">Top</button>
-      <button type="button" class="explore-pill" data-exp="videos">Videos</button>
-      <button type="button" class="explore-pill" data-exp="users">Users / People</button>
-      <button type="button" class="explore-pill" data-exp="groups">Groups</button>
-      <button type="button" class="explore-pill" data-exp="lives">Community (Lives)</button>
-    </div>
-    <div id="exploreUsersSection"></div>
-    <div id="exploreCommunitySection"></div>
-    <div class="grid" id="exploreVideoGrid" style="margin-top:12px;"></div>
-  </section>
-
-  <!-- ================= VIEW 2: CHAT / COMMUNITY AREA ================= -->
+  <!-- ================= VIEW 2: CHAT / DMs AREA ================= -->
   <section id="viewChat" class="app-view" hidden>
     <div class="panel-card" style="text-align:center;">
-      <h2>Direct Messages & Community</h2>
+      <h2>Direct Messages (DMs)</h2>
       <p style="color:var(--text-muted); font-size:13px; margin-bottom:14px;">
-        Instagram-style DMs, Groups aur Live Community yahan <code>chat.js</code> ke saath live honge.
+        Instagram-style DMs jald hi yahan <code>chats.js</code> ke saath live honge.
       </p>
       <button type="button" class="signin-btn" onclick="LinkStreamAccount.openDrawer('signin')">Open Account</button>
     </div>
   </section>
 
-  <!-- ================= VIEW 3: SKETCH SETTINGS & PERSONAL DASHBOARD PAGE ================= -->
-  <section id="viewSettings" class="app-view" hidden>
-    <div class="settings-sketch-wrap">
-      <!-- Top Row: Settings Title + Fixed Themes Switcher (Login ho ya na ho) -->
-      <div class="settings-top-strip">
-        <h2 style="margin:0; font-size:18px;">Settings</h2>
-        <div class="theme-pill-group" aria-label="Theme Switcher">
-          <button type="button" class="theme-choice-btn" data-theme-mode="light" onclick="setAppTheme('light')">Light</button>
-          <button type="button" class="theme-choice-btn" data-theme-mode="dark" onclick="setAppTheme('dark')">Dark</button>
-          <button type="button" class="theme-choice-btn" data-theme-mode="auto" onclick="setAppTheme('auto')">Auto</button>
-        </div>
-      </div>
-
-      <!-- Profile Index Card -->
-      <div class="profile-index-card">
-        <div class="profile-index-header">
-          <div class="profile-photo-circle" id="settingsAvatarCircle">U</div>
-          <div class="profile-index-info">
-            <div class="profile-handle-row" id="settingsHandleRow">@guest</div>
-            <div class="profile-email-sub" id="settingsEmailSub">Not signed in</div>
-            <div class="profile-bio-sub" id="settingsBioSub">Sign in karke apni profile, watchlist aur personal dashboard manage karein.</div>
-          </div>
-        </div>
-
-        <!-- Logged-Out Sign In Button -->
-        <div id="settingsLoggedOutActions" style="margin-top:12px;">
-          <button type="button" class="signin-btn" style="width:100%; justify-content:center;" onclick="LinkStreamAccount.openDrawer('signin')">Sign In / Create Account</button>
-        </div>
-
-        <!-- Logged-In Edit Profile + Share Profile + Followers/Followings -->
-        <div id="settingsLoggedInExtras" hidden>
-          <div class="profile-action-bar">
-            <button type="button" class="action-pill" onclick="openEditProfileModal()">✏️ Edit Profile</button>
-            <button type="button" class="action-pill" onclick="shareUserProfile()">📤 Share Profile</button>
-          </div>
-
-          <div class="follow-stats-bar">
-            <div class="follow-stat-box" onclick="openFollowListModal('followers')">
-              <strong id="settingsFollowersCount">0</strong>
-              <span>Followers</span>
-            </div>
-            <div class="follow-stat-box" onclick="openFollowListModal('following')">
-              <strong id="settingsFollowingCount">0</strong>
-              <span>Followings</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- History Section (Watchlist, Liked videos, Comments with live counts) -->
-      <div class="sketch-box-card" id="settingsHistoryCard" hidden>
-        <div class="sketch-box-title"><span>🕒 History</span></div>
-        <div class="history-list-item" onclick="openHistoryListModal('watchlist')">
-          <span>🔖 Watchlist</span>
-          <span class="history-count-badge" id="histWatchlistCount">0</span>
-        </div>
-        <div class="history-list-item" onclick="openHistoryListModal('liked')">
-          <span>♥ Liked videos</span>
-          <span class="history-count-badge" id="histLikedCount">0</span>
-        </div>
-        <div class="history-list-item" onclick="openHistoryListModal('comments')">
-          <span>💬 Comments</span>
-          <span class="history-count-badge" id="histCommentsCount">0</span>
-        </div>
-      </div>
-
-      <!-- Personal Creator Dashboard (+ Accounts) -->
-      <div class="sketch-box-card" id="settingsDashboardCard" hidden>
-        <div class="sketch-box-title">
-          <span>📊 Personal Dashboard</span>
-          <button type="button" class="action-pill" onclick="addDashboardAccount()">+ Accounts</button>
-        </div>
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
-          YouTube, Instagram, X jaise social media accounts aur apne growth goals yahan track karein.
-        </p>
-        <div id="personalSocialAccountsList"></div>
-      </div>
-
-      <!-- Settings & Management Menu List -->
-      <div class="sketch-box-card">
-        <a href="admin.html" class="settings-menu-btn" id="settingsAdminRow" hidden>
-          <span>🛡️ Admin Studio <span class="verified-tick red-tick">Admin ✓</span></span>
-          <span>→</span>
-        </a>
-        <button type="button" class="settings-menu-btn" onclick="resetFilters()">
-          <span>🎛️ Manage feed</span>
-          <span>→</span>
-        </button>
-        <button type="button" class="settings-menu-btn" id="settingsPasswordBtn" hidden onclick="LinkStreamAccount.openDrawer('account')">
-          <span>🔑 Password & Security</span>
-          <span>→</span>
-        </button>
-        <button type="button" class="settings-menu-btn" id="settingsBlockListBtn" hidden onclick="openBlockListModal()">
-          <span>🚫 Block list</span>
-          <span>→</span>
-        </button>
-        <button type="button" class="settings-menu-btn" onclick="document.getElementById('privacyPolicyModal').classList.add('open')">
-          <span>📜 Privacy Policy</span>
-          <span>→</span>
-        </button>
-        <button type="button" class="settings-menu-btn" onclick="document.getElementById('aboutModal').classList.add('open')">
-          <span>ℹ️ About Link_Stream</span>
-          <span>→</span>
-        </button>
-        <button type="button" class="settings-menu-btn" id="settingsLogoutBtn" hidden style="color:#ff6b81;" onclick="handleSettingsLogout()">
-          <span>🚪 Log Out</span>
-          <span>↗</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= MODALS (RESTRICTED GATE, EDIT PROFILE, PRIVACY, ABOUT, LISTS) ================= -->
-  <div class="ls-overlay-modal" id="restrictedGateModal">
+  <!-- Restricted Category Confirmation Popup -->
+  <div class="ls-overlay-modal" id="restrictedGateModal" onclick="if(event.target===this) confirmRestrictedCategory(false)">
     <div class="ls-modal-box">
       <h3 style="margin:0 0 8px;">⚠️ पुष्टि करें</h3>
       <p style="margin:0; font-size:14px;">क्या आप सच में इसे खोलना चाहते हैं?</p>
@@ -285,61 +151,6 @@
         <button type="button" style="background:#ff2a55; color:#fff;" onclick="confirmRestrictedCategory(true)">हाँ</button>
         <button type="button" style="background:var(--bg-card); color:var(--text-main);" onclick="confirmRestrictedCategory(false)">ना</button>
       </div>
-    </div>
-  </div>
-
-  <div class="ls-overlay-modal" id="editProfileModal">
-    <div class="ls-modal-box">
-      <div class="drawer-top">
-        <span>Edit Profile & @username</span>
-        <button type="button" class="drawer-close" onclick="document.getElementById('editProfileModal').classList.remove('open')">✕</button>
-      </div>
-      <form id="editProfileForm">
-        <label class="drawer-label">Display Name</label>
-        <input type="text" class="drawer-input" id="epDisplayName" maxlength="30" required />
-        <label class="drawer-label">Instagram-Style @username (a-z, 0-9, . , _)</label>
-        <input type="text" class="drawer-input" id="epUsername" maxlength="30" required />
-        <p id="epUsernameHint" style="font-size:11px; color:var(--text-muted); margin:-6px 0 10px;"></p>
-        <label class="drawer-label">Bio</label>
-        <input type="text" class="drawer-input" id="epBio" maxlength="140" placeholder="Apne baare mein likhein..." />
-        <button type="submit" class="drawer-primary-btn">Save Profile</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="ls-overlay-modal" id="privacyPolicyModal">
-    <div class="ls-modal-box">
-      <div class="drawer-top">
-        <span>📜 Privacy Policy</span>
-        <button type="button" class="drawer-close" onclick="document.getElementById('privacyPolicyModal').classList.remove('open')">✕</button>
-      </div>
-      <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
-        1. Link_Stream aapke Google ya Email account ka upyog keval profile, likes, watchlist, comments aur personal dashboard sync karne ke liye karta hai.<br><br>
-        2. Admin ka asli email public mein kabhi share nahi kiya jata. Verified Red Tick keval Admin ke liye aur Blue Tick keval Premium members ke liye reserved hai.<br><br>
-        3. Aap Edit Profile se kisi bhi samay apna data update ya Log Out kar sakte hain.
-      </p>
-    </div>
-  </div>
-
-  <div class="ls-overlay-modal" id="aboutModal">
-    <div class="ls-modal-box">
-      <div class="drawer-top">
-        <span>ℹ️ About Link_Stream</span>
-        <button type="button" class="drawer-close" onclick="document.getElementById('aboutModal').classList.remove('open')">✕</button>
-      </div>
-      <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
-        Link_Stream ek fast, multi-source video aur Shorts streaming platform hai jahan aap videos, Shorts, creators aur apne personal social media goals ko ek hi jagah track kar sakte hain.
-      </p>
-    </div>
-  </div>
-
-  <div class="ls-overlay-modal" id="genericListModal">
-    <div class="ls-modal-box">
-      <div class="drawer-top">
-        <span id="genericListTitle">List</span>
-        <button type="button" class="drawer-close" onclick="document.getElementById('genericListModal').classList.remove('open')">✕</button>
-      </div>
-      <div id="genericListBody" style="font-size:13px;"></div>
     </div>
   </div>
 
@@ -374,13 +185,13 @@
       </svg>
       <span>DMs</span>
     </button>
-    <button type="button" class="bottom-nav-btn" data-tab="settings">
+    <a href="settings.html" class="bottom-nav-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
       </svg>
       <span>Settings</span>
-    </button>
+    </a>
   </nav>
 
   <div class="toast" id="copyToast">Link copied! Share anywhere 🔗</div>
@@ -389,17 +200,18 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="config.js"></script>
-  <script src="account.js?v=4"></script>
-  <script src="player.js?v=5"></script>
+  <script src="account.js?v=5"></script>
+  <script src="player.js?v=4"></script>
 
   <script>
+    const savedTheme = localStorage.getItem('ls_theme_mode') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme === 'auto'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : savedTheme);
+
     const grid = document.getElementById('videoGrid');
     const loading = document.getElementById('loading');
     const loadMoreBtn = document.getElementById('loadMoreBtn');
-    const searchToggleBtn = document.getElementById('searchToggleBtn');
-    const searchBarPanel = document.getElementById('searchBarPanel');
-    const searchInput = document.getElementById('searchInput');
-    const searchClearBtn = document.getElementById('searchClearBtn');
     const categoryTabs = document.getElementById('categoryTabs');
     const playerDetailsBox = document.getElementById('playerDetailsBox');
 
@@ -421,7 +233,7 @@
     const commentList = document.getElementById('commentList');
     const copyToast = document.getElementById('copyToast');
 
-    const RESTRICTED_CAT = 'Category';
+    const RESTRICTED_CAT = (window.LS_CONFIG && window.LS_CONFIG.RESTRICTED_CATEGORY) || 'Category';
     const PAGE_SIZE = 24;
     let dbOffset = 0;
     let hasMoreFromDb = true;
@@ -429,14 +241,10 @@
 
     let userLikedIds = new Set();
     let userWatchlistIds = new Set();
-    let userFollowingIds = new Set();
     let allVideos = [];
     let selectedCategory = 'All';
     let restrictedUnlocked = false;
-    let searchQuery = '';
-    let exploreFilter = 'all';
     let isCommentsOpen = false;
-    let activeTabBeforeExplore = 'home';
 
     const FALLBACK_THUMB = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" width="400" height="225" viewBox="0 0 400 225">
@@ -477,44 +285,18 @@
       setTimeout(() => { copyToast.style.display = 'none'; }, 2400);
     }
 
-    // Theme Switcher (Light / Dark / Auto — Works Logged In & Logged Out)
-    function setAppTheme(mode) {
-      const chosen = mode || localStorage.getItem('ls_theme_mode') || 'dark';
-      localStorage.setItem('ls_theme_mode', chosen);
-      if (chosen === 'auto') {
-        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-      } else {
-        document.documentElement.setAttribute('data-theme', chosen);
-      }
-      document.querySelectorAll('.theme-choice-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.themeMode === chosen);
-      });
-    }
-    setAppTheme();
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if (localStorage.getItem('ls_theme_mode') === 'auto') setAppTheme('auto');
-    });
-
     function shareVideoLink(videoId) {
       const shareUrl = `${window.location.origin}${window.location.pathname}?v=${videoId}`;
-      if (navigator.share) {
-        navigator.share({ title: 'Link_Stream', url: shareUrl }).catch(() => {});
-        return;
-      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).then(() => showToast('Link copied! Share anywhere 🔗'));
-      }
-    }
-
-    function shareUserProfile() {
-      const { profile } = LinkStreamAccount.getState();
-      if (!profile) return;
-      const url = `${window.location.origin}${window.location.pathname}?u=${encodeURIComponent(profile.username)}`;
-      if (navigator.share) {
-        navigator.share({ title: `@${profile.username} on Link_Stream`, url }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => showToast(`Profile link copied (@${profile.username}) 🔗`));
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = shareUrl;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('Link copied! Share anywhere 🔗');
       }
     }
 
@@ -531,111 +313,31 @@
       return added;
     }
 
-    // 1. Initialize Account Module & Sync Sketch Settings Page
+    // 1. Initialize Account Module
     LinkStreamAccount.init({
       toast: showToast,
-      onAuthChange: async ({ user, profile }) => {
+      onAuthChange: async ({ user }) => {
         userLikedIds.clear();
         userWatchlistIds.clear();
-        userFollowingIds.clear();
 
-        const isAdm = Boolean(profile && profile.is_admin);
-        const isPrem = Boolean(profile && profile.is_premium);
-        const headerTick = document.getElementById('headerAdminTick');
-        if (headerTick) {
-          if (isAdm) {
-            headerTick.style.display = 'inline-block';
-            headerTick.className = 'verified-tick red-tick';
-          } else if (isPrem) {
-            headerTick.style.display = 'inline-block';
-            headerTick.className = 'verified-tick blue-tick';
-          } else {
-            headerTick.style.display = 'none';
-          }
-        }
-
-        // Sync Settings Page Sketch Elements
-        const avatarCircle = document.getElementById('settingsAvatarCircle');
-        const handleRow = document.getElementById('settingsHandleRow');
-        const emailSub = document.getElementById('settingsEmailSub');
-        const bioSub = document.getElementById('settingsBioSub');
-        const loggedOutBox = document.getElementById('settingsLoggedOutActions');
-        const loggedInBox = document.getElementById('settingsLoggedInExtras');
-        const histCard = document.getElementById('settingsHistoryCard');
-        const dashCard = document.getElementById('settingsDashboardCard');
-        const adminRow = document.getElementById('settingsAdminRow');
-        const passBtn = document.getElementById('settingsPasswordBtn');
-        const blockBtn = document.getElementById('settingsBlockListBtn');
-        const logoutBtn = document.getElementById('settingsLogoutBtn');
-
-        if (user && profile) {
+        if (user) {
           commentSignInPrompt.style.display = 'none';
           commentForm.style.display = 'flex';
-          loggedOutBox.hidden = true;
-          loggedInBox.hidden = false;
-          histCard.hidden = false;
-          dashCard.hidden = false;
-          passBtn.hidden = false;
-          blockBtn.hidden = false;
-          logoutBtn.hidden = false;
-          adminRow.hidden = !isAdm;
-
-          const tickMarkup = isAdm
-            ? `<span class="verified-tick red-tick" title="Admin Verified">✓</span>`
-            : (isPrem ? `<span class="verified-tick blue-tick" title="Premium Verified">✓</span>` : '');
-
-          handleRow.innerHTML = `@${escapeHtml(profile.username || 'user')} ${tickMarkup}`;
-          emailSub.textContent = isAdm ? 'admin@linkstream.app (Protected)' : (user.email || '');
-          bioSub.textContent = profile.bio || 'No bio added yet. Tap Edit Profile to customize.';
-
-          if (profile.avatar_url) {
-            avatarCircle.innerHTML = `<img src="${escapeHtml(profile.avatar_url)}" alt="Profile">`;
-          } else {
-            avatarCircle.textContent = (profile.username || 'U')[0].toUpperCase();
-          }
-
-          // Load Likes, Watchlist, Follows & Comment Counts
-          const [likesRes, watchRes, followersRes, followingRes, commentsRes] = await Promise.all([
+          const [{ data: likesData }, { data: watchData }] = await Promise.all([
             db.from('video_likes').select('video_id').eq('user_id', user.id),
-            db.from('user_watchlist').select('video_id').eq('user_id', user.id),
-            db.from('user_follows').select('follower_id', { count: 'exact' }).eq('following_id', user.id),
-            db.from('user_follows').select('following_id').eq('follower_id', user.id),
-            db.from('comments').select('id', { count: 'exact', head: true }).eq('user_id', user.id)
+            db.from('user_watchlist').select('video_id').eq('user_id', user.id)
           ]);
-
-          if (likesRes.data) likesRes.data.forEach(r => userLikedIds.add(String(r.video_id)));
-          if (watchRes.data) watchRes.data.forEach(r => userWatchlistIds.add(String(r.video_id)));
-          if (followingRes.data) followingRes.data.forEach(r => userFollowingIds.add(String(r.following_id)));
-
-          document.getElementById('histLikedCount').textContent = userLikedIds.size;
-          document.getElementById('histWatchlistCount').textContent = userWatchlistIds.size;
-          document.getElementById('histCommentsCount').textContent = commentsRes.count || 0;
-          document.getElementById('settingsFollowersCount').textContent = followersRes.count || 0;
-          document.getElementById('settingsFollowingCount').textContent = userFollowingIds.size;
-
-          renderPersonalDashboard(profile);
+          if (likesData) likesData.forEach(r => userLikedIds.add(String(r.video_id)));
+          if (watchData) watchData.forEach(r => userWatchlistIds.add(String(r.video_id)));
         } else {
           commentSignInPrompt.style.display = 'block';
           commentForm.style.display = 'none';
-          loggedOutBox.hidden = false;
-          loggedInBox.hidden = true;
-          histCard.hidden = true;
-          dashCard.hidden = true;
-          adminRow.hidden = true;
-          passBtn.hidden = true;
-          blockBtn.hidden = true;
-          logoutBtn.hidden = true;
-
-          avatarCircle.textContent = 'U';
-          handleRow.textContent = '@guest';
-          emailSub.textContent = 'Not signed in';
-          bioSub.textContent = 'Sign in karke apni profile, watchlist aur personal dashboard manage karein.';
         }
 
         const activeVid = LinkStreamPlayer.getActiveVideo();
         if (activeVid) {
           LinkStreamPlayer.syncStatsUI(activeVid);
-          syncWatchlistButton(activeVid.id);
+          syncWatchlistBtn(activeVid.id);
           loadComments(activeVid.id);
         }
       }
@@ -652,6 +354,7 @@
           if (!batch || batch.length === 0) break;
           fetchedAll.push(...batch.filter(v => !isRestrictedVideo(v)));
           safetyLoops += 1;
+
           const currentShortCount = getPublicVideos().filter(v => LinkStreamPlayer.isShortForm(v)).length;
           if (!minShortsTarget || currentShortCount >= minShortsTarget) break;
         }
@@ -661,7 +364,7 @@
         isCommentsOpen = false;
         commentsDrawer.style.display = 'none';
         commentToggleHint.innerText = 'Tap to view / comment ▼';
-        syncWatchlistButton(video.id);
+        syncWatchlistBtn(video.id);
         loadComments(video.id);
       },
       onLikeClick: (video) => triggerLikeToggle(video),
@@ -678,6 +381,7 @@
         const viewedKey = 'viewed_' + video.id;
         if (sessionStorage.getItem(viewedKey)) return;
         sessionStorage.setItem(viewedKey, '1');
+
         video.views = (video.views || 0) + 1;
         LinkStreamPlayer.syncStatsUI(video);
         renderGrid();
@@ -724,16 +428,20 @@
       hasMoreFromDb = batch.length === PAGE_SIZE;
 
       renderGrid();
-      if (reset) checkSharedUrlParam();
+      if (reset) checkUrlParams();
       return added;
     }
 
-    function checkSharedUrlParam() {
+    function checkUrlParams() {
       const urlParams = new URLSearchParams(window.location.search);
       const sharedVideoId = urlParams.get('v');
       if (sharedVideoId) {
         const targetVideo = allVideos.find(v => String(v.id) === String(sharedVideoId));
         if (targetVideo) handleVideoSelection(targetVideo);
+      } else if (urlParams.get('shorts') === '1') {
+        LinkStreamPlayer.openReels(getPublicVideos());
+      } else if (urlParams.get('tab') === 'chat') {
+        document.querySelector('.bottom-nav-btn[data-tab="chat"]')?.click();
       }
     }
 
@@ -746,43 +454,16 @@
       }
     }
 
-    function createVideoCardElement(video) {
-      const parsed = LinkStreamPlayer.parseVideoSource(video.video_url);
-      let savedThumb = video.thumbnail_url;
-      if (!savedThumb || savedThumb.includes('via.placeholder.com')) savedThumb = '';
-      const thumb = savedThumb || parsed.autoThumb || FALLBACK_THUMB;
-      const uploader = getUploaderLabel(video);
-
-      const card = document.createElement('article');
-      card.className = 'card';
-      card.innerHTML = `
-        <div class="card-thumb-wrap">
-          <span class="card-user-tag">${escapeHtml(uploader)}</span>
-          <img src="${escapeHtml(thumb)}" alt="${escapeHtml(video.title)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${FALLBACK_THUMB}';">
-          <span class="card-source-tag">${escapeHtml(parsed.label)}</span>
-        </div>
-        <div class="card-body">
-          <h3>${escapeHtml(video.title)}</h3>
-          <div class="card-stats">
-            <span>👁 ${video.views || 0}</span>
-            <span>♥ ${video.likes || 0}</span>
-          </div>
-        </div>
-      `;
-      card.onclick = () => handleVideoSelection(video);
-      return card;
-    }
-
     function renderGrid() {
       grid.innerHTML = '';
 
-      // Shorts Shelf (Excludes Restricted Category)
+      // Shorts Shelf (Excludes Restricted)
       const shortsList = getPublicVideos().filter(v => LinkStreamPlayer.isShortForm(v));
       const shortsShelf = document.getElementById('ytShortsShelf');
       const shortsRow = document.getElementById('ytShortsRow');
 
       if (shortsShelf && shortsRow) {
-        if (shortsList.length > 0 && selectedCategory === 'All' && !searchQuery) {
+        if (shortsList.length > 0 && selectedCategory === 'All') {
           shortsShelf.style.display = 'block';
           shortsRow.innerHTML = '';
           shortsList.slice(0, 23).forEach(sv => {
@@ -814,162 +495,52 @@
         }
       }
 
-      // Main Feed Filtering ("All" never includes Restricted Category)
+      // Main Feed ("All" never shows Restricted Category)
       const filteredVideos = allVideos.filter(video => {
         const restricted = isRestrictedVideo(video);
-        if (selectedCategory === RESTRICTED_CAT) {
-          return restricted;
-        }
+        if (selectedCategory === RESTRICTED_CAT) return restricted;
         if (restricted) return false;
-        if (selectedCategory === 'All' && !searchQuery && LinkStreamPlayer.isShortForm(video)) {
-          return false;
-        }
+        if (selectedCategory === 'All' && LinkStreamPlayer.isShortForm(video)) return false;
         return selectedCategory === 'All' || (video.category && video.category.toLowerCase() === selectedCategory.toLowerCase());
       });
 
       if (filteredVideos.length === 0) {
         grid.innerHTML = `<p style="color:var(--text-muted); grid-column: 1 / -1; text-align:center;">Koi video nahi mila.</p>`;
       } else {
-        filteredVideos.forEach(video => grid.appendChild(createVideoCardElement(video)));
+        filteredVideos.forEach(video => {
+          const parsed = LinkStreamPlayer.parseVideoSource(video.video_url);
+          let savedThumb = video.thumbnail_url;
+          if (!savedThumb || savedThumb.includes('via.placeholder.com')) savedThumb = '';
+          const thumb = savedThumb || parsed.autoThumb || FALLBACK_THUMB;
+          const uploader = getUploaderLabel(video);
+
+          const card = document.createElement('article');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-thumb-wrap">
+              <span class="card-user-tag">${escapeHtml(uploader)}</span>
+              <img src="${escapeHtml(thumb)}" alt="${escapeHtml(video.title)}" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${FALLBACK_THUMB}';">
+              <span class="card-source-tag">${escapeHtml(parsed.label)}</span>
+            </div>
+            <div class="card-body">
+              <h3>${escapeHtml(video.title)}</h3>
+              <div class="card-stats">
+                <span>👁 ${video.views || 0}</span>
+                <span>♥ ${video.likes || 0}</span>
+              </div>
+            </div>
+          `;
+          card.onclick = () => handleVideoSelection(video);
+          grid.appendChild(card);
+        });
       }
 
       loadMoreBtn.style.display = hasMoreFromDb ? 'inline-block' : 'none';
     }
 
-    // ================= INSTAGRAM-STYLE EXPLORE SEARCH PAGE =================
-    function openExploreView() {
-      const currentActive = document.querySelector('.bottom-nav-btn.active');
-      if (currentActive) activeTabBeforeExplore = currentActive.dataset.tab;
-      document.getElementById('viewHome').hidden = true;
-      document.getElementById('viewChat').hidden = true;
-      document.getElementById('viewSettings').hidden = true;
-      document.getElementById('viewExplore').hidden = false;
-      renderExploreResults();
-    }
-
-    function closeExploreView() {
-      document.getElementById('viewExplore').hidden = true;
-      const restoreBtn = document.querySelector(`.bottom-nav-btn[data-tab="${activeTabBeforeExplore}"]`);
-      if (restoreBtn) restoreBtn.click();
-    }
-
-    searchToggleBtn.addEventListener('click', () => {
-      const opening = searchBarPanel.hidden;
-      searchBarPanel.hidden = !opening;
-      if (opening) {
-        openExploreView();
-        searchInput.focus();
-      } else {
-        closeExploreView();
-      }
-    });
-
-    searchClearBtn.addEventListener('click', () => {
-      if (searchInput.value.trim().length > 0) {
-        searchInput.value = '';
-        searchQuery = '';
-        renderExploreResults();
-        searchInput.focus();
-      } else {
-        searchBarPanel.hidden = true;
-        searchInput.blur();
-        closeExploreView();
-      }
-    });
-
-    let exploreTimer = null;
-    searchInput.addEventListener('input', (e) => {
-      searchQuery = e.target.value.trim();
-      clearTimeout(exploreTimer);
-      exploreTimer = setTimeout(renderExploreResults, 220);
-    });
-
-    document.getElementById('exploreTabs').addEventListener('click', (e) => {
-      const pill = e.target.closest('.explore-pill');
-      if (!pill) return;
-      document.querySelectorAll('.explore-pill').forEach(p => p.classList.remove('active'));
-      pill.classList.add('active');
-      exploreFilter = pill.dataset.exp;
-      renderExploreResults();
-    });
-
-    async function renderExploreResults() {
-      const usersSec = document.getElementById('exploreUsersSection');
-      const commSec = document.getElementById('exploreCommunitySection');
-      const vGrid = document.getElementById('exploreVideoGrid');
-      const q = searchQuery.toLowerCase();
-
-      usersSec.innerHTML = '';
-      commSec.innerHTML = '';
-      vGrid.innerHTML = '';
-
-      // 1. Search Users / People (@username)
-      if (exploreFilter === 'all' || exploreFilter === 'users') {
-        let userQuery = db.from('profiles').select('id, username, display_name, avatar_url, is_admin, is_premium, badge_type').limit(12);
-        if (q) userQuery = userQuery.or(`username.ilike.%${q.replace(/^@/, '')}%,display_name.ilike.%${q}%`);
-        const { data: users } = await userQuery;
-        const { user: currentUser } = LinkStreamAccount.getState();
-
-        if (users && users.length) {
-          usersSec.innerHTML = `<h4 style="margin:6px 0 8px; font-size:13px;">Users & Creators</h4>` + users.map(u => {
-            const tick = u.is_admin
-              ? `<span class="verified-tick red-tick">✓</span>`
-              : (u.is_premium ? `<span class="verified-tick blue-tick">✓</span>` : '');
-            const isFollowing = userFollowingIds.has(String(u.id));
-            const isSelf = currentUser && currentUser.id === u.id;
-            return `
-              <div class="explore-user-card">
-                <div class="explore-user-left">
-                  <div class="explore-user-avatar">${u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}">` : escapeHtml((u.username || 'U')[0].toUpperCase())}</div>
-                  <div>
-                    <div style="font-weight:700; font-size:13px;">@${escapeHtml(u.username)} ${tick}</div>
-                    <div style="font-size:11px; color:var(--text-muted);">${u.is_admin ? 'Official Admin' : escapeHtml(u.display_name || '')}</div>
-                  </div>
-                </div>
-                ${isSelf ? '' : `<button type="button" class="action-pill" onclick="toggleFollowUser('${u.id}')">${isFollowing ? 'Following' : 'Follow'}</button>`}
-              </div>
-            `;
-          }).join('');
-        }
-      }
-
-      // 2. Groups & Community (Lives) Section
-      if (exploreFilter === 'groups' || exploreFilter === 'lives') {
-        commSec.innerHTML = `
-          <div class="panel-card" style="margin:8px 0; text-align:center;">
-            <strong>${exploreFilter === 'groups' ? '👥 Community Groups' : '🔴 Community Lives'}</strong>
-            <p style="font-size:12px; color:var(--text-muted); margin:6px 0 0;">
-              Abhi koi active ${exploreFilter === 'groups' ? 'group' : 'live stream'} nahi hai. Naye live rooms jald hi yahan dikhenge!
-            </p>
-          </div>
-        `;
-      }
-
-      // 3. Videos Grid (Excludes Restricted Category)
-      if (exploreFilter === 'all' || exploreFilter === 'videos') {
-        const matched = getPublicVideos().filter(v => !q || (v.title || '').toLowerCase().includes(q) || (v.category || '').toLowerCase().includes(q));
-        matched.forEach(v => vGrid.appendChild(createVideoCardElement(v)));
-      }
-    }
-
-    async function toggleFollowUser(targetUserId) {
-      const { user } = LinkStreamAccount.getState();
-      if (!user) { LinkStreamAccount.openDrawer('signin'); return; }
-      const key = String(targetUserId);
-      if (userFollowingIds.has(key)) {
-        userFollowingIds.delete(key);
-        await db.from('user_follows').delete().eq('follower_id', user.id).eq('following_id', targetUserId);
-      } else {
-        userFollowingIds.add(key);
-        await db.from('user_follows').insert([{ follower_id: user.id, following_id: targetUserId }]);
-      }
-      document.getElementById('settingsFollowingCount').textContent = userFollowingIds.size;
-      renderExploreResults();
-    }
-
     loadMoreBtn.addEventListener('click', () => fetchVideosPage(false));
 
-    // ================= CATEGORY TABS + RESTRICTED POPUP GATE =================
+    // Category Tabs + Restricted Confirmation Gate
     categoryTabs.addEventListener('click', (e) => {
       if (!e.target.classList.contains('tab-btn')) return;
       const clickedCat = e.target.getAttribute('data-category');
@@ -981,25 +552,25 @@
         document.getElementById('restrictedGateModal').classList.add('open');
         return;
       }
-      activateCategoryTab(clickedCat);
+      selectTab(clickedCat);
     });
 
-    function confirmRestrictedCategory(isYes) {
+    function confirmRestrictedCategory(yes) {
       document.getElementById('restrictedGateModal').classList.remove('open');
-      if (isYes) {
+      if (yes) {
         restrictedUnlocked = true;
-        activateCategoryTab(RESTRICTED_CAT);
+        selectTab(RESTRICTED_CAT);
       }
     }
 
-    function activateCategoryTab(cat) {
+    function selectTab(cat) {
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-category') === cat));
       selectedCategory = cat;
       renderGrid();
     }
 
-    // ================= BOTTOM NAVIGATION & IDENTITY BAR SYNC =================
-    document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+    // Bottom Navigation Tabs
+    document.querySelectorAll('.bottom-nav-btn[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
         if (tab === 'shorts') {
@@ -1007,29 +578,22 @@
           return;
         }
         LinkStreamPlayer.closeHorizontal();
-        searchBarPanel.hidden = true;
-        document.getElementById('viewExplore').hidden = true;
         document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.toggle('active', b === btn));
         document.getElementById('viewHome').hidden = tab !== 'home';
         document.getElementById('viewChat').hidden = tab !== 'chat';
-        document.getElementById('viewSettings').hidden = tab !== 'settings';
-        document.getElementById('topBrandTitle').textContent = tab === 'settings' ? 'Link_Stream | Settings' : 'Link_Stream';
         if (tab === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
 
     function resetFilters() {
-      searchInput.value = '';
-      searchQuery = '';
-      searchBarPanel.hidden = true;
       selectedCategory = 'All';
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-category') === 'All'));
       document.querySelector('.bottom-nav-btn[data-tab="home"]').click();
       renderGrid();
     }
 
-    // ================= WATCHLIST, LIKES & COMMENTS =================
-    function syncWatchlistButton(videoId) {
+    // Watchlist, Likes & Comments
+    function syncWatchlistBtn(videoId) {
       if (!watchlistBtn) return;
       const saved = userWatchlistIds.has(String(videoId));
       watchlistBtn.textContent = saved ? '🔖 Saved' : '🔖 Save';
@@ -1051,8 +615,7 @@
         await db.from('user_watchlist').insert([{ user_id: user.id, video_id: video.id }]);
         showToast('Saved to Watchlist 🔖');
       }
-      document.getElementById('histWatchlistCount').textContent = userWatchlistIds.size;
-      syncWatchlistButton(video.id);
+      syncWatchlistBtn(video.id);
     });
 
     likeBtn.addEventListener('click', () => triggerLikeToggle(LinkStreamPlayer.getActiveVideo()));
@@ -1088,184 +651,16 @@
         video.likes = Math.max(0, (video.likes || 0) - 1);
         LinkStreamPlayer.syncStatsUI(video);
         renderGrid();
-        await db.from('video_likes').delete().eq('user_id', user.id).eq('video_id', video.id);
+        const { error } = await db.from('video_likes').delete().eq('user_id', user.id).eq('video_id', video.id);
+        if (error) { userLikedIds.add(vidKey); video.likes += 1; LinkStreamPlayer.syncStatsUI(video); renderGrid(); }
       } else {
         userLikedIds.add(vidKey);
         video.likes = (video.likes || 0) + 1;
         LinkStreamPlayer.syncStatsUI(video);
         renderGrid();
-        await db.from('video_likes').insert([{ user_id: user.id, video_id: video.id }]);
+        const { error } = await db.from('video_likes').insert([{ user_id: user.id, video_id: video.id }]);
+        if (error) { userLikedIds.delete(vidKey); video.likes = Math.max(0, video.likes - 1); LinkStreamPlayer.syncStatsUI(video); renderGrid(); }
       }
-      document.getElementById('histLikedCount').textContent = userLikedIds.size;
-    }
-
-    // ================= SETTINGS: EDIT PROFILE, PERSONAL DASHBOARD & LISTS =================
-    function openEditProfileModal() {
-      const { profile } = LinkStreamAccount.getState();
-      if (!profile) return;
-      document.getElementById('epDisplayName').value = profile.display_name || '';
-      document.getElementById('epUsername').value = profile.username || '';
-      document.getElementById('epBio').value = profile.bio || '';
-      document.getElementById('epUsernameHint').textContent = `@${profile.username}`;
-      document.getElementById('editProfileModal').classList.add('open');
-    }
-
-    document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const { user, profile } = LinkStreamAccount.getState();
-      if (!user || !profile) return;
-
-      const rawUser = document.getElementById('epUsername').value.trim().toLowerCase().replace(/^@+/, '');
-      const cleanName = document.getElementById('epDisplayName').value.trim().slice(0, 30);
-      const cleanBio = document.getElementById('epBio').value.trim().slice(0, 140);
-
-      if (!/^[a-z0-9](?!.*\.\.)[a-z0-9._]{1,28}[a-z0-9]$/.test(rawUser)) {
-        return alert('Instagram-style username valid nahi hai (3-30 chars: a-z, 0-9, ., _).');
-      }
-      if (!profile.is_admin && /^admin/i.test(rawUser)) {
-        return alert('Yeh @username reserved hai.');
-      }
-
-      const { error } = await db.from('profiles').update({
-        username: rawUser,
-        display_name: profile.is_admin ? 'Admin' : cleanName,
-        bio: cleanBio,
-        badge_type: profile.is_admin ? 'red' : (profile.is_premium ? 'blue' : 'none')
-      }).eq('id', user.id);
-
-      if (error) return alert(error.message);
-      document.getElementById('editProfileModal').classList.remove('open');
-      showToast('Profile updated ✓');
-      window.location.reload();
-    });
-
-    function renderPersonalDashboard(profile) {
-      const list = document.getElementById('personalSocialAccountsList');
-      const goals = Array.isArray(profile.social_goals) ? profile.social_goals : [];
-      if (!goals.length) {
-        list.innerHTML = `<p style="font-size:12px; color:var(--text-muted); margin:0;">Abhi koi social account add nahi hai. "+ Accounts" dabakar YouTube ya Instagram jodein.</p>`;
-        return;
-      }
-      list.innerHTML = goals.map((g, i) => {
-        const pct = Math.min(100, Math.round(((Number(g.current) || 0) / Math.max(1, Number(g.target) || 1)) * 100));
-        return `
-          <div class="social-dash-item">
-            <div style="display:flex; justify-content:space-between; font-size:12px;">
-              <strong>${escapeHtml(g.platform)} (${escapeHtml(g.handle)})</strong>
-              <span>${g.current} / ${g.target} (${pct}%)</span>
-            </div>
-            <div class="social-dash-bar"><div class="social-dash-fill" style="width:${pct}%"></div></div>
-            <div style="display:flex; gap:8px; margin-top:4px;">
-              <button type="button" class="action-pill" onclick="updateDashboardGoal(${i})">Update</button>
-              <button type="button" class="action-pill" onclick="removeDashboardGoal(${i})">Remove</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function addDashboardAccount() {
-      const { user, profile } = LinkStreamAccount.getState();
-      if (!user || !profile) return;
-      const platform = prompt('Platform naam (e.g. YouTube, Instagram, X):');
-      if (!platform) return;
-      const handle = prompt('Apna @handle ya channel naam:') || '';
-      const current = Number(prompt('Current Subscribers / Followers:') || 0);
-      const target = Number(prompt('Next Milestone Target:') || 1000);
-
-      const goals = [...(profile.social_goals || []), { platform: platform.trim(), handle: handle.trim(), current, target }];
-      const { data } = await db.from('profiles').update({ social_goals: goals }).eq('id', user.id).select().single();
-      if (data) {
-        profile.social_goals = data.social_goals;
-        renderPersonalDashboard(data);
-      }
-    }
-
-    async function updateDashboardGoal(idx) {
-      const { user, profile } = LinkStreamAccount.getState();
-      const goals = [...(profile?.social_goals || [])];
-      if (!goals[idx]) return;
-      const next = Number(prompt(`${goals[idx].platform} ka naya count:`, goals[idx].current));
-      if (Number.isNaN(next)) return;
-      goals[idx].current = next;
-      const { data } = await db.from('profiles').update({ social_goals: goals }).eq('id', user.id).select().single();
-      if (data) {
-        profile.social_goals = data.social_goals;
-        renderPersonalDashboard(data);
-      }
-    }
-
-    async function removeDashboardGoal(idx) {
-      const { user, profile } = LinkStreamAccount.getState();
-      const goals = [...(profile?.social_goals || [])];
-      goals.splice(idx, 1);
-      const { data } = await db.from('profiles').update({ social_goals: goals }).eq('id', user.id).select().single();
-      if (data) {
-        profile.social_goals = data.social_goals;
-        renderPersonalDashboard(data);
-      }
-    }
-
-    function openHistoryListModal(type) {
-      const modal = document.getElementById('genericListModal');
-      const titleEl = document.getElementById('genericListTitle');
-      const bodyEl = document.getElementById('genericListBody');
-      const idSet = type === 'watchlist' ? userWatchlistIds : userLikedIds;
-
-      if (type === 'comments') {
-        titleEl.textContent = '💬 Your Comments History';
-        bodyEl.innerHTML = `<p style="color:var(--text-muted);">Aapne ab tak total ${document.getElementById('histCommentsCount').textContent} comments kiye hain.</p>`;
-        modal.classList.add('open');
-        return;
-      }
-
-      titleEl.textContent = type === 'watchlist' ? '🔖 Watchlist' : '♥ Liked Videos';
-      const items = allVideos.filter(v => idSet.has(String(v.id)));
-      bodyEl.innerHTML = items.length
-        ? items.map(v => `<div class="history-list-item" onclick="document.getElementById('genericListModal').classList.remove('open'); handleVideoSelection(allVideos.find(x => String(x.id)==='${v.id}'))"><span>${escapeHtml(v.title)}</span><span>▶</span></div>`).join('')
-        : `<p style="color:var(--text-muted);">Abhi is list mein koi video nahi hai.</p>`;
-      modal.classList.add('open');
-    }
-
-    async function openFollowListModal(kind) {
-      const { user } = LinkStreamAccount.getState();
-      if (!user) return;
-      const modal = document.getElementById('genericListModal');
-      document.getElementById('genericListTitle').textContent = kind === 'followers' ? 'Followers' : 'Followings';
-      const bodyEl = document.getElementById('genericListBody');
-      bodyEl.innerHTML = 'Loading...';
-      modal.classList.add('open');
-
-      const col = kind === 'followers' ? 'follower_id' : 'following_id';
-      const filterCol = kind === 'followers' ? 'following_id' : 'follower_id';
-      const { data } = await db.from('user_follows').select(col).eq(filterCol, user.id);
-      const ids = (data || []).map(r => r[col]);
-      if (!ids.length) {
-        bodyEl.innerHTML = `<p style="color:var(--text-muted);">Abhi koi ${kind} nahi hai.</p>`;
-        return;
-      }
-      const { data: profs } = await db.from('profiles').select('username, display_name').in('id', ids);
-      bodyEl.innerHTML = (profs || []).map(p => `<div class="history-list-item"><span>@${escapeHtml(p.username)}</span><span style="color:var(--text-muted);">${escapeHtml(p.display_name || '')}</span></div>`).join('');
-    }
-
-    async function openBlockListModal() {
-      const { user } = LinkStreamAccount.getState();
-      if (!user) return;
-      const modal = document.getElementById('genericListModal');
-      document.getElementById('genericListTitle').textContent = '🚫 Blocked Users';
-      const bodyEl = document.getElementById('genericListBody');
-      const { data } = await db.from('user_blocks').select('blocked_id').eq('blocker_id', user.id);
-      bodyEl.innerHTML = (data && data.length)
-        ? `<p>${data.length} user(s) blocked.</p>`
-        : `<p style="color:var(--text-muted);">Aapki block list abhi khali hai.</p>`;
-      modal.classList.add('open');
-    }
-
-    async function handleSettingsLogout() {
-      const client = window.authDb || window.db;
-      await client.auth.signOut();
-      showToast('Logged out');
-      window.location.reload();
     }
 
     async function loadComments(videoId) {
@@ -1311,8 +706,10 @@
         const leftMeta = document.createElement('div');
         const authorSpan = document.createElement('span');
         authorSpan.className = 'comment-author';
+        authorSpan.style.cursor = 'pointer';
         const cleanAuthor = c.author_name === 'harendrashrivastav44' ? 'Admin' : c.author_name;
         authorSpan.textContent = cleanAuthor;
+        authorSpan.onclick = () => { window.location.href = `profile.html?id=${c.user_id}`; };
 
         if (cleanAuthor === 'Admin') {
           const tick = document.createElement('span');
@@ -1376,15 +773,12 @@
       postCommentBtn.innerText = 'Comment';
 
       if (error) alert('Error: ' + error.message);
-      else {
-        commentTextInput.value = '';
-        loadComments(activeVid.id);
-        const cEl = document.getElementById('histCommentsCount');
-        if (cEl) cEl.textContent = Number(cEl.textContent || 0) + 1;
-      }
+      else { commentTextInput.value = ''; loadComments(activeVid.id); }
     });
 
     fetchVideosPage(true);
   </script>
 </body>
 </html>
+
+    
