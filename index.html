@@ -131,17 +131,6 @@
     </div>
   </main>
 
-  <!-- ================= VIEW 2: CHAT / DMs AREA ================= -->
-  <section id="viewChat" class="app-view" hidden>
-    <div class="panel-card" style="text-align:center;">
-      <h2>Direct Messages (DMs)</h2>
-      <p style="color:var(--text-muted); font-size:13px; margin-bottom:14px;">
-        Instagram-style DMs jald hi yahan <code>chats.js</code> ke saath live honge.
-      </p>
-      <button type="button" class="signin-btn" onclick="LinkStreamAccount.openDrawer('signin')">Open Account</button>
-    </div>
-  </section>
-
   <!-- Restricted Category Confirmation Popup -->
   <div class="ls-overlay-modal" id="restrictedGateModal" onclick="if(event.target===this) confirmRestrictedCategory(false)">
     <div class="ls-modal-box">
@@ -179,12 +168,12 @@
       </svg>
       <span>Shorts</span>
     </button>
-    <button type="button" class="bottom-nav-btn" data-tab="chat">
+    <a href="chats.html" class="bottom-nav-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
       </svg>
       <span>DMs</span>
-    </button>
+    </a>
     <a href="settings.html" class="bottom-nav-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"></circle>
@@ -202,8 +191,7 @@
   <script src="config.js"></script>
   <script src="account.js?v=5"></script>
   <script src="player.js?v=4"></script>
-  <script src="chats.js?v=1"></script>
-  
+
   <script>
     const savedTheme = localStorage.getItem('ls_theme_mode') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme === 'auto'
@@ -442,7 +430,7 @@
       } else if (urlParams.get('shorts') === '1') {
         LinkStreamPlayer.openReels(getPublicVideos());
       } else if (urlParams.get('tab') === 'chat') {
-        document.querySelector('.bottom-nav-btn[data-tab="chat"]')?.click();
+        window.location.href = 'chats.html';
       }
     }
 
@@ -581,7 +569,6 @@
         LinkStreamPlayer.closeHorizontal();
         document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.toggle('active', b === btn));
         document.getElementById('viewHome').hidden = tab !== 'home';
-        document.getElementById('viewChat').hidden = tab !== 'chat';
         if (tab === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
@@ -781,5 +768,3 @@
   </script>
 </body>
 </html>
-
-    
